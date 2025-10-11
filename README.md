@@ -39,3 +39,6 @@ npm run dev
 - El backend se ejecuta en `http://localhost:PUERTO_BACKEND`.  
 - El frontend se ejecuta en `http://localhost:PUERTO_FRONTEND`.  
 - Asegúrate de que ambos servicios estén corriendo para acceder a la aplicación completa.
+
+
+** NOTA DE MODIFICACION ***
