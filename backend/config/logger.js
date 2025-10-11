@@ -30,11 +30,12 @@ const baseFormat = format.combine(
       level: info.level,
       pid: process.pid,
       thread: getThreadLabel(),
-      message: info.message,
+      message: info.message
     };
     if (info.metadata.ip) log.ip = info.metadata.ip;
     if (info.metadata.reqId) log.reqId = info.metadata.reqId;
     if (info.stack) log.stack = info.stack;
+    if (info.metadata.errors) log.errors = info.metadata.errors;
     return JSON.stringify(log);
   })
 );
