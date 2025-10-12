@@ -5,11 +5,6 @@ import ReactDOM from "react-dom/client";
 import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import './index.css'
-import App from './App.jsx'
-import { Welcome } from './pages/Welcome.jsx';
-import { Register } from './pages/Register.jsx';
-import { Login } from './pages/Login.jsx';
-import { VerifyEmail } from './pages/VerifyEmail.jsx';
 import '@fontsource/roboto/300.css';
 import '@fontsource/roboto/400.css';
 import '@fontsource/roboto/500.css';
@@ -17,6 +12,12 @@ import '@fontsource/roboto/700.css';
 import { ThemeProvider, createTheme } from "@mui/material/styles";
 import CssBaseline from '@mui/material/CssBaseline';
 
+import App from './App.jsx'
+import { Welcome } from './pages/Welcome.jsx';
+import { Register } from './pages/Register.jsx';
+import { Login } from './pages/Login.jsx';
+import { VerifyEmail } from './pages/VerifyEmail.jsx';
+import { ForgotPassword } from './pages/ForgotPassword.jsx';
 
 const theme = createTheme({
   colorSchemes: {
@@ -45,6 +46,10 @@ const router = createBrowserRouter([
   {
     path: '/verify-email',
     element: <VerifyEmail />,
+  },
+  {
+    path: '/forgot-password',
+    element: <ForgotPassword />,
   },
 ]);
 

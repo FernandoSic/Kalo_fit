@@ -18,7 +18,7 @@ import {
   Visibility,
   VisibilityOff,
 } from "@mui/icons-material";
-import { useNavigate } from "react-router";
+import { useNavigate, Link as LinkRouter } from "react-router";
 import { BannerTop } from "../components/BannerTop";
 
 export function Login() {
@@ -145,7 +145,8 @@ export function Login() {
 
         <Box sx={{ textAlign: "center", mt: 2 }}>
           <Link
-            href="#"
+            component={LinkRouter}
+            to="/forgot-password"
             underline="hover"
             variant="body2"
             color="primary"
