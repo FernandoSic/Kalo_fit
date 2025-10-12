@@ -11,7 +11,7 @@ var usersRouter = require('./routes/users');
 
 const sequelize = require('./config/database');
 const foodsRouter = require("./routes/foods.route");
-app.use("/api/foods", foodsRouter);
+
 
 const startDatabase = async () => {
   try {
@@ -25,6 +25,8 @@ const startDatabase = async () => {
 startDatabase();
 
 var app = express();
+
+app.use("/api/foods", foodsRouter);
 
 app.set('trust proxy', true);
 app.use(express.json());
