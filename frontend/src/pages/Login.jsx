@@ -19,6 +19,7 @@ import {
   VisibilityOff,
 } from "@mui/icons-material";
 import { useNavigate } from "react-router";
+import { BannerTop } from "../components/BannerTop";
 
 export function Login() {
   const navigate = useNavigate();
@@ -35,31 +36,7 @@ export function Login() {
 
   return (
     <Box sx={{ bgcolor: "background.default", minHeight: "100vh" }}>
-      {/* 🔹 Encabezado con botón de volver */}
-      <AppBar
-        position="static"
-        elevation={0}
-        color="transparent"
-        sx={{ pt: 1 }}
-      >
-        <Toolbar>
-          <IconButton
-            edge="start"
-            color="inherit"
-            onClick={() => navigate("/welcome")}
-            aria-label="back"
-          >
-            <ArrowBackIosNew />
-          </IconButton>
-          <Typography
-            variant="h6"
-            component="div"
-            sx={{ flexGrow: 1, textAlign: "center", mr: 4 }}
-          >
-            Sign In
-          </Typography>
-        </Toolbar>
-      </AppBar>
+      <BannerTop title="Sign In" backTo="/welcome" />
 
       {/* 🔹 Contenido principal */}
       <Box

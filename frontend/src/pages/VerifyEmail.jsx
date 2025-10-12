@@ -9,6 +9,7 @@ import {
 } from "@mui/material";
 import { ArrowBackIosNew } from "@mui/icons-material";
 import { useNavigate, useLocation } from "react-router";
+import { BannerTop } from "../components/BannerTop";
 
 export function VerifyEmail() {
   const navigate = useNavigate();
@@ -22,35 +23,7 @@ export function VerifyEmail() {
 
   return (
     <Box sx={{ bgcolor: "background.default", minHeight: "100vh" }}>
-      {/* 🔹 Encabezado con botón de volver */}
-      <AppBar
-        position="static"
-        elevation={0}
-        color="transparent"
-        sx={{ pt: 1 }}
-      >
-        <Toolbar>
-          <IconButton
-            edge="start"
-            color="inherit"
-            onClick={() => navigate("/register")}
-            aria-label="back"
-          >
-            <ArrowBackIosNew />
-          </IconButton>
-          <Typography
-            variant="h6"
-            component="div"
-            sx={{
-              flexGrow: 1,
-              textAlign: "center",
-              mr: 4,
-            }}
-          >
-            Email
-          </Typography>
-        </Toolbar>
-      </AppBar>
+      <BannerTop title="Verify Email" backTo="/welcome" />
 
       {/* 🔹 Contenido principal */}
       <Box

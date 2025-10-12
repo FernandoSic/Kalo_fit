@@ -15,6 +15,7 @@ import {
 import { ArrowBackIosNew, Visibility, VisibilityOff, PhotoCamera, Person, Mail, Lock } from "@mui/icons-material";
 
 import { useNavigate } from "react-router";
+import { BannerTop } from "../components/BannerTop";
 
 export function Register() {
   const [avatar, setAvatar] = React.useState(null);
@@ -51,21 +52,7 @@ export function Register() {
   return (
     <Box sx={{ bgcolor: "background.default", minHeight: "100vh" }}>
       {/* 🔹 Encabezado con botón de volver */}
-      <AppBar
-        position="static"
-        elevation={0}
-        color="transparent"
-        sx={{ pt: 1 }}
-      >
-        <Toolbar>
-          <IconButton edge="start" color="inherit" onClick={() => navigate('/welcome')} aria-label="back">
-            <ArrowBackIosNew />
-          </IconButton>
-          <Typography variant="h6" component="div" sx={{ flexGrow: 1, textAlign: "center", mr: 4 }}>
-            Register
-          </Typography>
-        </Toolbar>
-      </AppBar>
+      <BannerTop title="Register" backTo="/welcome" />
 
       {/* 🔹 Contenido principal */}
       <Box
