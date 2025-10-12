@@ -141,7 +141,7 @@ export function ResetPassword() {
 					alignItems: "center",
 					px: 2,
 					py: 3,
-					minHeight: `calc(100vh - 96px)`,
+					minHeight: `calc(80vh - 96px)`,
 					justifyContent: "center",
 				}}
 			>
@@ -261,7 +261,7 @@ export function ResetPassword() {
 					disabled={submitting}
 					sx={{ borderRadius: 2, py: 1.4, textTransform: "none", fontWeight: 600 }}
 				>
-					{submitting ? "Updating…" : "Update password"}
+					{submitting ? "Updating…" : "Reset"}
 				</Button>
 			</Paper>
 

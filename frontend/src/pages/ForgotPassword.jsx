@@ -33,7 +33,7 @@ export function ForgotPassword() {
           justifyContent: "center",
           textAlign: "center",
           px: 3,
-          minHeight: "calc(100vh - 100px)", // resta el alto del header y botón inferior
+          minHeight: "calc(90vh - 100px)", // resta el alto del header y botón inferior
         }}
       >
         <Typography

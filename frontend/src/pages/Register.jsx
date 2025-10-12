@@ -66,7 +66,7 @@ export function Register() {
           alignItems: "center",
           px: 2,
           py: 3,
-          minHeight: `calc(100vh - 96px)`,
+          minHeight: `calc(90vh - 96px)`,
           justifyContent: "center",
         }}
       >
