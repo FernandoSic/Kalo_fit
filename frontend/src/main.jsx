@@ -1,6 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-
+import RegisterFood from './pages/RegisterFood.jsx';
 
 import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
@@ -27,7 +27,13 @@ const router = createBrowserRouter([
     index: true,
     element: <App />,
   },
+  {
+    path: '/register-food',
+    index: true,
+    element: <RegisterFood />,
+  },
 ]);
+
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <ThemeProvider theme={theme}>
