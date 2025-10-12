@@ -16,7 +16,7 @@ export function ForgotPassword() {
   const navigate = useNavigate();
 
   const handleSendCode = () => {
-    // TODO: Lógica para enviar el código
+    navigate("/reset-password", { state: { email } });
     console.log("Send reset code to:", email);
   };
 

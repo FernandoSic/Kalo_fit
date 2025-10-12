@@ -10,21 +10,22 @@ import {
 	Divider,
 } from "@mui/material";
 import { Lock, Visibility, VisibilityOff } from "@mui/icons-material";
-import { useNavigate } from "react-router";
+import { useNavigate, useLocation } from "react-router";
 import { BannerTop } from "../components/BannerTop";
 
 export function ResetPassword() {
 	const navigate = useNavigate();
 
-		// store code as six individual digits for separate inputs
-		const [codeDigits, setCodeDigits] = React.useState(() => Array(6).fill(""));
-		const [values, setValues] = React.useState({ password: "", confirm: "" });
-		const [errors, setErrors] = React.useState({ code: "", password: "", confirm: "" });
+	// store code as six individual digits for separate inputs
+	const [codeDigits, setCodeDigits] = React.useState(() => Array(6).fill(""));
+	const [values, setValues] = React.useState({ password: "", confirm: "" });
+	const [errors, setErrors] = React.useState({ code: "", password: "", confirm: "" });
 	const [showPassword, setShowPassword] = React.useState(false);
 	const [showConfirm, setShowConfirm] = React.useState(false);
 	const [submitting, setSubmitting] = React.useState(false);
-
-		const codeRefs = React.useRef([]);
+  const location = useLocation();
+  const email = location.state?.email || "your email";
+	const codeRefs = React.useRef([]);
 
 		const handleChange = (field) => (e) => {
 			const val = e.target.value;
@@ -147,7 +148,7 @@ export function ResetPassword() {
 			>
 				<Box sx={{ width: "100%", maxWidth: 360, display: "flex", flexDirection: "column", gap: 2 }}>
 					<Typography variant="body2" color="text.secondary" sx={{ textAlign: "center" }}>
-						Enter the numeric code sent to your email and set a new password.
+						Please enter the password reset code that we have sent to your email, {email}.
 					</Typography>
 
 
