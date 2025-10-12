@@ -6,6 +6,9 @@ import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import './index.css'
 import App from './App.jsx'
+import {
+  Welcome
+} from './pages/Welcome.jsx'
 
 import '@fontsource/roboto/300.css';
 import '@fontsource/roboto/400.css';
@@ -26,6 +29,10 @@ const router = createBrowserRouter([
     path: '/',
     index: true,
     element: <App />,
+  },
+  {
+    path: '/welcome',
+    element: <Welcome />,
   },
 ]);
 
