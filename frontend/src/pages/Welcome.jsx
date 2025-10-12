@@ -51,6 +51,8 @@ export function Welcome() {
           right: 0,
           p: 2,
           pb: `calc(16px + env(safe-area-inset-bottom))`,
+          border: "none",
+          boxShadow: "none",
         }}
       >
         <Box
@@ -65,6 +67,8 @@ export function Welcome() {
             color="primary"
             size="large"
             fullWidth
+            component={Link}
+            to="/register"
             sx={{
               borderRadius: 2,
               py: 1.5,
@@ -80,9 +84,11 @@ export function Welcome() {
               textAlign: "center",
               fontSize: 14,
               color: "text.secondary",
+              border: "none",
+              boxShadow: "none",
             }}
           >
-            Already have an account? <Link to="/register">Sign In</Link>
+            Already have an account? <Link to="/login">Sign In</Link>
           </Box>
         </Box>
       </Paper>

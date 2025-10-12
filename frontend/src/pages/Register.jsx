@@ -61,6 +61,8 @@ export function Register() {
           alignItems: "center",
           px: 2,
           py: 3,
+          minHeight: `calc(100vh - 96px)`,
+          justifyContent: "center",
         }}
       >
         {/* Avatar + selector */}
@@ -91,7 +93,13 @@ export function Register() {
           onChange={handleImageChange}
         />
 
-        <Paper elevation={2} sx={{ p: 2, mt: 3, width: "100%", borderRadius: 2 }}>
+        <Paper elevation={2} sx={{
+          border: "none",
+          boxShadow: "none",
+          p: 2,
+          mt: 0,
+          width: "100%",
+          borderRadius: 2 }}>
           {/* Campos */}
           <TextField
             fullWidth
@@ -173,6 +181,8 @@ export function Register() {
           left: 0,
           right: 0,
           bottom: 0,
+          border: "none",
+          boxShadow: "none",
           borderTopLeftRadius: 16,
           borderTopRightRadius: 16,
           p: 2,
