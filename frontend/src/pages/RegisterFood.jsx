@@ -1,21 +1,23 @@
 import { useState } from "react";
 import { Box, Typography, TextField, Button } from "@mui/material";
 
+
 const RegisterFood = () => {
   const [food, setFood] = useState("");
-  const [grams, setGrams] = useState("");
-  const [tags, setTags] = useState("");
-  const [time, setTime] = useState("");
+  const [caloriesPerGram, setCaloriesPerGram] = useState("");
+  const [category, setCategory] = useState("");
+
+  // set values to send to backend
+  const user = "dina"; // temp, will be replaced by token
+  const personal = true; // true by default, user created it
 
   const handleRegister = async () => {
-    // Convertir time a HH:MM:SS
-    const formattedTime = time.length === 5 ? time + ":00" : time;
-
     const data = {
-      food, // esto se mapea a 'name' en el backend
-      grams: parseInt(grams, 10), // asegurar que sea número
-      tags,
-      time: formattedTime,
+      user,
+      food,
+      caloriesPerGram: parseInt(caloriesPerGram, 10),
+      category,
+      personal,
     };
 
     try {
@@ -28,11 +30,11 @@ const RegisterFood = () => {
       if (response.ok) {
         alert("New Food Registered Successfully!");
         setFood("");
-        setGrams("");
-        setTags("");
-        setTime("");
+        setCaloriesPerGram("");
+        setCategory("");
       } else {
-        alert("Error registering food.");
+        const err = await response.json();
+        alert("Error registering food: " + (err.error || "Unknown error"));
       }
     } catch (error) {
       console.error(error);
@@ -48,21 +50,14 @@ const RegisterFood = () => {
 
       <TextField label="Food Name" fullWidth margin="normal" value={food} onChange={(e) => setFood(e.target.value)} />
 
-      <TextField label="Quantity (grams)" type="number" fullWidth margin="normal" value={grams} onChange={(e) => setGrams(e.target.value)} />
+      <TextField label="Calories per gram" type="number" fullWidth margin="normal" value={caloriesPerGram} onChange={(e) => setCaloriesPerGram(e.target.value)} />
 
-      <TextField label="Tags" fullWidth margin="normal" value={tags} onChange={(e) => setTags(e.target.value)} />
+      <TextField label="Category" fullWidth margin="normal" value={category} onChange={(e) => setCategory(e.target.value)} />
 
-      <TextField
-        label="Time"
-        type="time"
-        fullWidth
-        margin="normal"
-        value={time}
-        onChange={(e) => setTime(e.target.value)}
-        InputLabelProps={{
-          shrink: true,
-        }}
-      />
+      {/* Campos ocultos enviados al backend */}
+      <input type="hidden" value={user} />
+      <input type="hidden" value={personal} />
+
       <Button variant="contained" color="primary" fullWidth sx={{ mt: 2 }} onClick={handleRegister}>
         Register
       </Button>
