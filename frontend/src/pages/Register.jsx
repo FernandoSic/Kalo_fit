@@ -23,6 +23,12 @@ export function Register() {
   const [showConfirm, setShowConfirm] = React.useState(false);
   const fileInputRef = React.useRef(null);
   const navigate = useNavigate();
+  const [form, setForm] = React.useState({
+    name: '',
+    email: '',
+    password: '',
+    confirmPassword: ''
+  });
 
   const handlePickImage = () => fileInputRef.current?.click();
   const handleImageChange = (e) => {
@@ -31,6 +37,16 @@ export function Register() {
     setAvatar(file);
     setPreview(URL.createObjectURL(file));
   };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+
+    const email = form.email;
+
+    // Aquí iría tu lógica de registro
+    navigate('/verify-email', { state: { email: email } });
+  }
 
   return (
     <Box sx={{ bgcolor: "background.default", minHeight: "100vh" }}>
@@ -54,7 +70,9 @@ export function Register() {
       {/* 🔹 Contenido principal */}
       <Box
         component="form"
+        id="register-form"
         noValidate
+        onSubmit={handleSubmit}
         sx={{
           display: "flex",
           flexDirection: "column",
@@ -105,6 +123,8 @@ export function Register() {
             fullWidth
             label="Name"
             margin="normal"
+            value={form.name}
+            onChange={(e) => setForm({ ...form, name: e.target.value })}
             InputProps={{
               startAdornment: (
                 <InputAdornment position="start">
@@ -119,6 +139,8 @@ export function Register() {
             label="Email"
             type="email"
             margin="normal"
+            value={form.email}
+            onChange={(e) => setForm({ ...form, email: e.target.value })}
             InputProps={{
               startAdornment: (
                 <InputAdornment position="start">
@@ -132,6 +154,8 @@ export function Register() {
             fullWidth
             label="Password"
             type={showPassword ? "text" : "password"}
+            value={form.password}
+            onChange={(e) => setForm({ ...form, password: e.target.value })}
             margin="normal"
             InputProps={{
               startAdornment: (
@@ -153,6 +177,8 @@ export function Register() {
           <TextField
             fullWidth
             label="Confirm password"
+            value={form.confirmPassword}
+            onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })}
             type={showConfirm ? "text" : "password"}
             margin="normal"
             InputProps={{
@@ -193,6 +219,8 @@ export function Register() {
         <Button
           variant="contained"
           size="large"
+          type="submit"
+          form="register-form"
           fullWidth
           sx={{ borderRadius: 2, py: 1.4, textTransform: "none", fontWeight: 600 }}
         >

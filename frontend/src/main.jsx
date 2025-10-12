@@ -9,6 +9,7 @@ import App from './App.jsx'
 import { Welcome } from './pages/Welcome.jsx';
 import { Register } from './pages/Register.jsx';
 import { Login } from './pages/Login.jsx';
+import { VerifyEmail } from './pages/VerifyEmail.jsx';
 import '@fontsource/roboto/300.css';
 import '@fontsource/roboto/400.css';
 import '@fontsource/roboto/500.css';
@@ -40,7 +41,11 @@ const router = createBrowserRouter([
   {
     path: '/login',
     element: <Login />,
-  }
+  },
+  {
+    path: '/verify-email',
+    element: <VerifyEmail />,
+  },
 ]);
 
 ReactDOM.createRoot(document.getElementById('root')).render(
