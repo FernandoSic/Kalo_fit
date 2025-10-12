@@ -10,7 +10,8 @@ var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
 
 const sequelize = require('./config/database');
-
+const foodsRouter = require("./routes/foods.route");
+app.use("/api/foods", foodsRouter);
 
 const startDatabase = async () => {
   try {
