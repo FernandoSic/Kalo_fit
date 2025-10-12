@@ -18,6 +18,7 @@ import { Register } from './pages/Register.jsx';
 import { Login } from './pages/Login.jsx';
 import { VerifyEmail } from './pages/VerifyEmail.jsx';
 import { ForgotPassword } from './pages/ForgotPassword.jsx';
+import { ResetPassword } from './pages/ResetPassword.jsx';
 
 const theme = createTheme({
   colorSchemes: {
@@ -51,6 +52,10 @@ const router = createBrowserRouter([
     path: '/forgot-password',
     element: <ForgotPassword />,
   },
+  {
+    path: '/reset-password',
+    element: <ResetPassword />,
+  }
 ]);
 
 ReactDOM.createRoot(document.getElementById('root')).render(

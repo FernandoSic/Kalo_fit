@@ -22,7 +22,7 @@ export function ForgotPassword() {
 
   return (
     <Box sx={{ minHeight: "100vh", bgcolor: "background.default" }}>
-      <BannerTop title="Reset password" backTo="/login" />
+      <BannerTop title="Forgot password" backTo="/login" />
 
       {/* 🔹 Contenido centrado */}
       <Box
