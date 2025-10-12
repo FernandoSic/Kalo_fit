@@ -34,6 +34,26 @@ cd ../frontend
 npm install
 npm run dev
 ```
+## Run Migrations sql
+
+Correr Migraciones
+```bash
+docker compose exec backend npx sequelize db:migrate
+```
+
+Revertir migraciones
+```
+docker compose exec backend npx sequelize db:migrate:undo
+```
+
+> [Ejemplo para generar una migracion](https://sequelize.org/docs/v6/other-topics/migrations/#creating-the-first-model-and-migration)
+
+Crear una migracion(esquema de tabla y modelo)
+```
+docker compose exec backend npx sequelize model:generate --name User --attributes firstName:string,lastName:string,email:string
+```
+
+
 
 ## 📝 Notas
 - El backend se ejecuta en `http://localhost:PUERTO_BACKEND`.  

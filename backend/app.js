@@ -31,16 +31,54 @@ startDatabase();
 
 var app = express();
 
+app.set('trust proxy', true);
+app.use(express.json());
+
+app.use(cors({
+  origin: process.env.APP_URL || 'http://localhost:3000',
+}));
+
+
+// Middleware para asignar reqId e IP limpia
+app.use((req, res, next) => {
+  req.id = crypto.randomUUID();
+  const rawIp = (req.ip || req.connection?.remoteAddress || '').toString();
+  req.clientIp = rawIp;
+  next();
+});
+
+
+// Morgan personalizado en JSON -> Winston
 app.use(
-  cors({
-    origin: process.env.APP_URL || "http://localhost:3000",
+  morgan((tokens, req, res) => {
+    const logObj = {
+      timestamp: new Date().toISOString(),
+      level: 'info',
+      pid: process.pid,
+      ip: req.clientIp,
+      reqId: req.id,
+      method: tokens.method(req, res),
+      url: tokens.url(req, res),
+      status: Number(tokens.status(req, res)),
+      responseTime: parseFloat(tokens['response-time'](req, res)),
+      userAgent: tokens['user-agent'](req, res),
+    };
+    return JSON.stringify(logObj);
+  }, {
+    stream: {
+      write: (message) => {
+        // convierte el string JSON de Morgan a objeto y lo pasa a Winston
+        try {
+          const data = JSON.parse(message);
+          logger.info(data.message || `${data.method} ${data.url} ${data.status}`, data);
+        } catch {
+          logger.info(message.trim());
+        }
+      },
+    },
   })
 );
-app.use(
-  morgan("combined", {
-    stream: { write: (message) => logger.info(message.trim()) },
-  })
-);
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
