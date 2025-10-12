@@ -2,7 +2,6 @@ import "./App.css";
 import { Button } from "@mui/material";
 import { useColorScheme } from "@mui/material/styles";
 import { ToggleButton, ToggleButtonGroup } from "@mui/material";
-import RegisterFood from "./pages/RegisterFood.jsx";
 
 function App() {
   const { mode, setMode } = useColorScheme();

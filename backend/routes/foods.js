@@ -12,7 +12,7 @@ router.post("/", async (req, res) => {
       name,
       caloriesPerGram,
       category,
-      // personal se pone true automáticamente
+      // personal autopopulates
     });
 
     res.status(201).json({ food: newFood });
@@ -22,7 +22,7 @@ router.post("/", async (req, res) => {
   }
 });
 
-// GET /foods - obtener todos los foods
+// GET all foods
 router.get("/", async (req, res) => {
   try {
     const allFoods = await Food.findAll();
@@ -33,7 +33,7 @@ router.get("/", async (req, res) => {
   }
 });
 
-// GET /foods/:id - obtener food por id
+// GET Food by ID
 router.get("/:id", async (req, res) => {
   const { id } = req.params;
 
@@ -48,7 +48,7 @@ router.get("/:id", async (req, res) => {
   }
 });
 
-// DELETE /foods/:id - eliminar food por id
+// DELETE FOOD by ID
 router.delete("/:id", async (req, res) => {
   const { id } = req.params;
 
