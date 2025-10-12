@@ -1,6 +1,8 @@
 import { Box, Button, Paper, Typography } from "@mui/material";
 import Logo from "../assets/logo.svg"; // Importa tu SVG como componente React
 
+import { Link } from "react-router";
+
 export function Welcome() {
   return (
     <Box
@@ -47,10 +49,8 @@ export function Welcome() {
           bottom: 0,
           left: 0,
           right: 0,
-          //borderTopLeftRadius: 16,
-          //borderTopRightRadius: 16,
           p: 2,
-          pb: `calc(16px + env(safe-area-inset-bottom))`, // soporte para iPhone notch
+          pb: `calc(16px + env(safe-area-inset-bottom))`,
         }}
       >
         <Box
@@ -82,7 +82,7 @@ export function Welcome() {
               color: "text.secondary",
             }}
           >
-            Already have an account? Sign In
+            Already have an account? <Link to="/register">Sign In</Link>
           </Box>
         </Box>
       </Paper>
