@@ -3,7 +3,7 @@ const {
   Model
 } = require('sequelize');
 module.exports = (sequelize, DataTypes) => {
-  class Usuario extends Model {
+  class User extends Model {
     /**
      * Helper method for defining associations.
      * This method is not a part of Sequelize lifecycle.
@@ -13,16 +13,14 @@ module.exports = (sequelize, DataTypes) => {
       // define association here
     }
   }
-  Usuario.init({
-    nombre: DataTypes.STRING,
-    correo: DataTypes.STRING,
-    hash_password: DataTypes.STRING,
-    estado_confirmado: DataTypes.BOOLEAN,
-    createdAt: 'creado_en',
-    updatedAt: 'actualizado_en'
+  User.init({
+    name: DataTypes.STRING,
+    email: DataTypes.STRING,
+    hashPassword: DataTypes.STRING,
+    isConfirmed: DataTypes.BOOLEAN
   }, {
     sequelize,
-    modelName: 'Usuario',
+    modelName: 'User',
   });
-  return Usuario;
+  return User;
 };

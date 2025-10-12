@@ -2,34 +2,35 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
-    await queryInterface.createTable('Usuarios', {
+    await queryInterface.createTable('FoodCategories', {
       id: {
         allowNull: false,
         autoIncrement: true,
         primaryKey: true,
         type: Sequelize.INTEGER
       },
-      nombre: {
+      name: {
         type: Sequelize.STRING
       },
-      correo: {
-        type: Sequelize.STRING
+      createdBy: {
+        type: Sequelize.BIGINT,
+        allowNull: false,
+        references: {
+          model: 'Users',
+          key: 'id'
+        }
       },
-      hash_password: {
-        type: Sequelize.STRING
-      },
-      estado_confirmado: {
-        type: Sequelize.BOOLEAN
-      },
-      creado_en: {
+      createdAt: {
+        allowNull: false,
         type: Sequelize.DATE
       },
-      actualizado_en: {
+      updatedAt: {
+        allowNull: false,
         type: Sequelize.DATE
       }
     });
   },
   async down(queryInterface, Sequelize) {
-    await queryInterface.dropTable('Usuarios');
+    await queryInterface.dropTable('FoodCategories');
   }
 };
