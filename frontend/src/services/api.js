@@ -2,6 +2,7 @@ const BASE = import.meta.env.VITE_API_BASE_URL;
 
 async function request(path, opts = {}) {
   const url = `${BASE}${path}`;
+  console.log("API", opts.method || "GET", url);
   const r = await fetch(url, {
     headers: { "Content-Type": "application/json" },
     ...opts,
