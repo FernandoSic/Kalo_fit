@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Box, Button, TextField, MenuItem, Typography } from "@mui/material";
 import { useParams, useNavigate } from "react-router";
+const BASE = import.meta.env.VITE_API_BASE_URL;
 
 export default function EditFood() {
   const { id } = useParams(); // gets the id from the URL
@@ -15,7 +16,7 @@ export default function EditFood() {
 
   // Trae categorías
   useEffect(() => {
-    fetch("http://localhost:5000/food-categories")
+    fetch(`${BASE}/food-categories`)
       .then((res) => res.json())
       .then((data) => setCategories(data))
       .catch((err) => console.error("Error fetching categories:", err));
@@ -23,7 +24,7 @@ export default function EditFood() {
 
   // Brings food data by id
   useEffect(() => {
-    fetch(`http://localhost:5000/foods/${id}`)
+    fetch(`${BASE}/foods/${id}`)
       .then((res) => res.json())
       .then((data) =>
         setFoodData({
@@ -52,7 +53,7 @@ export default function EditFood() {
     console.log("Updating food with:", payload);
 
     try {
-      const res = await fetch(`http://localhost:5000/foods/${id}`, {
+      const res = await fetch(`${BASE}/foods/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

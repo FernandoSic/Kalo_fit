@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { Box, Typography, Table, TableBody, TableCell, TableHead, TableRow, Button } from "@mui/material";
-
+const BASE = import.meta.env.VITE_API_BASE_URL;
 const FoodsList = () => {
   const [foods, setFoods] = useState([]);
   const [categories, setCategories] = useState({});
@@ -11,7 +11,7 @@ const FoodsList = () => {
   // Trae todas las foods
   const fetchFoods = async () => {
     try {
-      const res = await fetch("http://localhost:5000/foods");
+      const res = await fetch(`${BASE}/foods`);
       const data = await res.json();
       setFoods(data);
     } catch (error) {
@@ -22,7 +22,7 @@ const FoodsList = () => {
   // Trae las categorías y crea un map { id: name }
   const fetchCategories = async () => {
     try {
-      const res = await fetch("http://localhost:5000/food-categories");
+      const res = await fetch(`${BASE}/food-categories`);
       const data = await res.json();
       const catMap = {};
       data.forEach((cat) => {
@@ -41,7 +41,7 @@ const FoodsList = () => {
 
   const handleDelete = async (id) => {
     try {
-      const res = await fetch(`http://localhost:5000/foods/${id}`, { method: "DELETE" });
+      const res = await fetch(`${BASE}/foods/${id}`, { method: "DELETE" });
       if (res.ok) fetchFoods();
       else alert("Error deleting food");
     } catch (error) {

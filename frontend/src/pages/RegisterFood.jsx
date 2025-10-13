@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Box, Typography, TextField, Button, MenuItem, Select, InputLabel, FormControl } from "@mui/material";
-
+const BASE = import.meta.env.VITE_API_BASE_URL;
 const RegisterFood = () => {
   const [food, setFood] = useState("");
   const [caloriesPerGram, setCaloriesPerGram] = useState("");
@@ -14,7 +14,7 @@ const RegisterFood = () => {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const res = await fetch("http://localhost:5000/food-categories"); // endpoint for categories
+        const res = await fetch(`${BASE}/food-categories`); // endpoint for categories
         const data = await res.json();
         setCategories(data);
       } catch (error) {
@@ -39,7 +39,7 @@ const RegisterFood = () => {
     };
 
     try {
-      const response = await fetch("http://localhost:5000/foods", {
+      const response = await fetch(`${BASE}/foods`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
