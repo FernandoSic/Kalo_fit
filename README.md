@@ -53,9 +53,23 @@ Crear una migracion(esquema de tabla y modelo)
 docker compose exec backend npx sequelize model:generate --name User --attributes firstName:string,lastName:string,email:string
 ```
 
+## Prerrequisitos
+Una clave de API de [FoodData Central (FDC)](https://fdc.nal.usda.gov/api-key-signup.html).
+
+# En el backend/.env
+FDC_API_KEY=AQUI_VA_TU_CLAVE_DE_API_DE_FDC
+
+## Preparar y Poblar Base de Datos
+
+# 1. Ejecutar las migraciones para crear la estructura de las tablas
+docker compose exec backend npx sequelize-cli db:migrate
+
+# 2. Ejecutar los seeders para poblar la base de datos
+docker compose exec backend npx sequelize-cli db:seed:all
 
 
 ## 📝 Notas
 - El backend se ejecuta en `http://localhost:PUERTO_BACKEND`.  
 - El frontend se ejecuta en `http://localhost:PUERTO_FRONTEND`.  
 - Asegúrate de que ambos servicios estén corriendo para acceder a la aplicación completa.
+
