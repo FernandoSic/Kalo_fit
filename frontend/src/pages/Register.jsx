@@ -1,24 +1,20 @@
 import React from "react";
 import {
-  AppBar,
-  Toolbar,
-  IconButton,
-  Typography,
   Box,
-  Paper,
   Avatar,
   Badge,
   TextField,
   InputAdornment,
-  Button
+  Button,
+  IconButton,
+  Paper,
 } from "@mui/material";
-import { ArrowBackIosNew, Visibility, VisibilityOff, PhotoCamera, Person, Mail, Lock } from "@mui/icons-material";
+import { Visibility, VisibilityOff, PhotoCamera, Person, Mail, Lock } from "@mui/icons-material";
 
 import { useNavigate } from "react-router";
 import { BannerTop } from "../components/BannerTop";
 
 export function Register() {
-  const [avatar, setAvatar] = React.useState(null);
   const [preview, setPreview] = React.useState("");
   const [showPassword, setShowPassword] = React.useState(false);
   const [showConfirm, setShowConfirm] = React.useState(false);
@@ -35,7 +31,6 @@ export function Register() {
   const handleImageChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setAvatar(file);
     setPreview(URL.createObjectURL(file));
   };
 
@@ -66,6 +61,7 @@ export function Register() {
           alignItems: "center",
           px: 2,
           py: 3,
+          // Match Login.jsx vertical centering
           minHeight: `calc(90vh - 96px)`,
           justifyContent: "center",
         }}
@@ -98,13 +94,14 @@ export function Register() {
           onChange={handleImageChange}
         />
 
-        <Paper elevation={2} sx={{
+        <Box sx={{
           border: "none",
           boxShadow: "none",
           p: 2,
           mt: 0,
           width: "100%",
-          borderRadius: 2 }}>
+          borderRadius: 2
+        }}>
           {/* Campos */}
           <TextField
             fullWidth
@@ -183,7 +180,7 @@ export function Register() {
               ),
             }}
           />
-        </Paper>
+        </Box>
       </Box>
 
       {/* 🔹 Botón inferior */}
