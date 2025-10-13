@@ -2,12 +2,20 @@ import { useState } from 'react'
 import reactLogo from './assets/react.svg'
 import viteLogo from '/vite.svg'
 import './App.css'
+<<<<<<< HEAD
 
+=======
+import { Button } from '@mui/material';
+import { useColorScheme } from "@mui/material/styles";
+import { ToggleButton, ToggleButtonGroup } from "@mui/material";
+import CalorieCalculator from '../components/CalorieCalculator';
+>>>>>>> 4e90203 (Calorías)
 function App() {
   const [count, setCount] = useState(0)
 
   return (
     <>
+<<<<<<< HEAD
       <div>
         <a href="https://vite.dev" target="_blank">
           <img src={viteLogo} className="logo" alt="Vite logo" />
@@ -28,7 +36,14 @@ function App() {
       <p className="read-the-docs">
         Click on the Vite and React logos to learn more
       </p>
+=======
+      
+      <br />
+        <CalorieCalculator />
+>>>>>>> 4e90203 (Calorías)
     </>
+
+    
   )
 }
 
