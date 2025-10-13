@@ -26,13 +26,13 @@ startDatabase();
 
 var app = express();
 
-app.use("/api/foods", foodsRouter);
+
 
 app.set('trust proxy', true);
 app.use(express.json());
 
 app.use(cors({
-  origin: process.env.APP_URL || 'http://localhost:3000',
+  origin: "*",
 }));
 
 
@@ -83,5 +83,5 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
-
+app.use("/api/foods", foodsRouter);
 module.exports = app;
