@@ -1,18 +1,18 @@
 var express = require("express");
 var router = express.Router();
-const Food = require("../models/Food");
+const { Food } = require("../models");
 
-// POST /foods - crear un nuevo food
+// POST NEW FOOD
 router.post("/", async (req, res) => {
-  const { user, name, caloriesPerGram, category } = req.body;
+  const { name, caloriesPerGram, foodCategoryId, createdBy, isCustom } = req.body;
 
   try {
     const newFood = await Food.create({
-      user,
       name,
       caloriesPerGram,
-      category,
-      // personal autopopulates
+      foodCategoryId,
+      createdBy,
+      isCustom,
     });
 
     res.status(201).json({ food: newFood });

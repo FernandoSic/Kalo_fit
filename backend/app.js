@@ -8,7 +8,8 @@ require("dotenv").config();
 
 var indexRouter = require("./routes/index");
 var usersRouter = require("./routes/users");
-var foodsRouter = require("./routes/foods"); // 👈 importa una sola vez
+var foodsRouter = require("./routes/foods"); 
+var foodCategoriesRouter = require("./routes/foodCategories");
 
 const sequelize = require("./config/database");
 
@@ -86,6 +87,7 @@ app.use(express.static(path.join(__dirname, "public")));
 
 app.use("/", indexRouter);
 app.use("/users", usersRouter);
-app.use("/foods", foodsRouter); // 👈 usa el router aquí
+app.use("/foods", foodsRouter); // router used here
+app.use("/food-categories", foodCategoriesRouter);
 
 module.exports = app;

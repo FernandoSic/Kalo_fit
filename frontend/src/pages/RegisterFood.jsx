@@ -1,23 +1,41 @@
-import { useState } from "react";
-import { Box, Typography, TextField, Button } from "@mui/material";
-
+import { useState, useEffect } from "react";
+import { Box, Typography, TextField, Button, MenuItem, Select, InputLabel, FormControl } from "@mui/material";
 
 const RegisterFood = () => {
   const [food, setFood] = useState("");
   const [caloriesPerGram, setCaloriesPerGram] = useState("");
-  const [category, setCategory] = useState("");
+  const [categoryId, setCategoryId] = useState("");
+  const [categories, setCategories] = useState([]);
 
-  // set values to send to backend
-  const user = "dina"; // temp, will be replaced by token
-  const personal = true; // true by default, user created it
+  const user = 1; // id from the logged user, will be replaced according to real context
+  const isCustom = true; // always true for user-created foods
+
+  // Fetch categories on component mount
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const res = await fetch("http://localhost:5000/food-categories"); // endpoint for categories
+        const data = await res.json();
+        setCategories(data);
+      } catch (error) {
+        console.error("Error fetching categories", error);
+      }
+    };
+    fetchCategories();
+  }, []);
 
   const handleRegister = async () => {
+    if (!categoryId) {
+      alert("Please select a category");
+      return;
+    }
+
     const data = {
-      user,
-      food,
-      caloriesPerGram: parseInt(caloriesPerGram, 10),
-      category,
-      personal,
+      name: food,
+      caloriesPerGram: parseFloat(caloriesPerGram),
+      foodCategoryId: categoryId, // send the correct id
+      createdBy: user,
+      isCustom,
     };
 
     try {
@@ -31,7 +49,7 @@ const RegisterFood = () => {
         alert("New Food Registered Successfully!");
         setFood("");
         setCaloriesPerGram("");
-        setCategory("");
+        setCategoryId("");
       } else {
         const err = await response.json();
         alert("Error registering food: " + (err.error || "Unknown error"));
@@ -52,11 +70,20 @@ const RegisterFood = () => {
 
       <TextField label="Calories per gram" type="number" fullWidth margin="normal" value={caloriesPerGram} onChange={(e) => setCaloriesPerGram(e.target.value)} />
 
-      <TextField label="Category" fullWidth margin="normal" value={category} onChange={(e) => setCategory(e.target.value)} />
-
-      {/* Campos ocultos enviados al backend */}
-      <input type="hidden" value={user} />
-      <input type="hidden" value={personal} />
+      <FormControl fullWidth margin="normal">
+        <InputLabel>Category</InputLabel>
+        <Select
+          value={categoryId}
+          onChange={(e) => setCategoryId(e.target.value)} // this will be the category id
+          label="Category"
+        >
+          {categories.map((cat) => (
+            <MenuItem key={cat.id} value={cat.id}>
+              {cat.name} {/* what the user sees */}
+            </MenuItem>
+          ))}
+        </Select>
+      </FormControl>
 
       <Button variant="contained" color="primary" fullWidth sx={{ mt: 2 }} onClick={handleRegister}>
         Register
