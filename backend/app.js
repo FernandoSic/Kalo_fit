@@ -8,10 +8,11 @@
 
   var indexRouter = require("./routes/index");
   var usersRouter = require("./routes/users");
-  var foodsRouter = require("./routes/foods"); 
+  var foodsRouter = require("./routes/foods");
   var foodCategoriesRouter = require("./routes/foodCategories");
 
   const sequelize = require("./config/database");
+  const foodsApiRouter = require("./routes/foods.route");
 
   const startDatabase = async () => {
     try {
@@ -19,12 +20,6 @@
       logger.info("Connection to the database has been established successfully.");
     } catch (error) {
       logger.error("Unable to connect to the database:", error);
-    }
-
-    try {
-      await sequelize.sync();
-    } catch (error) {
-      logger.error("Error syncing database:", error);
     }
   };
 
@@ -35,9 +30,9 @@
   app.set('trust proxy', true);
   app.use(express.json());
 
-  app.use(cors({
-    origin: process.env.APP_URL || 'http://localhost:3000',
-  }));
+app.use(cors({
+  origin: "*",
+}));
 
 
   // Middleware para asignar reqId e IP limpia
@@ -88,6 +83,7 @@
   app.use("/", indexRouter);
   app.use("/users", usersRouter);
   app.use("/foods", foodsRouter); // router used here
+  app.use("/api/foods", foodsApiRouter);
   app.use("/food-categories", foodCategoriesRouter);
 
   module.exports = app;
