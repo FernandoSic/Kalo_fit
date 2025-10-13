@@ -10,6 +10,7 @@
   var usersRouter = require("./routes/users");
   var foodsRouter = require("./routes/foods");
   var foodCategoriesRouter = require("./routes/foodCategories");
+  var authRouter = require('./routes/auth');
 
   const sequelize = require("./config/database");
   const foodsApiRouter = require("./routes/foods.route");
@@ -85,5 +86,6 @@ app.use(cors({
   app.use("/foods", foodsRouter); // router used here
   app.use("/api/foods", foodsApiRouter);
   app.use("/food-categories", foodCategoriesRouter);
+  app.use('/auth', authRouter);
 
   module.exports = app;
