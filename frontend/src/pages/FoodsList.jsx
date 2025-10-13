@@ -1,10 +1,14 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
 import { Box, Typography, Table, TableBody, TableCell, TableHead, TableRow, Button } from "@mui/material";
 
 const FoodsList = () => {
   const [foods, setFoods] = useState([]);
+  const [categories, setCategories] = useState({});
   const userId = 1; // hardcoded user ID for demo purposes
+  const navigate = useNavigate(); // <-- aquí
 
+  // Trae todas las foods
   const fetchFoods = async () => {
     try {
       const res = await fetch("http://localhost:5000/foods");
@@ -15,27 +19,31 @@ const FoodsList = () => {
     }
   };
 
+  // Trae las categorías y crea un map { id: name }
+  const fetchCategories = async () => {
+    try {
+      const res = await fetch("http://localhost:5000/food-categories");
+      const data = await res.json();
+      const catMap = {};
+      data.forEach((cat) => {
+        catMap[cat.id] = cat.name;
+      });
+      setCategories(catMap);
+    } catch (error) {
+      console.error("Error fetching categories", error);
+    }
+  };
+
   useEffect(() => {
     fetchFoods();
+    fetchCategories();
   }, []);
 
-  const handleDelete = async (id, createdBy) => {
-    if (userId !== createdBy) {
-      alert("You can only delete foods you created");
-      return;
-    }
-
+  const handleDelete = async (id) => {
     try {
-      const res = await fetch(`http://localhost:5000/foods/${id}`, {
-        method: "DELETE",
-      });
-
-      if (res.ok) {
-        alert("Food deleted");
-        fetchFoods(); // refresh list
-      } else {
-        alert("Error deleting food");
-      }
+      const res = await fetch(`http://localhost:5000/foods/${id}`, { method: "DELETE" });
+      if (res.ok) fetchFoods();
+      else alert("Error deleting food");
     } catch (error) {
       console.error(error);
       alert("Server error");
@@ -57,18 +65,22 @@ const FoodsList = () => {
             <TableCell>Actions</TableCell>
           </TableRow>
         </TableHead>
-
         <TableBody>
           {foods.map((food) => (
             <TableRow key={food.id}>
               <TableCell>{food.name}</TableCell>
               <TableCell>{food.caloriesPerGram}</TableCell>
-              <TableCell>{food.foodCategoryId}</TableCell>
+              <TableCell>{categories[food.foodCategoryId] || "Unknown"}</TableCell>
               <TableCell>
-                <Button size="small" variant="outlined" sx={{ mr: 1 }} href={`/log/edit-food/${food.id}`}>
+                <Button
+                  size="small"
+                  variant="outlined"
+                  sx={{ mr: 1 }}
+                  onClick={() => navigate(`/log/edit-food/${food.id}`)} // <-- corregido
+                >
                   Edit
                 </Button>
-                <Button size="small" variant="outlined" color="error" onClick={() => handleDelete(food.id, food.createdBy)}>
+                <Button size="small" variant="outlined" color="error" onClick={() => handleDelete(food.id)}>
                   Delete
                 </Button>
               </TableCell>

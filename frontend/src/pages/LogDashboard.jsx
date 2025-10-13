@@ -28,9 +28,9 @@ export function LogDashboard() {
         Foods List
       </Button>
 
-      <Button variant="contained" fullWidth onClick={() => navigate("/log/food-log")}>
+      {/* <Button variant="contained" fullWidth onClick={() => navigate("/log/food-log")}>
         Log Food Consumption
-      </Button>
+      </Button> (se realizara mas adelante) */}
     </Box>
   );
 }
