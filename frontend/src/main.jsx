@@ -19,6 +19,7 @@ import { Login } from './pages/Login.jsx';
 import { VerifyEmail } from './pages/VerifyEmail.jsx';
 import { ForgotPassword } from './pages/ForgotPassword.jsx';
 import { ResetPassword } from './pages/ResetPassword.jsx';
+import { ResetSuccess } from './pages/ResetSuccess.jsx';
 
 const theme = createTheme({
   colorSchemes: {
@@ -55,6 +56,10 @@ const router = createBrowserRouter([
   {
     path: '/reset-password',
     element: <ResetPassword />,
+  },
+  {
+    path: '/reset-success',
+    element: <ResetSuccess />
   }
 ]);
 

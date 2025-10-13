@@ -30,12 +30,9 @@ export function ResetSuccess() {
           minHeight: "70vh",
         }}
       >
-        <Typography variant="h6" gutterBottom>
-          You have successfully changed your password.
-        </Typography>
 
         <Typography variant="body1" color="text.secondary" sx={{ maxWidth: 340, lineHeight: 1.6 }}>
-          Your password for <strong>{email}</strong> was updated. You can now sign in using your new password.
+          You have successfully changed your password.
         </Typography>
       </Box>
 

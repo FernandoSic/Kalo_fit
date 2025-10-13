@@ -118,7 +118,7 @@ export function ResetPassword() {
 			// Simulate async call
 			await new Promise((res) => setTimeout(res, 800));
 			// Navigate to login or show success UI
-			navigate("/login");
+			navigate("/reset-success");
 		} catch (err) {
 			console.error(err);
 			// Handle server errors and show messages
