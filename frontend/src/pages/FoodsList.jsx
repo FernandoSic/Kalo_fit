@@ -6,7 +6,7 @@ const FoodsList = () => {
   const [foods, setFoods] = useState([]);
   const [categories, setCategories] = useState({});
   const userId = 1; // hardcoded user ID for demo purposes
-  const navigate = useNavigate(); // <-- aquí
+  const navigate = useNavigate(); 
 
   // Trae todas las foods
   const fetchFoods = async () => {
