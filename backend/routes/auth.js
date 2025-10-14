@@ -29,6 +29,8 @@ router.post('/register', async (req, res) => {
     // Generate verification token
     const token = jwt.sign({ email }, process.env.JWT_SECRET, { expiresIn: '1h' });
     verificationTokens.set(email, token);
+    console.log(`Verification token for ${email}: ${token}`);
+
 
     // Send email
     const verifyUrl = `${process.env.FRONTEND_URL}/verify/${token}`;
