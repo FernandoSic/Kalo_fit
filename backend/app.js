@@ -1,5 +1,6 @@
   var express = require("express");
   var path = require("path");
+  var bodyParser = require('body-parser');
   var cookieParser = require("cookie-parser");
   var morgan = require("morgan");
   const logger = require("./config/logger");
@@ -10,6 +11,7 @@
   var usersRouter = require("./routes/users");
   var foodsRouter = require("./routes/foods");
   var foodCategoriesRouter = require("./routes/foodCategories");
+  var authRouter = require('./routes/auth');
 
   const sequelize = require("./config/database");
   const foodsApiRouter = require("./routes/foods.route");
@@ -78,6 +80,7 @@ app.use(cors({
   app.use(express.json());
   app.use(express.urlencoded({ extended: false }));
   app.use(cookieParser());
+  app.use(bodyParser.json());
   app.use(express.static(path.join(__dirname, "public")));
 
   app.use("/", indexRouter);
@@ -85,5 +88,6 @@ app.use(cors({
   app.use("/foods", foodsRouter); // router used here
   app.use("/api/foods", foodsApiRouter);
   app.use("/food-categories", foodCategoriesRouter);
+  app.use('/auth', authRouter);
 
   module.exports = app;
