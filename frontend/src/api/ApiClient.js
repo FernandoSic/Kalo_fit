@@ -1,0 +1,174 @@
+// ApiClient.js
+
+/** Si ya tienes estos tipos, elimina esto y usa tus importaciones */
+// import { HttpMethod, ApiError } from '@/types';
+export const HttpMethod = Object.freeze({
+  GET: "GET",
+  POST: "POST",
+  PUT: "PUT",
+  PATCH: "PATCH",
+  DELETE: "DELETE",
+});
+
+export class ApiError extends Error {
+  constructor(message, status, data) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status ?? null;
+    this.data = data ?? null;
+  }
+}
+/** fin de sustitutos */
+
+/**
+ * Headers: Record<string, string>
+ * Params:  Record<string, string|number|boolean>
+ * data:    Object|FormData|null
+ */
+export class ApiClient {
+  #baseUrl = "";
+  #defaultHeaders = {};
+
+  constructor(baseUrl = "", globalHeaders = {}) {
+    this.setBaseUrl(baseUrl);
+    this.#defaultHeaders = {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      ...globalHeaders,
+    };
+  }
+
+  setBaseUrl(baseUrl) {
+    if (typeof baseUrl !== "string") {
+      throw new Error("baseUrl must be a string");
+    }
+    if (String(baseUrl).trim().length === 0) {
+      throw new Error("baseUrl cannot be empty");
+    }
+    if (!String(baseUrl).endsWith("/")) {
+      baseUrl += "/";
+    }
+    this.#baseUrl = baseUrl;
+  }
+
+  setGlobalHeader(key, value) {
+    this.#defaultHeaders[key] = value;
+  }
+
+  removeGlobalHeader(key) {
+    delete this.#defaultHeaders[key];
+  }
+
+  async #request(
+    method,
+    path,
+    data = null,
+    params = {},
+    headers = {},
+    customOptions = {}
+  ) {
+    // normaliza path como en tu versión original
+    if (String(path ?? "").startsWith("/")) {
+      path = path.replace("/", "");
+    }
+
+    // construir URL con query params
+    const url = new URL(path, this.#baseUrl);
+    Object.entries(params || {}).forEach(([k, v]) => {
+      url.searchParams.append(k, String(v));
+    });
+
+    // merge de headers y limpieza de null/undefined
+    const mergedHeaders = { ...this.#defaultHeaders, ...headers };
+    Object.keys(mergedHeaders).forEach((k) => {
+      if (mergedHeaders[k] == null) delete mergedHeaders[k];
+    });
+
+    // preparar opciones fetch
+    const options = {
+      method,
+      headers: mergedHeaders,
+      ...customOptions, // puedes pasar signal, mode, credentials, etc.
+    };
+
+    // cuerpo: FormData => sin Content-Type, JSON => stringify
+    if (data != null) {
+      const isFormData =
+        typeof FormData !== "undefined" && data instanceof FormData;
+      if (isFormData) {
+        options.body = data;
+        delete options.headers["Content-Type"];
+      } else {
+        options.body = JSON.stringify(data);
+        if (!options.headers["Content-Type"]) {
+          options.headers["Content-Type"] = "application/json";
+        }
+      }
+    }
+
+    const response = await fetch(url.toString(), options);
+
+    // parseo de respuesta (JSON si aplica, sino texto)
+    const contentType = response.headers.get("content-type") || "";
+    let responseData;
+    try {
+      responseData = contentType.includes("application/json")
+        ? await response.json()
+        : await response.text();
+    } catch {
+      responseData = null;
+    }
+
+    if (!response.ok) {
+      const statusText = response.statusText || "HTTP Error";
+      throw new ApiError(
+        `Error en la solicitud: ${statusText}`,
+        response.status,
+        responseData
+      );
+    }
+
+    return responseData;
+  }
+
+  get(path, params = {}, headers = {}, options = {}) {
+    return this.#request(HttpMethod.GET, path, null, params, headers, options);
+  }
+
+  post(path, data, params = {}, headers = {}, options = {}) {
+    return this.#request(
+      HttpMethod.POST,
+      path,
+      data,
+      params,
+      headers,
+      options
+    );
+  }
+
+  put(path, data, params = {}, headers = {}, options = {}) {
+    return this.#request(HttpMethod.PUT, path, data, params, headers, options);
+  }
+
+  patch(path, data, params = {}, headers = {}, options = {}) {
+    return this.#request(
+      HttpMethod.PATCH,
+      path,
+      data,
+      params,
+      headers,
+      options
+    );
+  }
+
+  delete(path, params = {}, headers = {}, options = {}) {
+    return this.#request(
+      HttpMethod.DELETE,
+      path,
+      null,
+      params,
+      headers,
+      options
+    );
+  }
+}
