@@ -60,7 +60,9 @@ const FoodsList = () => {
   };
 
   const filteredFoods = foods.filter((food) => food.name.toLowerCase().includes(searchTerm.toLowerCase()));
-  const customFoodCount = filteredFoods.filter((food) => food.isCustom === true).length;
+
+  const customFoodCount = foods.filter((food) => food.isCustom === true).length;
+
   const handleMenuClick = (event, food) => {
     setAnchorEl(event.currentTarget);
     setSelectedFood(food);
@@ -143,7 +145,7 @@ const FoodsList = () => {
               },
               // ✅ AÑADIDO: Estilo para el borde cuando está enfocado (activo)
               "& .Mui-focused .MuiOutlinedInput-notchedOutline": {
-                borderColor: "#67E67C !important", 
+                borderColor: "#67E67C !important",
               },
               "& .MuiInputBase-input::placeholder": { color: "#aaa", opacity: 1 }, // PLACEHOLDER SEARCH HOVER COLOR - CSS
             }}
@@ -161,7 +163,7 @@ const FoodsList = () => {
         <Grid item xs={12} sm={4} sx={{ display: "flex", justifyContent: "flex-end" }}>
           <Box>
             <Typography variant="h6" sx={{ fontWeight: "bold" }}>
-              {customFoodCount}
+              {customFoodCount} {/* Usa el valor corregido */}
             </Typography>
             <Typography variant="body2" sx={{ color: "#aaa" }}>
               ADDED BY ME
@@ -200,7 +202,17 @@ const FoodsList = () => {
       </List>
 
       {/* Menu and Bottom Button */}
-      <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleMenuClose}>
+      <Menu
+        anchorEl={anchorEl}
+        open={Boolean(anchorEl)}
+        onClose={handleMenuClose}
+        PaperProps={{
+          sx: {
+            backgroundColor: "#333",
+            color: "white",
+          },
+        }}
+      >
         <MenuItem onClick={handleEdit}>Edit Food</MenuItem>
         <MenuItem onClick={handleDeleteClick}>Delete Food</MenuItem>
       </Menu>
