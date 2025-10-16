@@ -25,6 +25,10 @@
     }
   };
 
+  sequelize.sync({alter: true})
+  .then(() => console.log("Database synced"))
+  .catch(err => console.log("Error syncing database:", err));
+
   startDatabase();
 
   var app = express();
