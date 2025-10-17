@@ -13,19 +13,19 @@
   var foodCategoriesRouter = require("./routes/foodCategories");
   var authRouter = require('./routes/auth');
 
-  const sequelize = require("./config/database");
+  // const sequelize = require("./config/database");
   const foodsApiRouter = require("./routes/foods.route");
 
-  const startDatabase = async () => {
-    try {
-      await sequelize.authenticate();
-      logger.info("Connection to the database has been established successfully.");
-    } catch (error) {
-      logger.error("Unable to connect to the database:", error);
-    }
-  };
+  // const startDatabase = async () => {
+    // try {
+      // await sequelize.authenticate();
+      // logger.info("Connection to the database has been established successfully.");
+    // } catch (error) {
+      // logger.error("Unable to connect to the database:", error);
+    // }
+  // };
 
-  startDatabase();
+  // startDatabase();
 
   var app = express();
 

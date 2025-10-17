@@ -42,11 +42,10 @@ router.post('/register', async (req, res) => {
     // Generate verification token
     const token = jwt.sign({ email }, process.env.JWT_SECRET, { expiresIn: '1h' });
     verificationTokens.set(email, token);
-    console.log(`Verification token for ${email}: ${token}`);
 
 
     // Send email
-    const verifyUrl = `${process.env.FRONTEND_URL}/verify/${token}`;
+    const verifyUrl = `${process.env.APP_URL}/verify-email/${token}`;
     await transporter.sendMail({
       from: process.env.EMAIL_USER,
       to: email,
@@ -74,20 +73,20 @@ router.get('/verify/:token', async (req, res) => {
     const { email } = decoded;
 
     if (!verificationTokens.has(email)) {
-      return res.status(400).send('Invalid or expired token');
+      return res.status(400).json({ message: 'Invalid or expired link' });
     }
 
     const user = await User.findOne({ where: { email } });
-    if (!user) return res.status(404).send('User not found');
+    if (!user) return res.status(404).json({ message: 'Invalid verification link' });
 
     user.isConfirmed = true;
     await user.save();
 
     verificationTokens.delete(email);
 
-    res.redirect(`${process.env.FRONTEND_URL}/verified`);
+    res.json({ message: 'Email verified successfully' });
   } catch (err) {
-    res.status(400).send('Invalid or expired link');
+    res.status(400).json({ message: 'Invalid or expired link', error: err.message });
   }
 });
 
@@ -97,14 +96,14 @@ router.post('/login', async (req, res) => {
     const { email, password } = req.body;
 
     const user = await User.findOne({ where: { email } });
-    if (!user) return res.status(404).json({ message: 'User not found' });
+    if (!user) return res.status(404).json({ message: 'Email or password is incorrect' });
 
     if (!user.isConfirmed) {
       return res.status(403).json({ message: 'Please verify your email before logging in.' });
     }
 
     const validPassword = await bcrypt.compare(password, user.hashPassword);
-    if (!validPassword) return res.status(400).json({ message: 'Invalid password' });
+    if (!validPassword) return res.status(400).json({ message: 'Email or password is incorrect' });
 
     const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, { expiresIn: '1d' });
     res.json({ message: 'Login successful', token });
