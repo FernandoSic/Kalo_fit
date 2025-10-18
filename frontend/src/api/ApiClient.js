@@ -87,6 +87,7 @@ export class ApiClient {
     // preparar opciones fetch
     const options = {
       method,
+      credentials: 'include',
       headers: mergedHeaders,
       ...customOptions, // puedes pasar signal, mode, credentials, etc.
     };

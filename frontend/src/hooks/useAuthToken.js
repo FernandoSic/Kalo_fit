@@ -8,7 +8,7 @@ export default function useAuthToken() {
   // 🔹 Refresca el token al montar (si existe cookie HttpOnly)
   const refresh = useCallback(async () => {
     try {
-      const res = await backendClient.get('auth/refresh');
+      const res = await backendClient.post('auth/refresh');
       if (res?.accessToken) {
         setToken(res.accessToken);
         backendClient.setGlobalHeader('Authorization', `Bearer ${res.accessToken}`);
@@ -24,12 +24,13 @@ export default function useAuthToken() {
   }, []);
 
   // 🔹 Login
-  const login = useCallback(async (email, password) => {
+  const login = useCallback(async ({email, password}) => {
     setLoading(true);
     try {
       const res = await backendClient.post('auth/login', { email, password });
       if (!res?.accessToken) throw new Error('No access token in response');
       setToken(res?.accessToken || null);
+      backendClient.setGlobalHeader('Authorization', `Bearer ${res.accessToken}`);
       return true;
     } catch (err) {
       console.error(err);
@@ -54,11 +55,5 @@ export default function useAuthToken() {
     const accessToken = getToken();
     return accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
   }, []);
-
-  // 🔹 Refresca al montar la app
-  useEffect(() => {
-    refresh();
-  }, [refresh]);
-
   return { getToken, login, logout, refresh, getAuthHeader, loading };
 }

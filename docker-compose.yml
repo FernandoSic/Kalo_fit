@@ -19,7 +19,7 @@ services:
       - "3001:3000"
     volumes:
       - ./backend:/app
-    command: npm run start
+    command: npm run dev
 
   frontend:
     image: node:22.20-alpine

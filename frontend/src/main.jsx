@@ -46,7 +46,7 @@ async function loggingMiddleware({ request }, next) {
 }
 const router = createBrowserRouter([
   { path: "/",
-    middleware: [authMiddleware, loggingMiddleware],
+    middleware: [loggingMiddleware, authMiddleware],
     element: <App /> ,
     loader: rootLoader
   },
@@ -55,11 +55,6 @@ const router = createBrowserRouter([
   { path: "/log/foods-list", element: <FoodsList /> },
   { path: "/log/edit-food/:id", element: <EditFood /> },
   { path: "/log/food-log", element: <FoodLog /> },
-  {
-    path: '/',
-    index: true,
-    element: <App />,
-  },
   {
     path: '/welcome',
     element: <Welcome />,
