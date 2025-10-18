@@ -1,55 +1,59 @@
 'use strict';
-// Importamos tu servicio existente para no repetir código
+// Usamos el servicio que ya tienes
 const fdcService = require('../services/fdc.service');
 
 module.exports = {
-  async up (queryInterface, Sequelize) {
+  async up(queryInterface, Sequelize) {
     try {
       console.log('Iniciando precarga de alimentos desde FDC...');
-
-      // IDs fijos que creamos en los seeders 01 y 02
       const DEFAULT_USER_ID = 1;
       const DEFAULT_CATEGORY_ID = 1;
 
-      // Generamos una página aleatoria para obtener variedad de alimentos
       const randomPage = Math.floor(Math.random() * 200) + 1;
+      console.log(`Paso 1: Obteniendo la lista de alimentos (página ${randomPage})...`);
       
-      console.log(`Obteniendo 100 alimentos de la página aleatoria: ${randomPage}...`);
-      
-      const foodsFromAPI = await fdcService.listFoods(randomPage, 100);
+      // Obtenemos la lista resumida de alimentos
+      const foodList = await fdcService.listFoods(randomPage, 100); // Pedimos 100 para evitar timeouts
 
-      // Mapeamos la respuesta de la API al formato de nuestra tabla 'Food'
-      const foodsToInsert = foodsFromAPI.map(food => {
-        // Buscamos el nutriente de energía (calorías, ID 1008)
-        const calorieNutrient = food.foodNutrients.find(n => n.nutrientId === 1008);
+      console.log(`Paso 2: Obteniendo detalles completos para cada uno de los ${foodList.length} alimentos...`);
+
+      // Creamos un array de promesas para pedir los detalles de cada alimento en paralelo
+      const detailPromises = foodList.map(food => fdcService.foodById(food.fdcId));
+      
+      // Esperamos a que todas las peticiones de detalles se completen
+      const detailedFoods = await Promise.all(detailPromises);
+
+      const foodsToInsert = detailedFoods.map(food => {
+        // Buscamos las calorías (ID 1008) en los datos detallados
+        const calorieNutrient = food.foodNutrients.find(n => n.nutrient && n.nutrient.id === 1008);
         
-        // La API da el valor por 100g, lo dividimos para tenerlo por gramo.
-        // Si no se encuentra, asignamos 0.
-        const caloriesPerGram = calorieNutrient ? (calorieNutrient.value / 100) : 0;
+        // La API da el valor por 100g, lo dividimos. Si no existe, es 0.
+        const caloriesPerGram = calorieNutrient ? (calorieNutrient.amount / 100) : 0;
 
         return {
           name: food.description,
-          caloriesPerGram: caloriesPerGram,
-          foodCategoryId: DEFAULT_CATEGORY_ID, // Asignamos la categoría por defecto
-          createdBy: DEFAULT_USER_ID,         // Asignamos el usuario creador por defecto
-          isCustom: false,                    // Marcamos que no es un alimento personalizado
+          caloriesPerGram: caloriesPerGram.toFixed(2), // Guardamos con 2 decimales
+          foodCategoryId: DEFAULT_CATEGORY_ID,
+          createdBy: DEFAULT_USER_ID,
+          isCustom: false,
           createdAt: new Date(),
           updatedAt: new Date(),
         };
-      });
+      }).filter(food => food.caloriesPerGram > 0); // Opcional: solo insertamos alimentos con calorías
 
-      // Insertamos los datos en la tabla 'Food' (el nombre definido en tu migración)
-      await queryInterface.bulkInsert('Food', foodsToInsert, {});
-      
-      console.log(`✅ ¡Éxito! ${foodsToInsert.length} alimentos han sido insertados.`);
+      if (foodsToInsert.length > 0) {
+        await queryInterface.bulkInsert('Food', foodsToInsert, {});
+        console.log(`✅ ¡Éxito! ${foodsToInsert.length} alimentos con detalles han sido insertados.`);
+      } else {
+        console.log('⚠️ No se encontraron alimentos con datos de calorías en esta página. Intenta de nuevo.');
+      }
 
     } catch (error) {
       console.error('❌ Error al insertar los alimentos desde FDC:', error.message);
     }
   },
 
-  async down (queryInterface, Sequelize) {
-    // Al revertir, borramos solo los alimentos insertados por este seeder
+  async down(queryInterface, Sequelize) {
     await queryInterface.bulkDelete('Food', { isCustom: false }, {});
   }
 };
