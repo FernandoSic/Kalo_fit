@@ -22,6 +22,7 @@ import RegisterFood from "./pages/RegisterFood.jsx";
 import FoodsList from "./pages/FoodsList.jsx";
 import EditFood from "./pages/EditFood.jsx";
 import FoodLog from "./pages/FoodLog.jsx";
+import LogWater from "./pages/LogWater.jsx";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
 import "./index.css";
@@ -36,6 +37,7 @@ const router = createBrowserRouter([
   { path: "/foods-list", element: <FoodsList /> },
   { path: "/edit-food/:id", element: <EditFood /> },
   { path: "/log/food-log", element: <FoodLog /> },
+  { path: "/water", element: <LogWater /> },
   {
     path: "/",
     index: true,

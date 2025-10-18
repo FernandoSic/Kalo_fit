@@ -1,0 +1,122 @@
+"use strict";
+var express = require("express");
+var router = express.Router();
+const { WaterLog, User } = require("../models");
+
+// POST Log Water Intake
+router.post("/", async (req, res) => {
+  const { amount } = req.body;
+  const userId = 1; //
+
+  if (!amount || amount <= 0) {
+    return res.status(400).json({ error: "Amount is required and must be a positive number." });
+  }
+
+  try {
+    const newWaterLog = await WaterLog.create({
+      userId,
+      amount: parseFloat(amount),
+    });
+
+    res.status(201).json({ log: newWaterLog, message: "Water intake logged successfully" });
+  } catch (error) {
+    console.error("Error saving water log:", error);
+    res.status(500).json({ error: "Error saving water log" });
+  }
+});
+
+// GET Daily Water Consumption Summary
+router.get("/summary/today", async (req, res) => {
+  const userId = 1;
+  const DEFAULT_GOAL = 3000;
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  try {
+    const user = await User.findByPk(userId, { attributes: ["dailyGoal"] });
+    const dailyGoal = user && user.dailyGoal ? user.dailyGoal : DEFAULT_GOAL;
+
+    // 2. Sumar el consumo de agua
+    const Op = require("sequelize").Op;
+    const result = await WaterLog.sum("amount", {
+      where: {
+        userId: userId,
+        loggedAt: {
+          [Op.gte]: today,
+        },
+      },
+    });
+
+    const totalConsumed = parseFloat(result || 0);
+
+    res.json({
+      totalConsumed: totalConsumed,
+      dailyGoal: dailyGoal, // Ahora es dinámico
+      message: "Daily water consumption summary fetched successfully",
+    });
+  } catch (error) {
+    console.error("Error fetching water summary:", error);
+    res.status(500).json({ error: "Error fetching water summary" });
+  }
+});
+
+//GET All Water Logs
+router.get("/", async (req, res) => {
+  try {
+    const allLogs = await WaterLog.findAll({
+      order: [["loggedAt", "DESC"]],
+    });
+    res.json(allLogs);
+  } catch (error) {
+    console.error("Error fetching all water logs:", error);
+    res.status(500).json({ error: "Error fetching all water logs" });
+  }
+});
+
+//DELETE Water Log by ID
+router.delete("/:id", async (req, res) => {
+  const { id } = req.params;
+  const userId = 1; //
+
+  try {
+    const log = await WaterLog.findByPk(id);
+    if (!log) return res.status(404).json({ error: "Water log not found" });
+
+    if (Number(log.userId) !== Number(userId)) {
+      return res.status(403).json({ error: "You can only delete your own water logs" });
+    }
+
+    await WaterLog.destroy({ where: { id } });
+    res.json({ message: "Water log deleted successfully" });
+  } catch (error) {
+    console.error("Error deleting water log:", error);
+    res.status(500).json({ error: "Error deleting water log" });
+  }
+});
+
+// PUT Update Water Log by ID
+router.put("/:id", async (req, res) => {
+  const { id } = req.params;
+  const { amount } = req.body;
+  const userId = 1;
+
+  try {
+    const log = await WaterLog.findByPk(id);
+    if (!log) return res.status(404).json({ error: "Water log not found" });
+
+    if (Number(log.userId) !== Number(userId)) {
+      return res.status(403).json({ error: "You can only update your own water logs" });
+    }
+    log.amount = amount;
+
+    await log.save();
+
+    res.json({ message: "Water log updated successfully", log });
+  } catch (error) {
+    console.error("Error updating water log:", error);
+    res.status(500).json({ error: "Error updating water log" });
+  }
+});
+
+module.exports = router;
