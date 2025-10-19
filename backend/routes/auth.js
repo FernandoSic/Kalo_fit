@@ -2,7 +2,9 @@ const express = require('express');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const transporter = require('../config/mailer');
-const { User, PasswordReset } = require('../models');
+const { User, PasswordReset, EmailVerification } = require('../models');
+ const { sha256, signEmailVerification, verifyEmailVerification } = require('../utils/emailVerificationToken');
+ const crypto = require('crypto');
 
 const {
   issueTokenPair,
@@ -69,11 +71,15 @@ router.post('/register', async (req, res) => {
       hashPassword,
       isConfirmed: false
     });
-
+    console.log({ newUser });
     // Generate verification token
-    const token = jwt.sign({ email }, EMAIL_TOKEN_SECRET, { expiresIn: '1h' });
-    verificationTokens.set(email, token);
-
+    const { token, jti, expiresAt } = signEmailVerification({ sub: newUser.id, email });
+    await EmailVerification.create({
+      userId: newUser.id,
+      jtiHash: sha256(jti),
+      expiresAt,
+      consumed: false
+    });
 
     // Send email
     const verifyUrl = buildVerifyUrl(token);
@@ -91,10 +97,105 @@ router.post('/register', async (req, res) => {
 
     res.status(201).json({ message: 'User registered. Check your email for verification link.' });
   } catch (err) {
+    console.log({
+      err
+    });
     logger.error({ message: "Error in /auth/register", error: err.message, stack: err.stack });
     res.status(500).json({ message: 'Error registering user', error: err.message });
   }
 });
+
+
+/**
+ * POST /auth/resend-verification
+ * Body: { email }
+ * - Respuesta neutra SIEMPRE.
+ * - Si el usuario existe y NO está confirmado:
+ *   - invalida (consume) enlaces previos,
+ *   - genera un nuevo JWT con jti,
+ *   - guarda el hash del jti en DB,
+ *   - envía el correo con el nuevo link.
+ * - Tiene un cooldown suave (ej. 2 min) para evitar spam sin revelar nada.
+ */
+router.post('/resend-verification', async (req, res) => {
+  try {
+    const { email } = req.body || {};
+    if (!email || typeof email !== 'string') {
+      return res.status(400).json({ message: 'El email es requerido' });
+    }
+
+    // Mensaje neutro (no exponemos existencia)
+    const NEUTRAL = { message: 'Si la cuenta requiere verificación, hemos enviado un nuevo enlace.' };
+
+    // Buscar usuario
+    const user = await User.findOne({ where: { email } });
+    if (!user) {
+      return res.json(NEUTRAL);
+    }
+    if (user.isConfirmed) {
+      // Ya verificada → también respuesta neutra
+      return res.json(NEUTRAL);
+    }
+
+    // Cooldown suave: si hay un registro reciente sin consumir (o no expirado), no enviamos otro
+    // sin decirle al cliente (respuesta neutra). Ajusta el intervalo si quieres.
+    const COOLDOWN_MS = 2 * 60 * 1000; // 2 minutos
+    const now = Date.now();
+
+    const last = await EmailVerification.findOne({
+      where: { userId: user.id, consumed: false },
+      order: [['createdAt', 'DESC']],
+    });
+
+    if (last) {
+      const lastCreated = new Date(last.createdAt).getTime();
+      if (now - lastCreated < COOLDOWN_MS) {
+        // Demasiado pronto para volver a mandar → devolvemos neutro sin enviar
+        return res.json(NEUTRAL);
+      }
+    }
+
+    // Invalida (consume) registros previos no consumidos para que sólo el último quede válido
+    await EmailVerification.update(
+      { consumed: true },
+      { where: { userId: user.id, consumed: false } }
+    );
+
+    // Generar nuevo token + registrar en DB
+    const { token, jti, expiresAt } = signEmailVerification({
+      sub: String(user.id),
+      email: user.email,
+      ttl: '1h',
+    });
+
+    await EmailVerification.create({
+      userId: user.id,
+      jtiHash: sha256(jti),
+      expiresAt,
+      consumed: false,
+    });
+
+    // Enviar email
+    const verifyUrl = buildVerifyUrl(token);
+    await transporter.sendMail({
+      from: process.env.EMAIL_USER,
+      to: user.email,
+      subject: 'Confirma tu correo (reenviado)',
+      html: `
+        <h3>Hola ${user.name || ''}</h3>
+        <p>Usa este enlace para confirmar tu correo:</p>
+        <p><a href="${verifyUrl}" target="_blank" rel="noopener noreferrer">${verifyUrl}</a></p>
+        <p>Este enlace expira en 1 hora.</p>
+      `,
+    });
+
+    return res.json(NEUTRAL);
+  } catch (err) {
+    logger.error({ message: 'Error en /auth/resend-verification', error: err.message, stack: err.stack });
+    return res.status(500).json({ message: 'No se pudo reenviar el enlace' });
+  }
+});
+
 
 /**
  * GET /auth/verify/:token
@@ -103,12 +204,20 @@ router.post('/register', async (req, res) => {
 router.get('/verify/:token', async (req, res) => {
   try {
     const token = req.params.token;
-    const decoded = jwt.verify(token, EMAIL_TOKEN_SECRET);
-    const { email } = decoded;
+    const payload = verifyEmailVerification(token);
+    const {sub, email,jti } = payload;
 
-    if (!verificationTokens.has(email)) {
+    const emailVerification = await EmailVerification.findOne({
+      where: { userId: sub, jtiHash: sha256(jti), consumed: false },
+      order: [['createdAt', 'DESC']],
+    });
+    if (!emailVerification) {
       return res.status(400).json({ message: 'Invalid or expired link' });
     }
+   // Chequear expiración (extra a la de JWT)
+   if (new Date(emailVerification.expiresAt).getTime() < Date.now()) {
+     return res.status(400).json({ message: 'Invalid or expired link' });
+   }
 
     const user = await User.findOne({ where: { email } });
     if (!user) return res.status(404).json({ message: 'Invalid verification link' });
@@ -116,7 +225,8 @@ router.get('/verify/:token', async (req, res) => {
     user.isConfirmed = true;
     await user.save();
 
-    verificationTokens.delete(email);
+    emailVerification.consumed = true;
+    await emailVerification.save();
 
     res.json({ message: 'Email verified successfully' });
   } catch (err) {

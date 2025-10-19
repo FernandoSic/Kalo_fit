@@ -9,6 +9,10 @@ export async function verifyEmail(token) {
   return backendClient.get(`auth/verify/${token}`);
 }
 
+export async function sendVerificationEmail(email) {
+  return backendClient.post('auth/resend-verification', { email });
+}
+
 export async function login({ email, password }) {
   const response = await backendClient.post('auth/login', { email, password });
   if (!response?.accessToken) {

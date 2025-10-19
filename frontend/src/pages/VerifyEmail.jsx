@@ -11,7 +11,7 @@ import { ArrowBackIosNew } from "@mui/icons-material";
 import { useNavigate, useLocation } from "react-router";
 import { BannerTop } from "../components/BannerTop";
 import { useLoaderData } from "react-router";
-import { verifyEmail } from "../api/auth";
+import { verifyEmail, sendVerificationEmail } from "../api/auth";
 export function VerifyEmail() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -40,9 +40,13 @@ export function VerifyEmail() {
     };
   }, [token, navigate]);
 
-  const handleResend = () => {
-    // Aquí iría tu lógica para reenviar el correo
-    console.log("Resending verification link to:", email);
+  const handleResend = async () => {
+    try {
+      const response = await sendVerificationEmail(email);
+      alert(response?.message || 'Verification email resent. Please check your inbox.');
+    } catch (error) {
+      alert(`Error resending verification email: ${error?.data?.message || error.message}`);
+    }
   };
 
   return (
