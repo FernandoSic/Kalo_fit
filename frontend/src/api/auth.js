@@ -34,6 +34,14 @@ export async function refreshToken() {
   return response;
 }
 
+export async function sendResetCode(email) {
+  return backendClient.post('auth/forgot-password', { email });
+}
+
+export async function resetPassword({ email, code, password, confirmPassword }) {
+  return backendClient.post('auth/reset-password', { email, code, password, confirmPassword });
+}
+
 function savingToken(token) {
   if (!token) return;
   setToken(token);

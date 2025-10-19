@@ -2,7 +2,7 @@ const express = require('express');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const transporter = require('../config/mailer');
-const { User } = require('../models');
+const { User, PasswordReset } = require('../models');
 
 const {
   issueTokenPair,
@@ -11,6 +11,15 @@ const {
   refreshStore,
   refreshCookieOpts,
 } = require("../utils/tokens");
+
+const {
+  generateNumericCode,
+  hashCode,
+  CODE_TTL_MS,
+  MAX_ATTEMPTS,
+  sendResetCode,
+} = require("../utils/passwordReset");
+const logger = require('../config/logger');
 
 const {
   APP_ORIGIN = "http://localhost:3000",      // dónde vive tu frontend
@@ -82,7 +91,7 @@ router.post('/register', async (req, res) => {
 
     res.status(201).json({ message: 'User registered. Check your email for verification link.' });
   } catch (err) {
-    console.error(err);
+    logger.error({ message: "Error in /auth/register", error: err.message, stack: err.stack });
     res.status(500).json({ message: 'Error registering user', error: err.message });
   }
 });
@@ -111,6 +120,7 @@ router.get('/verify/:token', async (req, res) => {
 
     res.json({ message: 'Email verified successfully' });
   } catch (err) {
+    logger.error({ message: "Error in /auth/verify/:token", error: err.message, stack: err.stack });
     res.status(400).json({ message: 'Invalid or expired link', error: err.message });
   }
 });
@@ -140,7 +150,7 @@ router.post('/login', async (req, res) => {
     res.cookie("refresh_token", refresh, refreshCookieOpts)
     return res.json({ accessToken: access, message: 'Login successful' });
   } catch (err) {
-    console.error({ err });
+    logger.error({ message: "Error in /auth/login", error: err.message, stack: err.stack });
     res.status(500).json({ message: 'Error logging in', error: err.message });
   }
 });
@@ -177,6 +187,7 @@ router.post("/refresh", async (req, res) => {
 
     return res.json({ accessToken: access });
   } catch (err) {
+    logger.error({ message: "Error in /auth/refresh", error: err.message, stack: err.stack });
     return res.status(401).json({ error: "Refresh invalid or expired" });
   }
 });
@@ -201,5 +212,125 @@ router.post("/logout", (req, res) => {
   return res.json({ message: "Logout successful" });
 });
 
+/**
+ * POST /auth/forgot
+ * Body: { email }
+ * Envía un código numérico si la cuenta existe.
+ */
+router.post("/forgot-password", async (req, res, next) => {
+  try {
+    const { email } = req.body || {};
+
+    if (!email || typeof email !== "string") {
+      return res.status(400).json({ message: "El email es requerido" });
+    }
+
+    // Mensaje neutro para no revelar si el correo existe
+    const NEUTRAL = {
+      message: "Si el correo existe, hemos enviado un código de verificación.",
+    };
+
+    const user = await User.findOne({ where: { email } });
+    if (!user) {
+      return res.json(NEUTRAL);
+    }
+
+    const code = generateNumericCode();
+
+    await PasswordReset.create({
+      userId: user.id,
+      codeHash: hashCode(code),
+      expiresAt: new Date(Date.now() + CODE_TTL_MS),
+      attempts: 0,
+      consumed: false,
+      ip: req.ip,
+      userAgent: req.get("user-agent") || "",
+    });
+
+    await sendResetCode(user.email, code);
+
+    return res.json(NEUTRAL);
+  } catch (err) {
+    logger.error({
+      message: "Error en /auth/forgot",
+      error: err.message,
+      stack: err.stack,
+    });
+    next(err);
+  }
+});
+
+
+/**
+ * POST /auth/reset
+ * Body: { email, code, password, confirmPassword }
+ * Verifica el código, cambia la contraseña y marca el código como usado.
+ */
+router.post("/reset-password", async (req, res, next) => {
+  try {
+    const { email, code, password, confirmPassword } = req.body || {};
+
+    if (!email || !code || !password || !confirmPassword) {
+      return res
+        .status(400)
+        .json({ message: "Todos los campos son requeridos" });
+    }
+    if (password !== confirmPassword) {
+      return res.status(400).json({ message: "Las contraseñas no coinciden" });
+    }
+    if (!/^\d{6}$/.test(code)) {
+      return res
+        .status(400)
+        .json({ message: "El código debe tener 6 dígitos numéricos" });
+    }
+
+    const user = await User.findOne({ where: { email } });
+    if (!user) {
+      return res.status(400).json({ message: "Código inválido o expirado" });
+    }
+
+    const reset = await PasswordReset.findOne({
+      where: { userId: user.id, consumed: false },
+      order: [["createdAt", "DESC"]],
+    });
+
+    if (!reset) {
+      return res.status(400).json({ message: "Código inválido o expirado" });
+    }
+
+    if (new Date(reset.expiresAt).getTime() < Date.now()) {
+      return res.status(400).json({ message: "Código expirado" });
+    }
+
+    if (reset.attempts >= MAX_ATTEMPTS) {
+      return res
+        .status(400)
+        .json({ message: "Demasiados intentos. Solicita un nuevo código." });
+    }
+
+    reset.attempts += 1;
+    const valid = hashCode(code) === reset.codeHash;
+
+    if (!valid) {
+      await reset.save();
+      return res.status(400).json({ message: "Código inválido o expirado" });
+    }
+
+    reset.consumed = true;
+    await reset.save();
+
+    user.hashPassword = await bcrypt.hash(password, 10);
+    await user.save();
+
+    return res.json({ message: "Contraseña actualizada correctamente" });
+  } catch (err) {
+    logger.error({
+      message: "Error en /auth/reset",
+      error: err.message,
+      stack: err.stack,
+    });
+    next(err);
+  }
+});
 
 module.exports = router;
