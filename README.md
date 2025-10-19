@@ -1,5 +1,17 @@
 # Kal'O Fit
 
+Backend y frontend tienen variables de entorno copiar del .env-example
+
+Backend
+```bash
+cp backend/.env-example backend/.env
+```
+
+Frontend
+```bash
+cp frontend/.env-example frontend/.env
+```
+
 ## 🐳 Run Locally with Docker
 1. Copiar las variables de entorno:
 ```bash
@@ -36,12 +48,12 @@ npm run dev
 ```
 ## Run Migrations sql
 
-Correr Migraciones
+### Correr Migraciones
 ```bash
 docker compose exec backend npx sequelize db:migrate
 ```
 
-Revertir migraciones
+### Revertir migraciones
 ```
 docker compose exec backend npx sequelize db:migrate:undo
 ```
@@ -56,17 +68,15 @@ docker compose exec backend npx sequelize model:generate --name User --attribute
 ## Prerrequisitos
 Una clave de API de [FoodData Central (FDC)](https://fdc.nal.usda.gov/api-key-signup.html).
 
-# En el backend/.env
-FDC_API_KEY=AQUI_VA_TU_CLAVE_DE_API_DE_FDC
 
-## Preparar y Poblar Base de Datos
+#### Preparar y Poblar Base de Datos
 
-# 1. Ejecutar las migraciones para crear la estructura de las tablas
-docker compose exec backend npx sequelize-cli db:migrate
+[Ejecutar migraciones antes](#correr-migraciones)
 
-# 2. Ejecutar los seeders para poblar la base de datos
+### 1. Ejecutar los seeders para poblar la base de datos
+```bash
 docker compose exec backend npx sequelize-cli db:seed:all
-
+```
 
 ## 📝 Notas
 - El backend se ejecuta en `http://localhost:PUERTO_BACKEND`.  
