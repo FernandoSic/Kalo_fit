@@ -1,5 +1,7 @@
 // ApiClient.js
 
+import { redirect } from "react-router";
+
 /** Si ya tienes estos tipos, elimina esto y usa tus importaciones */
 // import { HttpMethod, ApiError } from '@/types';
 export const HttpMethod = Object.freeze({
@@ -28,14 +30,16 @@ export class ApiError extends Error {
 export class ApiClient {
   #baseUrl = "";
   #defaultHeaders = {};
+  #tokenRefresher = null;
 
-  constructor(baseUrl = "", globalHeaders = {}) {
+  constructor(baseUrl = "", globalHeaders = {}, tokenRefresher = null) {
     this.setBaseUrl(baseUrl);
     this.#defaultHeaders = {
       "Content-Type": "application/json",
       Accept: "application/json",
       ...globalHeaders,
     };
+    this.#tokenRefresher = tokenRefresher;
   }
 
   setBaseUrl(baseUrl) {
@@ -106,8 +110,30 @@ export class ApiClient {
         }
       }
     }
+    const originalRequestCallback = () => fetch(url.toString(), options);
+    let response = await originalRequestCallback();
+    if(response.status === 401 && this.#tokenRefresher
+      && !this.#tokenRefresher.isRefreshingPath(path)) {
+      const retryRequest = () => this.#request(
+        method,
+        path,
+        data,
+        params,
+        headers,
+        customOptions
+      );
+      if(!this.#tokenRefresher.isRefreshing) {
+        return this.#tokenRefresher.queueRequestPendingRefresh(retryRequest);
+      }
+      try {
+        await this.#tokenRefresher.refreshToken();
 
-    const response = await fetch(url.toString(), options);
+        response = await originalRequestCallback();
+      } catch (err) {
+        console.log("Redirigiendo a login por fallo en refresh token");
+        throw new ApiError("Unauthorized", 401);
+      }
+    }
 
     // parseo de respuesta (JSON si aplica, sino texto)
     const contentType = response.headers.get("content-type") || "";

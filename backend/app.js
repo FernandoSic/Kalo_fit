@@ -7,6 +7,8 @@ const logger = require("./config/logger");
 const cors = require("cors");
 require("dotenv").config();
 
+const { APP_ORIGIN = "http://localhost:3000" } = process.env;
+
 const { requireAuth } = require("./middlewares/requireAuth");
 
 var indexRouter = require("./routes/index");
@@ -29,13 +31,15 @@ const foodsApiRouter = require("./routes/foods.route");
 
 // startDatabase();
 
+
 var app = express();
 
 app.set('trust proxy', true);
 app.use(express.json());
 
 app.use(cors({
-  origin: process.env.APP_ORIGIN || "http://localhost:3000",
+  origin: APP_ORIGIN,
+  methods: ["GET","POST","PUT","PATCH","DELETE","OPTIONS"],
   credentials: true,
   allowedHeaders: ["Content-Type", "Authorization"]
 }));

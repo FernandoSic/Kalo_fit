@@ -2,16 +2,18 @@
 import { useState, useEffect, useCallback } from 'react';
 import { backendClient } from '../api/backendClient';
 import{setToken, getToken } from '../services/tokenStore';
+import { redirect } from "react-router";
+import { refreshToken, login as loginApi, logout as logoutApi } from '../api/auth';
+
+
 export default function useAuthToken() {
   const [loading, setLoading] = useState(false);
 
   // 🔹 Refresca el token al montar (si existe cookie HttpOnly)
   const refresh = useCallback(async () => {
     try {
-      const res = await backendClient.post('auth/refresh');
+      const res = await refreshToken();
       if (res?.accessToken) {
-        setToken(res.accessToken);
-        backendClient.setGlobalHeader('Authorization', `Bearer ${res.accessToken}`);
         return res.accessToken;
       }
     } catch (err) {
@@ -27,10 +29,8 @@ export default function useAuthToken() {
   const login = useCallback(async ({email, password}) => {
     setLoading(true);
     try {
-      const res = await backendClient.post('auth/login', { email, password });
+      const res = await loginApi({ email, password });
       if (!res?.accessToken) throw new Error('No access token in response');
-      setToken(res?.accessToken || null);
-      backendClient.setGlobalHeader('Authorization', `Bearer ${res.accessToken}`);
       return true;
     } catch (err) {
       console.error(err);
@@ -43,7 +43,8 @@ export default function useAuthToken() {
   // 🔹 Logout
   const logout = useCallback(async () => {
     try {
-      await backendClient.post('auth/logout');
+      await logoutApi();
+      redirect('/welcome');
     } catch (err) {
       console.error('Error logging out', { err });
     }
