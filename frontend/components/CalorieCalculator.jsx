@@ -1,19 +1,26 @@
 // src/components/CalorieCalculator.jsx
 import React, { useState, useEffect } from 'react';
-import { Select, MenuItem, TextField, Typography, Box, FormControl, InputLabel, CircularProgress } from '@mui/material';
+import {
+  Select,
+  MenuItem,
+  TextField,
+  Typography,
+  Box,
+  FormControl,
+  InputLabel,
+  CircularProgress
+} from '@mui/material';
+import { motion } from 'framer-motion'; // Animación Opcional
 
 function CalorieCalculator() {
-  // --- ESTADOS ---
   const [alimentos, setAlimentos] = useState([]);
   const [selectedAlimento, setSelectedAlimento] = useState('');
-  
-  const [gramos, setGramos] = useState(100); 
+  const [gramos, setGramos] = useState(100);
   const [totalCalorias, setTotalCalorias] = useState(0);
   const [loading, setLoading] = useState(true);
 
-  // --- EFECTO PARA CARGAR DATOS ---
   useEffect(() => {
-    fetch('http://localhost:3001/api/alimentos') // Revisa que el puerto sea el de tu backend
+    fetch('http://localhost:3001/api/alimentos')
       .then(res => res.json())
       .then(data => {
         setAlimentos(data);
@@ -25,12 +32,9 @@ function CalorieCalculator() {
       });
   }, []);
 
-  // --- EFECTO PARA CALCULAR CALORÍAS (AHORA MÁS SIMPLE) ---
   useEffect(() => {
     if (selectedAlimento && gramos > 0) {
       const alimentoActual = alimentos.find(a => a.id === selectedAlimento);
-      
-      
       const calorias = gramos * alimentoActual.calorias_por_gramo;
       setTotalCalorias(calorias);
     } else {
@@ -38,56 +42,128 @@ function CalorieCalculator() {
     }
   }, [selectedAlimento, gramos, alimentos]);
 
-  // --- MANEJADORES DE EVENTOS ---
-  const handleAlimentoChange = (event) => {
-    setSelectedAlimento(event.target.value);
-  };
+  const handleAlimentoChange = (event) => setSelectedAlimento(event.target.value);
+  const handleGramosChange = (event) => setGramos(event.target.value < 0 ? 0 : event.target.value);
 
-  const handleGramosChange = (event) => {
-    setGramos(event.target.value < 0 ? 0 : event.target.value);
-  };
-  
-  // --- RENDERIZADO ---
   if (loading) {
-    return <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}><CircularProgress /></Box>;
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}>
+        <CircularProgress />
+      </Box>
+    );
   }
 
   return (
-    <Box sx={{ p: 3, maxWidth: 500, margin: 'auto', mt: 4, boxShadow: 3, borderRadius: 2 }}>
-      <Typography variant="h4" gutterBottom>
-        Calculadora de Calorías
-      </Typography>
-      
-      {/* Selector de Alimento */}
-      <FormControl fullWidth margin="normal">
-        <InputLabel>Alimento</InputLabel>
-        <Select value={selectedAlimento} label="Alimento" onChange={handleAlimentoChange}>
-          {alimentos.map(alimento => (
-            <MenuItem key={alimento.id} value={alimento.id}>
-              {alimento.nombre}
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
+    <Box
+      sx={{
+        minHeight: '100vh',
+        backgroundColor: '#122B2A',
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        p: 2
+      }}
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+      >
+        <Box
+          sx={{
+            backgroundColor: '#0E2221', 
+            borderRadius: 3,
+            p: 4,
+            boxShadow: '0px 0px 15px rgba(0, 0, 0, 0.4)',
+            width: '90%',
+            maxWidth: 500,
+          }}
+        >
+          <Typography
+            variant="h4"
+            gutterBottom
+            sx={{
+              color: '#FFFFFF',
+              textAlign: 'center',
+              fontWeight: 'bold',
+              mb: 3,
+            }}
+          >
+            Calculadora de Calorías
+          </Typography>
 
-      
+          {/* Selector de Alimento */}
+          <FormControl fullWidth margin="normal">
+            <InputLabel sx={{ color: '#ccc' }}>Alimento</InputLabel>
+            <Select
+              value={selectedAlimento}
+              label="Alimento"
+              onChange={handleAlimentoChange}
+              sx={{
+                color: '#fff',
+                backgroundColor: selectedAlimento ? '#67E67C33' : '#2E2E2E', 
+                '& .MuiSelect-icon': { color: '#67E67C' },
+                '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                  borderColor: '#67E67C',
+                },
+                '&:hover .MuiOutlinedInput-notchedOutline': {
+                  borderColor: '#67E67C',
+                },
+                '& .MuiOutlinedInput-notchedOutline': {
+                  borderColor: '#555',
+                },
+              }}
+            >
+              {alimentos.map(alimento => (
+                <MenuItem key={alimento.id} value={alimento.id}>
+                  {alimento.nombre}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
 
-      {/*  El campo de texto ahora es para Gramos */}
-      <TextField
-        label="Gramos"
-        type="number"
-        value={gramos}
-        onChange={handleGramosChange}
-        fullWidth
-        margin="normal"
-        disabled={!selectedAlimento} // Se activa al seleccionar un alimento
-        inputProps={{ min: 0, step: "1" }}
-      />
-      
-      {/* Resultado */}
-      <Typography variant="h5" component="p" sx={{ mt: 3, textAlign: 'center' }}>
-        Calorías por gramos: <strong>{totalCalorias.toFixed(2)} kcal</strong>
-      </Typography>
+          {/* Campo de Gramos */}
+          <TextField
+            label="Gramos"
+            type="number"
+            value={gramos}
+            onChange={handleGramosChange}
+            fullWidth
+            margin="normal"
+            disabled={!selectedAlimento}
+            inputProps={{ min: 0, step: "1" }}
+            sx={{
+              input: { color: '#fff' },
+              label: { color: '#ccc' },
+              '& .MuiOutlinedInput-root': {
+                backgroundColor: selectedAlimento ? '#67E67C33' : '#2E2E2E',
+                '& fieldset': {
+                  borderColor: '#555',
+                },
+                '&:hover fieldset': {
+                  borderColor: '#67E67C',
+                },
+                '&.Mui-focused fieldset': {
+                  borderColor: '#67E67C',
+                },
+              },
+            }}
+          />
+
+          {/* Resultado */}
+          <Typography
+            variant="h5"
+            component="p"
+            sx={{
+              mt: 3,
+              textAlign: 'center',
+              color: '#FFFFFF',
+            }}
+          >
+            Calorías por gramos: <strong>{totalCalorias.toFixed(2)} kcal</strong>
+          </Typography>
+        </Box>
+      </motion.div>
     </Box>
   );
 }
