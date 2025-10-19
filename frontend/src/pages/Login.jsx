@@ -36,10 +36,6 @@ export function Login() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      console.log('Submitting login form', {
-        email: form.email,
-        password: form.password,
-      });
       await login({
         email: form.email,
         password: form.password,

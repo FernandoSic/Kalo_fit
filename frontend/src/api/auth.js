@@ -9,7 +9,13 @@ export async function verifyEmail(token) {
 }
 
 export async function login({ email, password }) {
-  console.log({ email, password });
-  // debugger;
   return backendClient.post('auth/login', { email, password });
+}
+
+export async function logout() {
+  return backendClient.post('auth/logout');
+}
+
+export async function refreshToken() {
+  return backendClient.post('auth/refresh');
 }

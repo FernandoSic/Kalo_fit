@@ -175,7 +175,7 @@ router.post("/refresh", async (req, res) => {
     // Regraba la cookie con el nuevo refresh
     res.cookie("refresh_token", refresh, refreshCookieOpts);
 
-    return res.json({ access_token: access });
+    return res.json({ accessToken: access });
   } catch (err) {
     return res.status(401).json({ error: "Refresh invalid or expired" });
   }
