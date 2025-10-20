@@ -34,6 +34,7 @@ module.exports = (sequelize, DataTypes) => {
   }, {
     sequelize,
     modelName: 'FoodUnit',
+    tableName: 'FoodUnits',
   });
   return FoodUnit;
 };
