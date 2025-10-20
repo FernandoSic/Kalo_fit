@@ -27,23 +27,34 @@ import LogDashboard from './pages/LogDashboard.jsx';
 import { ThemeProvider, createTheme } from "@mui/material/styles";
 import CssBaseline from '@mui/material/CssBaseline';
 import './index.css';
+const rootLoader = () => null;
+// import { verify } from "crypto";
+// import { verifyEmail } from "./api/auth.js";
+import { authMiddleware } from "./guards/authMiddleware.jsx";
 
 const theme = createTheme({
   colorSchemes: { dark: true },
 });
 
+async function loggingMiddleware({ request }, next) {
+  console.log(`Request: ${request.method} ${request.url}`);
+  let response = await next();
+  console.log(
+    `Response: ${response.status} ${request.method} ${request.url}`,
+  );
+  return response;
+}
 const router = createBrowserRouter([
-  { path: "/", element: <App /> },
+  { path: "/",
+    middleware: [loggingMiddleware, authMiddleware],
+    element: <App /> ,
+    loader: rootLoader
+  },
   { path: "/log", element: <LogDashboard /> },
   { path: "/log/register-food", element: <RegisterFood /> },
   { path: "/log/foods-list", element: <FoodsList /> },
   { path: "/log/edit-food/:id", element: <EditFood /> },
   { path: "/log/food-log", element: <FoodLog /> },
-  {
-    path: '/',
-    index: true,
-    element: <App />,
-  },
   {
     path: '/welcome',
     element: <Welcome />,
@@ -57,8 +68,12 @@ const router = createBrowserRouter([
     element: <Login />,
   },
   {
-    path: '/verify-email',
+    path: '/verify-email/:token?',
     element: <VerifyEmail />,
+    loader: async ({ params }) => {
+      // params.token ? await verifyEmail(params.token) : null;
+      return { token: params.token };
+    }
   },
   {
     path: '/forgot-password',
