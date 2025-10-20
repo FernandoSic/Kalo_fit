@@ -66,7 +66,6 @@ const router = createBrowserRouter([
     path: '/verify-email/:token?',
     element: <VerifyEmail />,
     loader: async ({ params }) => {
-      // params.token ? await verifyEmail(params.token) : null;
       return { token: params.token };
     }
   },

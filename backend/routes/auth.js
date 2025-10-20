@@ -212,12 +212,6 @@ router.post('/resend-verification', async (req, res) => {
  */
 router.get('/verify/:token', async (req, res) => {
   try {
-<<<<<<< HEAD
-    const { token } = req.params;
-    if (!token) {
-      console.log('Verification attempted with no token');
-      return res.status(400).json({ message: 'No verification token provided' });
-=======
     const token = req.params.token;
     const payload = verifyEmailVerification(token);
     const {sub, email,jti } = payload;
@@ -228,7 +222,6 @@ router.get('/verify/:token', async (req, res) => {
     });
     if (!emailVerification) {
       return res.status(400).json({ message: 'Invalid or expired link' });
->>>>>>> GRUP-6
     }
    // Chequear expiración (extra a la de JWT)
    if (new Date(emailVerification.expiresAt).getTime() < Date.now()) {
@@ -248,41 +241,11 @@ router.get('/verify/:token', async (req, res) => {
 
     // find user and mark confirmed
     const user = await User.findOne({ where: { email } });
-<<<<<<< HEAD
-    if (!user) {
-      console.log(`Verification failed: user not found for ${email}`);
-      return res.redirect(`${FRONTEND_URL}/verify?status=failed`);
-    }
-=======
     if (!user) return res.status(404).json({ message: 'Invalid verification link' });
->>>>>>> GRUP-6
 
     user.isConfirmed = true;
     await user.save();
 
-<<<<<<< HEAD
-    // Log to backend console
-    console.log(`User verified successfully: ${email}`);
-
-    // Remove the token
-    verificationTokens.delete(email);
-
-    // Respond with JSON *and* redirect to frontend success page
-    // (the redirect ensures UX in browser; JSON is useful for API clients)
-    if (req.headers.accept && req.headers.accept.includes('application/json')) {
-      return res.status(200).json({ message: 'User verified successfully' });
-    } else {
-      return res.redirect(`${FRONTEND_URL}/verify?status=success`);
-    }
-  } catch (err) {
-    console.error('Confirm email error:', err);
-    return res.redirect(`${FRONTEND_URL}/verify?status=failed`);
-  }
-});
-
-
-// Login route
-=======
     emailVerification.consumed = true;
     await emailVerification.save();
 
@@ -297,7 +260,6 @@ router.get('/verify/:token', async (req, res) => {
  * POST /auth/login
  * Emite **access token** (JSON) y **refresh token** (cookie HttpOnly).
  */
->>>>>>> GRUP-6
 router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -324,50 +286,6 @@ router.post('/login', async (req, res) => {
   }
 });
 
-<<<<<<< HEAD
-// Resend verification email
-router.post('/resend-verification', async (req, res) => {
-  try {
-    const { email } = req.body;
-
-
-    if (!email) {
-      return res.status(400).json({ message: 'Email is required' });
-    }
-
-    const user = await User.findOne({ where: { email } });
-    if (!user) {
-      return res.status(404).json({ message: 'User not found' });
-    }
-
-    if (user.isConfirmed) {
-      return res.status(400).json({ message: 'User is already verified' });
-    }
-
-    // Generate a new verification token
-    const token = jwt.sign({ email }, process.env.JWT_SECRET, { expiresIn: '1h' });
-    verificationTokens.set(email, token);
-    console.log(`New verification token for ${email}: ${token}`);
-
-    const verifyUrl = `${FRONTEND_URL}/verify/${token}`;
-
-    await transporter.sendMail({
-      from: process.env.EMAIL_USER,
-      to: email,
-      subject: 'Resend: Confirm your email',
-      html: `
-        <h3>Hello ${user.name},</h3>
-        <p>You requested a new verification email. Click below to confirm your account:</p>
-        <a href="${verifyUrl}">${verifyUrl}</a>
-        <p>This link expires in 1 hour.</p>
-      `
-    });
-
-    res.status(200).json({ message: 'Verification email resent successfully' });
-  } catch (err) {
-    console.error('Resend verification error:', err);
-    res.status(500).json({ message: 'Error resending verification email', error: err.message });
-=======
 /**
  * POST /auth/refresh
  * Usa la **cookie** `refresh_token` para:
@@ -402,13 +320,10 @@ router.post("/refresh", async (req, res) => {
   } catch (err) {
     logger.error({ message: "Error in /auth/refresh", error: err.message, stack: err.stack });
     return res.status(401).json({ error: "Refresh invalid or expired" });
->>>>>>> GRUP-6
   }
 });
 
 
-<<<<<<< HEAD
-=======
 /**
  * POST /auth/logout
  * Revoca el refresh token actual (si existe) y limpia la cookie.
@@ -549,5 +464,4 @@ router.post("/reset-password", async (req, res, next) => {
   }
 });
 
->>>>>>> GRUP-6
 module.exports = router;
