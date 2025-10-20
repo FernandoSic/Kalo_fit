@@ -3,6 +3,7 @@ import { ToggleButton, ToggleButtonGroup, Button, Menu, MenuItem, Box, Typograph
 import { useColorScheme } from "@mui/material/styles";
 import FoodsSearch from "./pages/FoodsSearch";
 import { useNavigate } from "react-router";
+import CalorieCalculator from '../components/CalorieCalculator';
 
 function App() {
   const { mode, setMode } = useColorScheme();
@@ -61,6 +62,8 @@ function App() {
         <Button variant="contained" sx={helloWorldButtonStyles}>
           Hello World
         </Button>
+
+        <CalorieCalculator />
         <ToggleButtonGroup
           value={mode}
           exclusive

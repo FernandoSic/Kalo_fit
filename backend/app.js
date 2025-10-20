@@ -20,7 +20,7 @@ var waterRouter = require("./routes/water");
 const foodLogRouter = require("./routes/foodLogs");
 // const sequelize = require("./config/database");
 const foodsApiRouter = require("./routes/foods.route");
-
+const alimentosRouter = require("./routes/alimentos");
 // const startDatabase = async () => {
 // try {
 // await sequelize.authenticate();
@@ -32,6 +32,20 @@ const foodsApiRouter = require("./routes/foods.route");
 
 // startDatabase();
 
+
+const sequelize = require('./config/database');
+const alimentosRouter = require('./routes/alimentos');
+
+const startDatabase = async () => {
+  try {
+    await sequelize.authenticate();
+    logger.info('Connection to the database has been established successfully.');
+  } catch (error) {
+    logger.error('Unable to connect to the database:', error);
+  }
+}
+
+startDatabase();
 
 var app = express();
 
@@ -101,5 +115,6 @@ app.use("/food-categories", foodCategoriesRouter);
 app.use("/auth", authRouter);
 app.use("/water", waterRouter);
 app.use("/food-logs", foodLogRouter);
+app.use('/api/alimentos', alimentosRouter);
 
 module.exports = app;
