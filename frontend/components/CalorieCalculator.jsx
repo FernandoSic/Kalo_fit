@@ -89,12 +89,12 @@ function CalorieCalculator() {
               mb: 3,
             }}
           >
-            Calculadora de Calorías
+            Calorie Calculator
           </Typography>
 
           {/* Selector de Alimento */}
           <FormControl fullWidth margin="normal">
-            <InputLabel sx={{ color: '#ccc' }}>Alimento</InputLabel>
+            <InputLabel sx={{ color: '#ccc' }}>Food</InputLabel>
             <Select
               value={selectedAlimento}
               label="Alimento"
@@ -124,7 +124,7 @@ function CalorieCalculator() {
 
           {/* Campo de Gramos */}
           <TextField
-            label="Gramos"
+            label="Grams"
             type="number"
             value={gramos}
             onChange={handleGramosChange}
@@ -160,7 +160,7 @@ function CalorieCalculator() {
               color: '#FFFFFF',
             }}
           >
-            Calorías por gramos: <strong>{totalCalorias.toFixed(2)} kcal</strong>
+            Total: <strong>{totalCalorias.toFixed(2)} kcal</strong>
           </Typography>
         </Box>
       </motion.div>
