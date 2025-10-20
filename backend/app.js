@@ -16,6 +16,7 @@ var usersRouter = require("./routes/users");
 var foodsRouter = require("./routes/foods");
 var foodCategoriesRouter = require("./routes/foodCategories");
 var authRouter = require('./routes/auth');
+var waterRouter = require("./routes/water");
 
 // const sequelize = require("./config/database");
 const foodsApiRouter = require("./routes/foods.route");
@@ -44,59 +45,61 @@ app.use(cors({
   allowedHeaders: ["Content-Type", "Authorization"]
 }));
 
-
 // Middleware para asignar reqId e IP limpia
 app.use((req, res, next) => {
   req.id = crypto.randomUUID();
-  const rawIp = (req.ip || req.connection?.remoteAddress || '').toString();
+  const rawIp = (req.ip || req.connection?.remoteAddress || "").toString();
   req.clientIp = rawIp;
   next();
 });
 
-
 // Morgan personalizado en JSON -> Winston
 app.use(
-  morgan((tokens, req, res) => {
-    const logObj = {
-      timestamp: new Date().toISOString(),
-      level: 'info',
-      pid: process.pid,
-      ip: req.clientIp,
-      reqId: req.id,
-      method: tokens.method(req, res),
-      url: tokens.url(req, res),
-      status: Number(tokens.status(req, res)),
-      responseTime: parseFloat(tokens['response-time'](req, res)),
-      userAgent: tokens['user-agent'](req, res),
-    };
-    return JSON.stringify(logObj);
-  }, {
-    stream: {
-      write: (message) => {
-        // convierte el string JSON de Morgan a objeto y lo pasa a Winston
-        try {
-          const data = JSON.parse(message);
-          logger.info(data.message || `${data.method} ${data.url} ${data.status}`, data);
-        } catch {
-          logger.info(message.trim());
-        }
-      },
+  morgan(
+    (tokens, req, res) => {
+      const logObj = {
+        timestamp: new Date().toISOString(),
+        level: "info",
+        pid: process.pid,
+        ip: req.clientIp,
+        reqId: req.id,
+        method: tokens.method(req, res),
+        url: tokens.url(req, res),
+        status: Number(tokens.status(req, res)),
+        responseTime: parseFloat(tokens["response-time"](req, res)),
+        userAgent: tokens["user-agent"](req, res),
+      };
+      return JSON.stringify(logObj);
     },
-  })
+    {
+      stream: {
+        write: (message) => {
+          // convierte el string JSON de Morgan a objeto y lo pasa a Winston
+          try {
+            const data = JSON.parse(message);
+            logger.info(data.message || `${data.method} ${data.url} ${data.status}`, data);
+          } catch {
+            logger.info(message.trim());
+          }
+        },
+      },
+    }
+  )
 );
 
-// app.use(express.json());
+app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(bodyParser.json());
 app.use(express.static(path.join(__dirname, "public")));
-;
-  // app.use("/", indexRouter);
-  app.use("/users", requireAuth, usersRouter);
-  app.use("/foods", requireAuth, foodsRouter); // router used here
-  app.use("/api/foods", requireAuth, foodsApiRouter);
-  app.use("/food-categories", requireAuth, foodCategoriesRouter);
-  app.use('/auth', authRouter);
-  app.use('/food-logs', foodLogRouter);
+
+app.use("/", indexRouter);
+app.use("/users", usersRouter);
+app.use("/foods", foodsRouter);
+app.use("/api/foods", foodsApiRouter);
+app.use("/food-categories", foodCategoriesRouter);
+app.use("/auth", authRouter);
+app.use("/water", waterRouter);
+app.use("/food-logs", foodLogRouter);
 
 module.exports = app;
