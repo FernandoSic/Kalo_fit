@@ -25,6 +25,13 @@ module.exports = {
         },
         allowNull: false,
       },
+      recipeId: {
+        type: Sequelize.INTEGER,
+        references: {
+          model: 'Recipes',
+          key: 'id',
+        },
+      },
       quantity: {
         type: Sequelize.DECIMAL,
         allowNull: false,

@@ -11,6 +11,10 @@ module.exports = (sequelize, DataTypes) => {
                 foreignKey: 'foodId',
                 as: 'food',
             });
+            FoodLog.belongsTo(models.Recipe, {
+                foreignKey: 'recipeId',
+                as: 'recipe',
+            });
             FoodLog.belongsTo(models.Unit, {
                 foreignKey: 'unitId',
                 as: 'unit',
@@ -31,7 +35,7 @@ module.exports = (sequelize, DataTypes) => {
         {
             sequelize,
             modelName: 'FoodLog',
-            tableName: 'FoodLog',
+            tableName: 'FoodLogs',
         }
     );
     return FoodLog;
