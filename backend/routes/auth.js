@@ -2,10 +2,6 @@ const express = require('express');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const transporter = require('../config/mailer');
-<<<<<<< HEAD
-const { User } = require('../models');
-const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:5173';
-=======
 const { User, PasswordReset, EmailVerification } = require('../models');
  const { sha256, signEmailVerification, verifyEmailVerification } = require('../utils/emailVerificationToken');
  const crypto = require('crypto');
@@ -43,7 +39,6 @@ function buildVerifyUrl(token) {
   // ej: https://app.tu-dominio.com/verify-email/<token>
   return `${APP_ORIGIN.replace(/\/+$/, "")}/verify-email/${token}`;
 }
->>>>>>> GRUP-6
 
 const router = express.Router();
 
@@ -87,11 +82,7 @@ router.post('/register', async (req, res) => {
     });
 
     // Send email
-<<<<<<< HEAD
-    const verifyUrl = `${FRONTEND_URL}/verify/${token}`;
-=======
     const verifyUrl = buildVerifyUrl(token);
->>>>>>> GRUP-6
     await transporter.sendMail({
       from: process.env.EMAIL_USER,
       to: email,
@@ -227,17 +218,6 @@ router.get('/verify/:token', async (req, res) => {
    if (new Date(emailVerification.expiresAt).getTime() < Date.now()) {
      return res.status(400).json({ message: 'Invalid or expired link' });
    }
-
-    // decode token
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const email = decoded.email;
-
-    // check temporary store if you still use it
-    if (!verificationTokens.has(email)) {
-      console.log(`Verification failed: token not found for ${email}`);
-      // Redirect to frontend with failure state (uses fallback)
-      return res.redirect(`${FRONTEND_URL}/verify?status=failed`);
-    }
 
     // find user and mark confirmed
     const user = await User.findOne({ where: { email } });

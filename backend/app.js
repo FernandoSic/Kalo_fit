@@ -17,7 +17,7 @@ var foodsRouter = require("./routes/foods");
 var foodCategoriesRouter = require("./routes/foodCategories");
 var authRouter = require('./routes/auth');
 var waterRouter = require("./routes/water");
-
+const foodLogRouter = require("./routes/foodLogs");
 // const sequelize = require("./config/database");
 const foodsApiRouter = require("./routes/foods.route");
 
