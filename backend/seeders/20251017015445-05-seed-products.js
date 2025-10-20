@@ -1,15 +1,16 @@
 'use strict';
-
+const { ProductCategory } = require('../models');
 module.exports = {
   async up (queryInterface, Sequelize) {
     // Suponiendo que la tabla se llama 'Products'
+    const defaultCategory = await ProductCategory.findOne({ where: { name: 'Suplementos' } });
     await queryInterface.bulkInsert('Products', [
       {
         name: 'Proteína Whey Isolate',
         description: 'Proteína de alta calidad para recuperación muscular.',
         price: 49.99,
         stock: 100,
-        productCategoryId: 1, // ID de la categoría 'Suplementos'
+        productCategoryId: defaultCategory.id, // ID de la categoría 'Suplementos'
         createdAt: new Date(),
         updatedAt: new Date()
       },
@@ -18,7 +19,7 @@ module.exports = {
         description: 'Mejora el rendimiento y la fuerza.',
         price: 24.99,
         stock: 150,
-        productCategoryId: 1, // ID de la categoría 'Suplementos'
+        productCategoryId: defaultCategory.id, // ID de la categoría 'Suplementos'
         createdAt: new Date(),
         updatedAt: new Date()
       },
@@ -27,7 +28,7 @@ module.exports = {
         description: 'Ideal para entrenamientos intensos.',
         price: 29.99,
         stock: 200,
-        productCategoryId: 2, // ID de la categoría 'Ropa Deportiva'
+        productCategoryId: defaultCategory.id, // ID de la categoría 'Ropa Deportiva'
         createdAt: new Date(),
         updatedAt: new Date()
       }

@@ -1,35 +1,39 @@
 'use strict';
 const fdcService = require('../services/fdc.service');
-// ¡Importamos nuestro nuevo mapeador!
-const { getCategoryIdByDescription } = require('../utils/category.mapper');
 
+const { getCategoryIdByDescription, loadCategories } = require('../utils/category.mapper');
+
+const { User } = require('../models');
 module.exports = {
   async up(queryInterface, Sequelize) {
     try {
       console.log('Iniciando precarga de alimentos desde FDC...');
-      const DEFAULT_USER_ID = 1;
+      const defaultUser = await User.findOne({ where: { email: 'system@kalo.fit' } });
 
       const randomPage = Math.floor(Math.random() * 200) + 1;
       console.log(`Paso 1: Obteniendo la lista de alimentos (página ${randomPage})...`);
-      
-      const foodList = await fdcService.listFoods(randomPage, 100);
+
+      const foodList = await fdcService.listFoods(randomPage, 20);
 
       console.log(`Paso 2: Obteniendo detalles completos para ${foodList.length} alimentos...`);
       const detailPromises = foodList.map(food => fdcService.foodById(food.fdcId));
+      // detailPromises.push(loadCategories)
       const detailedFoods = await Promise.all(detailPromises);
+      await loadCategories();
 
       const foodsToInsert = detailedFoods.map(food => {
+        console.log(`Procesando alimento: ${food.description} (FDC ID: ${food.fdcId})`);
         const calorieNutrient = food.foodNutrients.find(n => n.nutrient && n.nutrient.id === 1008);
         const caloriesPerGram = calorieNutrient ? (calorieNutrient.amount / 100) : 0;
-        
+
         // ¡Aquí ocurre la magia! Usamos el mapeador para obtener el ID de la categoría
         const foodCategoryId = getCategoryIdByDescription(food.description);
-
+        console.log(`ID de categoría para ${food.description}: ${foodCategoryId}`);
         return {
           name: food.description,
           caloriesPerGram: caloriesPerGram.toFixed(2),
           foodCategoryId: foodCategoryId, // Asignamos el ID dinámico
-          createdBy: DEFAULT_USER_ID,
+          createdBy: defaultUser.id,
           isCustom: false,
           createdAt: new Date(),
           updatedAt: new Date(),
