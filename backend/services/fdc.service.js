@@ -6,10 +6,16 @@ if (!API_KEY) console.warn("[fdc] FDC_API_KEY no definido. Configura backend/.en
 async function fdcGet(path, params = {}) {
   const url = new URL(`${FDC_BASE}${path}`);
   url.searchParams.set("api_key", API_KEY);
-  for (const [k,v] of Object.entries(params)) url.searchParams.set(k, String(v));
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(`FDC ${path} ${r.status} ${r.statusText}`);
-  return r.json();
+
+  for (const [key,value] of Object.entries(params)) {
+    url.searchParams.set(key, String(value));
+  }
+  const response = await fetch(url);
+  if (!response.ok) {
+    console.error(`FDC ${path} ${response.status} ${response.statusText}`);
+    throw new Error(`FDC ${path} ${response.status} ${response.statusText}`, { cause: response });
+  }
+  return response.json();
 }
 
 exports.searchFoods = (query, pageNumber = 1, pageSize = 25) =>

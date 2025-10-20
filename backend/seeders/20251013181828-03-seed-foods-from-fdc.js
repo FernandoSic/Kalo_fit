@@ -13,12 +13,29 @@ module.exports = {
       const randomPage = Math.floor(Math.random() * 200) + 1;
       console.log(`Paso 1: Obteniendo la lista de alimentos (página ${randomPage})...`);
 
-      const foodList = await fdcService.listFoods(randomPage, 20);
-
+      const foodList = await fdcService.listFoods(randomPage, 100);
+      console.log({ foodCount: foodList.length });
       console.log(`Paso 2: Obteniendo detalles completos para ${foodList.length} alimentos...`);
-      const detailPromises = foodList.map(food => fdcService.foodById(food.fdcId));
-      // detailPromises.push(loadCategories)
-      const detailedFoods = await Promise.all(detailPromises);
+      const foodListChunck = foodList.reduce((fooList, food) => {
+        console.log({
+          fooList,
+          food,
+          fooListCount: fooList.length,
+          lastFooList: fooList[fooList.length - 1]
+        })
+        if(fooList.length === 0 || Number(fooList[fooList.length - 1]?.length ?? 0) % 10 === 0) {
+          fooList.push([]);
+        }
+        fooList[fooList.length - 1].push(food.fdcId);
+        return fooList;
+      }, []);
+      console.log({ chunks: foodListChunck.length , foodListChunck });
+      const detailedFoods = [];
+      for await (const chunk of foodListChunck) {
+        const chunkPromises = chunk.map(fdcId => fdcService.foodById(fdcId));
+        const chunkDetails = await Promise.all(chunkPromises);
+        detailedFoods.push(...chunkDetails);
+      }
       await loadCategories();
 
       const foodsToInsert = detailedFoods.map(food => {
@@ -48,6 +65,7 @@ module.exports = {
       }
 
     } catch (error) {
+      console.log({ error });
       console.error('❌ Error al insertar los alimentos desde FDC:', error.message);
     }
   },
