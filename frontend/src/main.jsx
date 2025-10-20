@@ -1,7 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 
-import { createBrowserRouter, RouterProvider } from "react-router";
+import { createBrowserRouter, RouterProvider,createContext } from "react-router";
 // import './index.css'
 import "@fontsource/roboto/300.css";
 import "@fontsource/roboto/400.css";
@@ -24,6 +24,9 @@ import EditFood from "./pages/EditFood.jsx";
 import FoodLog from "./pages/FoodLog.jsx";
 import LogWater from "./pages/LogWater.jsx";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
+
+import { RootProvider } from './Root.jsx';
+
 import CssBaseline from '@mui/material/CssBaseline';
 import './index.css';
 const rootLoader = () => null;
@@ -31,9 +34,6 @@ const rootLoader = () => null;
 // import { verifyEmail } from "./api/auth.js";
 import { authMiddleware } from "./guards/authMiddleware.jsx";
 
-const theme = createTheme({
-  colorSchemes: { dark: true },
-});
 
 async function loggingMiddleware({ request }, next) {
   console.log(`Request: ${request.method} ${request.url}`);
@@ -84,8 +84,7 @@ const router = createBrowserRouter([
 ]);
 
 ReactDOM.createRoot(document.getElementById("root")).render(
-  <ThemeProvider theme={theme}>
-    <CssBaseline />
-    <RouterProvider router={router} />
-  </ThemeProvider>
+  <React.StrictMode>
+    <RootProvider router={router} />
+  </React.StrictMode>,
 );
