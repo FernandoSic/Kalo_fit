@@ -1,4 +1,3 @@
-/* Reset y base */
 * {
   box-sizing: border-box;
 }
@@ -17,29 +16,24 @@ body {
     Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
 }
 
-/* ===== App Shell =====
-   Un “lienzo” centrado con ancho móvil y padding.
-   La bottom bar usará este ancho. */
 .app {
-  /* ancho “móvil” típico: iPhone 14/15 ~ 393px */
+  /* ancho fijo movil */
   max-width: 393px;
   width: 100%;
   min-height: 100dvh;
 
-  /* centrado en desktop */
+  /* centrado */
   margin: 0 auto;
 
-  /* separación respecto a los bordes del shell */
-  padding: 0 16px 96px; /* 96px deja espacio para que la bottom bar flote */
+  /* separacion de bordes */
+  padding: 0 16px 96px;
   position: relative;
 }
 
-/* Zona de contenido */
 .content {
   display: block;
 }
 
-/* (Opcional) que el scroll no tape la bottom bar en iOS */
 @supports (padding: env(safe-area-inset-bottom)) {
   .app {
     padding-bottom: calc(96px + env(safe-area-inset-bottom));

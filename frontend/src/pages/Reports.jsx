@@ -5,10 +5,7 @@ import MetricList from "../components/MetricList";
 import { getAggregate, getEntries } from "../api";
 
 export default function ReportsPage() {
-  // dejamos period fijo en "day" para no exponer el selector
   const [period] = useState("day");
-
-  // rango seleccionado en la UI
   const [range, setRange] = useState("beginning");
   const [from, setFrom] = useState(dayjs().subtract(3, "year").startOf("year").toISOString());
   const [to, setTo] = useState(dayjs().endOf("day").add(1, "millisecond").toISOString());
@@ -17,11 +14,10 @@ export default function ReportsPage() {
   const [totals, setTotals] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  // --- NUEVO: estado para Results (entradas crudas) ---
   const [entries, setEntries] = useState([]);
   const [loadingEntries, setLoadingEntries] = useState(false);
 
-  // aplica los rangos predefinidos
+  // rangos predeterminados
   const applyRange = (value) => {
     setRange(value);
     const now = dayjs();
@@ -40,7 +36,7 @@ export default function ReportsPage() {
     }
   };
 
-  // agregado (aggregate)
+  // agregado
   useEffect(() => {
     (async () => {
       setLoading(true);
@@ -56,19 +52,19 @@ export default function ReportsPage() {
     })();
   }, [period, from, to]);
 
-  // --- Cargar “Results” (entradas) ---
+  // cargar resultados
   useEffect(() => {
     (async () => {
       setLoadingEntries(true);
       try {
-        // Trae la lista normalizada (si el backend ignora filtros, igual vendrá llena)
+        // trae lista
         const list = await getEntries({ from, to });
 
-        // Orden por fecha (desc). Si tu campo es otro, cámbialo aquí.
+        // orden por fecha
         list.sort((a, b) => dayjs(b.createdAt).valueOf() - dayjs(a.createdAt).valueOf());
 
         setEntries(list);
-        console.log("[Results] setEntries:", list.length); // <-- LOG
+        console.log("[Results] setEntries:", list.length);
       } catch (e) {
         console.error("[Results] error:", e);
         setEntries([]);
@@ -91,10 +87,7 @@ export default function ReportsPage() {
 
   return (
     <div style={{ minHeight: "90vh", background: "#122B2A", paddingBottom: 80 }}>
-      {/* El TopBar ya lo renderiza App.jsx */}
-
       <div className="page-shell" style={{ padding: 0 }}>
-        {/* Header compacto: título a la izq y rango a la der */}
         <div
           style={{
             display: "flex",
@@ -126,25 +119,9 @@ export default function ReportsPage() {
           </select>
         </div>
 
-        {/* Chart sin label interno de rango */}
         <SummaryChart data={chartData} title="Weight" showSubtitle={false} />
 
-        {/*totals && (
-          <div style={{ marginTop: 12, color: "#cbd5e1", fontSize: 14 }}>
-            <span style={{ marginRight: 16 }}>
-              Total: <b style={{ color: "#f1f5f9" }}>{totals.calories}</b> kcal
-            </span>
-            <span>
-              Avg/day: <b style={{ color: "#f1f5f9" }}>{totals.avgPerDay}</b> kcal
-            </span>
-          </div>
-        )*/}
-
-        {/*loading ? <div style={{ color: "#94a3b8", marginTop: 24 }}>Loading…</div> : <MetricList items={listData} />8*/}
-
-        {/* -------------------- NUEVO: RESULTS -------------------- */}
         <section style={{ marginTop: 18 }}>
-          {/* Header Results + botón + */}
           <div
             style={{
               display: "flex",
@@ -153,7 +130,7 @@ export default function ReportsPage() {
               marginBottom: 10,
             }}
           >
-            <h4 style={{ margin: 0, color: "#ffffffff", fontSize: 12, fontWeight: 400, padding: 4 }}>Results</h4>
+            <h4 style={{ margin: 0, color: "#cfcfcfff", fontSize: 12, fontWeight: 400, padding: 4 }}>Results</h4>
             <button
               onClick={() => alert("Add entry (demo)")}
               aria-label="Add result"
@@ -178,7 +155,6 @@ export default function ReportsPage() {
             </button>
           </div>
 
-          {/* Lista de entradas */}
           {loadingEntries ? (
             <div style={{ color: "#ffffffff" }}>Loading…</div>
           ) : entries.length === 0 ? (
@@ -189,7 +165,6 @@ export default function ReportsPage() {
                 const when = dayjs(e.loggedAt);
                 const label = when.format("MMM DD, YYYY");
 
-                // ⬇️ formatea a 2 decimales y agrega " cal"
                 const num = Number(e.calories);
                 const value = Number.isFinite(num) ? `${num.toFixed(2)} cal` : `${e.calories} cal`;
 
@@ -207,15 +182,14 @@ export default function ReportsPage() {
                       boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.04)",
                     }}
                   >
-                    <span style={{ fontSize: 13, fontWeight: 500, color: "#ffffffff" }}>{label}</span>
-                    <span style={{ fontSize: 13, fontWeight: 500, color: "#ffffffff" }}>{value}</span>
+                    <span style={{ fontSize: 13, fontWeight: 450, color: "#ffffffff" }}>{label}</span>
+                    <span style={{ fontSize: 13, fontWeight: 450, color: "#ffffffff" }}>{value}</span>
                   </li>
                 );
               })}
             </ul>
           )}
         </section>
-        {/* ------------------ FIN RESULTS ------------------ */}
       </div>
     </div>
   );

@@ -1,11 +1,5 @@
 import React, { useMemo } from "react";
 
-/**
- * SummaryChart (estético, con ejes fijos)
- * - Eje Y fijo: 450, 400, 350, 300, 250, 200
- * - Eje X fijo: 2023, 2024, 2025
- * - Mantiene tus colores/tamaños actuales
- */
 export default function SummaryChart({ data = [], height = 180 }) {
   // Ejes fijos
   const yValues = useMemo(() => [450, 400, 350, 300, 250, 200], []);
@@ -20,7 +14,6 @@ export default function SummaryChart({ data = [], height = 180 }) {
         padding: 18,
       }}
     >
-      {/* Contenedor gráfico: Y a la izq + área del gráfico */}
       <div
         style={{
           display: "grid",
@@ -29,7 +22,7 @@ export default function SummaryChart({ data = [], height = 180 }) {
           alignItems: "stretch",
         }}
       >
-        {/* Eje Y (valores fijos) */}
+        {/* Eje Y */}
         <div
           style={{
             display: "grid",
@@ -54,7 +47,7 @@ export default function SummaryChart({ data = [], height = 180 }) {
           ))}
         </div>
 
-        {/* Área del gráfico (con grilla suave) */}
+        {/* Área del gráfico */}
         <div
           style={{
             position: "relative",
@@ -65,7 +58,7 @@ export default function SummaryChart({ data = [], height = 180 }) {
             overflow: "hidden",
           }}
         >
-          {/* líneas horizontales de grilla (coinciden con Y fijo) */}
+          {/* líneas horizontales de grilla */}
           <div
             style={{
               position: "absolute",
@@ -83,16 +76,14 @@ export default function SummaryChart({ data = [], height = 180 }) {
               />
             ))}
           </div>
-
-          {/* Aquí podrías dibujar la línea/área si luego lo necesitas */}
         </div>
       </div>
 
-      {/* Eje X (abajo, fijo 2023–2025) */}
+      {/* Eje X */}
       <div
         style={{
           marginTop: 10,
-          paddingLeft: 18, // compensa la columna del eje Y
+          paddingLeft: 18,
           display: "grid",
           gridTemplateColumns: `repeat(${xLabels.length}, 1fr)`,
           columnGap: 8,

@@ -33,7 +33,7 @@ app.use(express.json());
 app.use(
   cors({
     origin: [process.env.APP_URL || "http://localhost:3000", "http://localhost:5173"],
-    credentials: true, // si en algún momento usas cookies/autenticación
+    credentials: true, //implementar activacion de usuario
   })
 );
 
@@ -45,7 +45,6 @@ app.use((req, res, next) => {
   next();
 });
 
-// morgan -> winston
 app.use(
   morgan(
     (tokens, req, res) => {
@@ -82,7 +81,7 @@ app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, "public")));
 
-// Rutas
+// rutas
 app.use("/", indexRouter);
 app.use("/api/users", apiUsersRouter);
 app.use("/api/categories", categoriesRouter);

@@ -7,7 +7,6 @@ export default function App() {
   return (
     <div className="app">
       <TopBar />
-      {/* role="main" por accesibilidad; padding-bottom opcional si NO usas el padding en body */}
       <main className="content" role="main">
         <Outlet />
       </main>

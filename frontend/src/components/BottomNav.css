@@ -1,15 +1,12 @@
-/* --- Contenedor fijo, centrado respecto al shell (.app) --- */
 .bottom-nav {
   position: fixed;
   bottom: 16px;
 
-  /* en lugar de left:50% + translate, centramos con left+right y margin auto */
   left: 0;
   right: 0;
   margin: 0 auto;
 
-  /* ancho responsivo y tope móvil */
-  width: min(100% - 32px, 393px); /* 16px de margen por lado */
+  width: min(100% - 32px, 393px);
   max-width: 393px;
 
   z-index: 50;
@@ -17,12 +14,10 @@
   box-sizing: border-box;
 }
 
-/* --- Rail: CON panel de fondo (blur + sombra) --- */
 .bottom-nav__rail {
   pointer-events: auto;
   height: 78px;
 
-  /* padding lateral como variable para usar en el cálculo del indicador */
   --padX: 14px;
   padding: 10px var(--padX);
 
@@ -39,12 +34,10 @@
   overflow: visible;
 }
 
-/* Sin joroba */
 .bottom-nav__rail::before {
   content: none;
 }
 
-/* Ítems */
 .bottom-nav__item {
   position: relative;
   display: grid;
@@ -69,11 +62,10 @@
   transform: translateY(-1px);
 }
 
-/* Indicador circular (más grande para cubrir icono + texto) */
 .bottom-nav__indicator {
-  --size: 68px; /* ⬅️ más grande */
+  --size: 68px;
   position: absolute;
-  bottom: 6px; /* respeta el padding inferior del rail */
+  bottom: 6px;
   width: var(--size);
   height: var(--size);
   border-radius: 999px;
@@ -82,35 +74,30 @@
   transition: left 0.28s cubic-bezier(0.22, 0.9, 0.23, 1),
     transform 0.28s cubic-bezier(0.22, 0.9, 0.23, 1);
   will-change: left, transform;
-  z-index: 0; /* queda detrás del texto/ícono activo */
+  z-index: 0;
 }
 
-/* micro-ajuste global para centrar fino */
 .bottom-nav__rail {
   --nudge: 2px;
 }
 
-/* Home (col 1) -> +padX/2 y un empujoncito a la derecha */
 .bottom-nav__rail[data-active="home"] .bottom-nav__indicator {
   left: calc(16.6667% - var(--size) / 2 + var(--padX) / 2 + var(--nudge));
 }
 
-/* Log (col 2) -> centro perfecto, sin corrección */
 .bottom-nav__rail[data-active="log"] .bottom-nav__indicator {
   left: calc(50% - var(--size) / 2);
 }
 
-/* Reports (col 3) -> -padX/2 y un empujoncito a la izquierda */
 .bottom-nav__rail[data-active="reports"] .bottom-nav__indicator {
   left: calc(83.3333% - var(--size) / 2 - var(--padX) / 2 - var(--nudge));
 }
 
-/* Contraste cuando el indicador está debajo del item activo */
 .bottom-nav__rail[data-active="home"] .bottom-nav__item[data-key="home"],
 .bottom-nav__rail[data-active="log"] .bottom-nav__item[data-key="log"],
 .bottom-nav__rail[data-active="reports"] .bottom-nav__item[data-key="reports"] {
   color: #0b1f1a;
-  z-index: 1; /* sobre el círculo */
+  z-index: 1;
 }
 
 .bottom-nav__rail[data-active="home"]
@@ -126,7 +113,6 @@
   opacity: 1;
 }
 
-/* Safe areas (iOS) */
 @supports (padding: env(safe-area-inset-bottom)) {
   .bottom-nav {
     bottom: calc(16px + env(safe-area-inset-bottom));

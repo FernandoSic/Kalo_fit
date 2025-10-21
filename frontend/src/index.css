@@ -1,7 +1,5 @@
-/* === Global layout paddings === */
 :root {
-  /* margen lateral global de la app */
-  --page-gutter: 16px; /* puedes subirlo a 20px si quieres más aire */
+  --page-gutter: 16px;
 }
 
 html,
@@ -12,14 +10,13 @@ body,
 
 body {
   margin: 0;
-  padding: 0 var(--page-x) var(--page-b); /* 👈 margen izquierdo/derecho/abajo para TODO */
-  background: #122b2a; /* tu fondo actual */
+  padding: 0 var(--page-x) var(--page-b); /* margenes */
+  background: #122b2a; /* fondo */
   color: #cfe8db;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Estructura de la app */
 .app {
   min-height: 100%;
   display: flex;
@@ -28,24 +25,22 @@ body {
 
 .content {
   flex: 1;
-  /* si quieres, un respiro extra arriba del nav */
   padding-bottom: 14px;
 }
 
-/* (opcional) Centrar y limitar ancho “móvil” en pantallas grandes */
+/* responsive para movil */
 @media (min-width: 900px) {
   #root {
     display: grid;
     place-items: center;
   }
   .app {
-    width: 420px; /* ancho phone grande */
+    width: 420px;
   }
 
   .page-shell {
-    /* mismo cálculo que el nav: 16px de margen a cada lado y tope móvil */
     width: min(100% - 32px, 393px);
     max-width: 393px;
-    margin: 0 auto; /* centra el bloque */
+    margin: 0 auto;
   }
 }
