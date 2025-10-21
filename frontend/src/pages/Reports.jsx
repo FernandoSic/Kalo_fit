@@ -93,7 +93,7 @@ export default function ReportsPage() {
     <div style={{ minHeight: "90vh", background: "#122B2A", paddingBottom: 80 }}>
       {/* El TopBar ya lo renderiza App.jsx */}
 
-      <div style={{ padding: "0 16px" }}>
+      <div className="page-shell" style={{ padding: 0 }}>
         {/* Header compacto: título a la izq y rango a la der */}
         <div
           style={{
@@ -153,7 +153,7 @@ export default function ReportsPage() {
               marginBottom: 10,
             }}
           >
-            <h4 style={{ margin: 0, color: "#cfcfcfff", fontSize: 12, fontWeight: 400, padding: 4 }}>Results</h4>
+            <h4 style={{ margin: 0, color: "#ffffffff", fontSize: 12, fontWeight: 400, padding: 4 }}>Results</h4>
             <button
               onClick={() => alert("Add entry (demo)")}
               aria-label="Add result"
@@ -180,32 +180,35 @@ export default function ReportsPage() {
 
           {/* Lista de entradas */}
           {loadingEntries ? (
-            <div style={{ color: "#94a3b8" }}>Loading…</div>
+            <div style={{ color: "#ffffffff" }}>Loading…</div>
           ) : entries.length === 0 ? (
-            <div style={{ color: "#94a3b8", fontSize: 12 }}>No results in this range.</div>
+            <div style={{ color: "#ffffffff", fontSize: 12 }}>No results in this range.</div>
           ) : (
             <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 10 }}>
               {entries.map((e) => {
                 const when = dayjs(e.loggedAt);
-                const label = when.format("MMM D, YYYY");
-                const value = typeof e.calories === "number" ? `${e.calories} kcal` : e.calories ?? "";
+                const label = when.format("MMM DD, YYYY");
+
+                // ⬇️ formatea a 2 decimales y agrega " cal"
+                const num = Number(e.calories);
+                const value = Number.isFinite(num) ? `${num.toFixed(2)} cal` : `${e.calories} cal`;
 
                 return (
                   <li
                     key={e.id}
                     style={{
-                      background: "#152623",
+                      background: "#242833",
                       borderRadius: 12,
                       padding: "12px 14px",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "space-between",
-                      color: "#dbe7e2",
+                      color: "#ffffffff",
                       boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.04)",
                     }}
                   >
-                    <span style={{ fontSize: 13, color: "#e9f7f0" }}>{label}</span>
-                    <span style={{ fontSize: 13, color: "#c9e6dc" }}>{value}</span>
+                    <span style={{ fontSize: 13, fontWeight: 500, color: "#ffffffff" }}>{label}</span>
+                    <span style={{ fontSize: 13, fontWeight: 500, color: "#ffffffff" }}>{value}</span>
                   </li>
                 );
               })}

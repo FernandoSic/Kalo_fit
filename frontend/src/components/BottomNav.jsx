@@ -27,15 +27,16 @@ export default function BottomNav() {
   const activeKey = useMemo(() => {
     if (pathname.startsWith("/reports")) return "reports";
     if (pathname.startsWith("/log")) return "log";
-    return "home";
+    if (pathname.startsWith("/home")) return "home";
+    // como la app redirige "/" -> "/reports", dejamos reports por defecto
+    return "reports";
   }, [pathname]);
 
   return (
     <nav className="bottom-nav">
       <div className="bottom-nav__rail" data-active={activeKey}>
-        {/* Este span existía y era el círculo grande; lo ocultaremos por CSS */}
         <span className="bottom-nav__indicator" aria-hidden />
-        <NavLink to="/" className="bottom-nav__item" data-key="home" end>
+        <NavLink to="/home" className="bottom-nav__item" data-key="home">
           <HomeIcon className="bottom-nav__icon" />
           <span className="bottom-nav__label">Home</span>
         </NavLink>

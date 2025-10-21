@@ -41,4 +41,11 @@ body {
   .app {
     width: 420px; /* ancho phone grande */
   }
+
+  .page-shell {
+    /* mismo cálculo que el nav: 16px de margen a cada lado y tope móvil */
+    width: min(100% - 32px, 393px);
+    max-width: 393px;
+    margin: 0 auto; /* centra el bloque */
+  }
 }

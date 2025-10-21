@@ -1,39 +1,15 @@
 import React, { useMemo } from "react";
 
 /**
- * SummaryChart (estético)
- * - Sin título interno.
- * - Eje Y a la izquierda (valores).
- * - Eje X abajo (etiquetas).
- * - Área del gráfico con grilla suave.
- * - No dibuja la línea todavía.
- *
- * Props:
- *  - data: [{ bucket: string|Date, value: number }]
- *  - yTicks: cantidad de marcas en Y (default 5)
- *  - height: alto del área interna (default 180)
+ * SummaryChart (estético, con ejes fijos)
+ * - Eje Y fijo: 450, 400, 350, 300, 250, 200
+ * - Eje X fijo: 2023, 2024, 2025
+ * - Mantiene tus colores/tamaños actuales
  */
-export default function SummaryChart({ data = [], yTicks = 5, height = 180 }) {
-  // Cálculo simple de máximos para “maquetar” las marcas
-  const { yMax, xLabels } = useMemo(() => {
-    const max = Math.max(...[0, ...data.map((d) => Number(d.value) || 0)]);
-    // redondeo simple a múltiplos “bonitos”
-    const niceMax = Math.ceil(max / 10) * 10 || 100;
-
-    // si no hay data, X muestra 4 labels de ejemplo
-    const labels = data.length ? data.map((d) => formatXLabel(d.bucket)) : ["2021", "2022", "2023", "2024"];
-
-    return { yMax: niceMax, xLabels: labels };
-  }, [data]);
-
-  // Valores en Y (descendentes)
-  const yValues = useMemo(() => {
-    const arr = [];
-    for (let i = yTicks; i >= 0; i--) {
-      arr.push(Math.round((yMax * i) / yTicks));
-    }
-    return arr;
-  }, [yMax, yTicks]);
+export default function SummaryChart({ data = [], height = 180 }) {
+  // Ejes fijos
+  const yValues = useMemo(() => [450, 400, 350, 300, 250, 200], []);
+  const xLabels = useMemo(() => ["2023", "2024", "2025"], []);
 
   return (
     <div
@@ -53,11 +29,11 @@ export default function SummaryChart({ data = [], yTicks = 5, height = 180 }) {
           alignItems: "stretch",
         }}
       >
-        {/* Eje Y (valores) */}
+        {/* Eje Y (valores fijos) */}
         <div
           style={{
             display: "grid",
-            gridTemplateRows: `repeat(${yTicks + 1}, 1fr)`,
+            gridTemplateRows: `repeat(${yValues.length}, 1fr)`,
             height,
           }}
         >
@@ -69,7 +45,7 @@ export default function SummaryChart({ data = [], yTicks = 5, height = 180 }) {
                 alignItems: i === 0 ? "flex-start" : i === yValues.length - 1 ? "flex-end" : "center",
                 justifyContent: "flex-end",
                 color: "#cfcfcfff",
-                fontSize: 10,
+                fontSize: 12,
                 opacity: 0.9,
               }}
             >
@@ -78,7 +54,7 @@ export default function SummaryChart({ data = [], yTicks = 5, height = 180 }) {
           ))}
         </div>
 
-        {/* Área del gráfico (con grilla) */}
+        {/* Área del gráfico (con grilla suave) */}
         <div
           style={{
             position: "relative",
@@ -89,16 +65,16 @@ export default function SummaryChart({ data = [], yTicks = 5, height = 180 }) {
             overflow: "hidden",
           }}
         >
-          {/* líneas horizontales de grilla */}
+          {/* líneas horizontales de grilla (coinciden con Y fijo) */}
           <div
             style={{
               position: "absolute",
               inset: 0,
               display: "grid",
-              gridTemplateRows: `repeat(${yTicks + 1}, 1fr)`,
+              gridTemplateRows: `repeat(${yValues.length}, 1fr)`,
             }}
           >
-            {Array.from({ length: yTicks + 1 }).map((_, i) => (
+            {yValues.map((_, i) => (
               <div
                 key={`grid-${i}`}
                 style={{
@@ -108,26 +84,26 @@ export default function SummaryChart({ data = [], yTicks = 5, height = 180 }) {
             ))}
           </div>
 
-          {/* AQUÍ luego dibujaremos la línea del gráfico */}
+          {/* Aquí podrías dibujar la línea/área si luego lo necesitas */}
         </div>
       </div>
 
-      {/* Eje X (abajo) */}
+      {/* Eje X (abajo, fijo 2023–2025) */}
       <div
         style={{
           marginTop: 10,
           paddingLeft: 18, // compensa la columna del eje Y
           display: "grid",
-          gridTemplateColumns: `repeat(${xLabels.length || 4}, 1fr)`,
+          gridTemplateColumns: `repeat(${xLabels.length}, 1fr)`,
           columnGap: 8,
         }}
       >
-        {(xLabels.length ? xLabels : ["2021", "2022", "2023", "2024"]).map((lbl, i) => (
+        {xLabels.map((lbl, i) => (
           <div
             key={`x-${i}`}
             style={{
               color: "#cfcfcfff",
-              fontSize: 10,
+              fontSize: 12,
               textAlign: "center",
               opacity: 0.9,
             }}
@@ -138,15 +114,4 @@ export default function SummaryChart({ data = [], yTicks = 5, height = 180 }) {
       </div>
     </div>
   );
-}
-
-function formatXLabel(v) {
-  try {
-    const d = new Date(v);
-    if (!isNaN(d.getTime())) {
-      // si hay año distinto de hoy, mostramos año, si no, mes/día
-      return d.getFullYear().toString();
-    }
-  } catch {}
-  return String(v);
 }
