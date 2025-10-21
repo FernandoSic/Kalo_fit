@@ -9,7 +9,7 @@ export const ColorModeContext = createContext({ toggleColorMode: () => {} });
 
 // 2. Componente principal que maneja el estado del tema
 export function RootProvider({ router }) {
-  const [mode, setMode] = useState('light'); // Estado inicial: 'light'
+  const [mode, setMode] = useState('dark'); // Estado inicial: 'light'
 
   // Lógica para alternar el modo
   const colorMode = useMemo(

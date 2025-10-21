@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Box, Typography, TextField, Button, MenuItem, Select, InputLabel, FormControl, IconButton } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack"; // BACK ARROW ICON
 import { useNavigate } from "react-router";
+import { backendClient } from "../api/backendClient";
 
 const BASE = import.meta.env.VITE_API_BASE_URL;
 
@@ -19,8 +20,8 @@ const RegisterFood = () => {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const res = await fetch(`${BASE}/food-categories`);
-        const data = await res.json();
+        // const res = await fetch(`${BASE}/food-categories`);
+        const data = await backendClient.get('/food-categories');
         setCategories(data);
       } catch (error) {
         console.error("Error fetching categories", error);
@@ -44,20 +45,12 @@ const RegisterFood = () => {
     };
 
     try {
-      const response = await fetch(`${BASE}/foods`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
 
-      if (response.ok) {
+      await backendClient.post('/foods', data)
+
         alert("New Food Registered Successfully!");
         // REDIRECTS TO THE FOODS LIST PAGE IF SUCCESSFUL
         navigate("/foods-list");
-      } else {
-        const err = await response.json();
-        alert("Error registering food: " + (err.error || "Unknown error"));
-      }
     } catch (error) {
       console.error(error);
       alert("Server connection error");

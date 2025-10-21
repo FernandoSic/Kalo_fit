@@ -150,14 +150,14 @@ export function ResetPassword() {
 					justifyContent: "center",
 				}}
 			>
-				<Box sx={{ width: "100%", maxWidth: 360, display: "flex", flexDirection: "column", gap: 2 }}>
+				<Box sx={{ width: "100%", display: "flex", flexDirection: "column", gap: 2 }}>
 					<Typography variant="body2" color="text.secondary" sx={{ textAlign: "center" }}>
 						Please enter the password reset code that we have sent to your email, {email}.
 					</Typography>
 
 
 					<Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mb: 8 }} onPaste={handleCodePaste}>
-						<Box sx={{ display: 'flex', gap: 3, justifyContent: 'center' }}>
+						<Box sx={{ display: 'flex', gap: 1, justifyContent: 'center' }}>
 							{codeDigits.map((digit, idx) => (
 								<TextField
 									key={idx}
@@ -165,7 +165,11 @@ export function ResetPassword() {
 									value={digit}
 									onChange={handleCodeChange(idx)}
 									onKeyDown={handleCodeKeyDown(idx)}
-									inputProps={{ inputMode: 'numeric', pattern: '\\d*', maxLength: 1, style: { textAlign: 'center', fontSize: '1.1rem' } }}
+									inputProps={{
+                    inputMode: 'numeric',
+                    pattern: '\\d*',
+                    maxLength: 2,
+                    style: { textAlign: 'center', fontSize: '1.1rem' } }}
 									sx={{ width: 64 }}
 									variant="outlined"
 									size="small"
@@ -241,8 +245,7 @@ export function ResetPassword() {
 				</Box>
 			</Box>
 
-			<Paper
-				elevation={6}
+			<Box
 				sx={{
 					position: "fixed",
 					left: 0,
@@ -268,7 +271,7 @@ export function ResetPassword() {
 				>
 					{submitting ? "Updating…" : "Reset"}
 				</Button>
-			</Paper>
+			</Box>
 
 			<Box sx={{ height: 96 }} />
 		</Box>

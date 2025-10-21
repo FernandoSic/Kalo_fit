@@ -57,7 +57,7 @@ export function ForgotPassword() {
           onChange={(e) => setEmail(e.target.value)}
           fullWidth
           required
-          sx={{ maxWidth: 320 }}
+          // sx={{ maxWidth: 320 }}
           InputProps={{
             startAdornment: (
               <InputAdornment position="start">

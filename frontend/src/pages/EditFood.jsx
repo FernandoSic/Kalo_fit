@@ -10,6 +10,7 @@ import {
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack"; // Icono de flecha
 import { useParams, useNavigate } from "react-router";
+import { backendClient } from "../api/backendClient";
 
 const BASE = import.meta.env.VITE_API_BASE_URL;
 
@@ -26,16 +27,14 @@ export default function EditFood() {
 
   // Fetching and state management functions (Funcionalidad intacta)
   useEffect(() => {
-    fetch(`${BASE}/food-categories`)
-      .then((res) => res.json())
+    backendClient.get('/food-categories')
       .then((data) => setCategories(data))
       .catch((err) => console.error("Error fetching categories:", err));
   }, []);
 
   useEffect(() => {
-    fetch(`${BASE}/foods/${id}`)
-      .then((res) => res.json())
-      .then((data) =>
+    backendClient.get(`/foods/${id}`)
+    .then((data) =>
         setFoodData({
           name: data.name,
           caloriesPerGram: data.caloriesPerGram,
@@ -61,20 +60,10 @@ export default function EditFood() {
     console.log("Updating food with:", payload);
 
     try {
-      const res = await fetch(`${BASE}/foods/${id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
 
-      if (res.ok) {
+      await backendClient.put(`foods/${id}`, payload)
         alert("Food updated successfully!");
         navigate("/foods-list");
-      } else {
-        const errData = await res.json();
-        console.error("Error response:", errData);
-        alert("Error updating food");
-      }
     } catch (error) {
       console.error("Server error", error);
       alert("Server error");

@@ -60,20 +60,27 @@ router.post('/register', async (req, res) => {
     if (password !== confirmPassword) {
       return res.status(422).json({ message: "Passwords do not match" });
     }
+    const emailTrimmed = typeof email === 'string' ? email.trim() : '';
+    const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailTrimmed) return res.status(422).json({ message: "Email is required" });
+    if (emailTrimmed.length > 254 || !EMAIL_REGEX.test(emailTrimmed)) {
+      return res.status(422).json({ message: "Invalid email format" });
+    }
     // Prevent duplicates
-    const existing = await User.findOne({ where: { email } });
+    const existing = await User.findOne({ where: { email: emailTrimmed } });
     if (existing) return res.status(422).json({ message: 'Email already registered' });
 
     const hashPassword = await bcrypt.hash(password, 10);
     const newUser = await User.create({
       name,
-      email,
+      email: emailTrimmed,
       hashPassword,
       isConfirmed: false
     });
-    console.log({ newUser });
+    const profile = await newUser.createProfile({});
+    console.log({ newUser, profile });
     // Generate verification token
-    const { token, jti, expiresAt } = signEmailVerification({ sub: newUser.id, email });
+    const { token, jti, expiresAt } = signEmailVerification({ sub: newUser.id, email: emailTrimmed });
     await EmailVerification.create({
       userId: newUser.id,
       jtiHash: sha256(jti),
@@ -85,7 +92,7 @@ router.post('/register', async (req, res) => {
     const verifyUrl = buildVerifyUrl(token);
     await transporter.sendMail({
       from: process.env.EMAIL_USER,
-      to: email,
+      to: emailTrimmed,
       subject: 'Confirm your email',
       html: `
         <h3>Hello ${name},</h3>

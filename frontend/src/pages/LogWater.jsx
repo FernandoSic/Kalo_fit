@@ -3,6 +3,7 @@ import { Box, Typography, Button, TextField, IconButton, Modal, Grid } from "@mu
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import SettingsIcon from "@mui/icons-material/Settings";
 import { useNavigate } from "react-router";
+import { backendClient } from "../api/backendClient";
 
 const BASE = import.meta.env.VITE_API_BASE_URL;
 const QUICK_AMOUNTS = [250, 500, 750];
@@ -31,9 +32,8 @@ const LogWater = () => {
 
   const fetchWaterSummary = useCallback(async () => {
     try {
-      const res = await fetch(`${BASE}/water/summary/today`);
-      if (res.ok) {
-        const data = await res.json();
+
+      const data = await backendClient.get('/water/summary/today');
 
         const consumed = data.totalConsumed || 0;
         const goal = data.dailyGoal || DEFAULT_GOAL;
@@ -43,7 +43,6 @@ const LogWater = () => {
 
         const calculatedProgress = Math.min(100, (consumed / goal) * 100);
         setProgress(calculatedProgress);
-      }
     } catch (error) {
       console.error("Failed to fetch water summary:", error);
     }
@@ -68,20 +67,10 @@ const LogWater = () => {
     };
 
     try {
-      const res = await fetch(`${BASE}/water`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(logData),
-      });
-
-      if (res.ok) {
-        alert(`Successfully logged ${amountToLog} mL!`);
-        setWaterAmount("");
-        fetchWaterSummary();
-      } else {
-        const errorText = await res.text();
-        alert(`Error logging water: ${errorText || res.statusText}`);
-      }
+      await backendClient.post('/water', logData)
+      alert(`Successfully logged ${amountToLog} mL!`);
+      setWaterAmount("");
+      fetchWaterSummary();
     } catch (error) {
       console.error("Submission error:", error);
       alert("Server connection failed.");

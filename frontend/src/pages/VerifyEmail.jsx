@@ -4,11 +4,13 @@ import {
   Toolbar,
   IconButton,
   Typography,
+  Link,
   Box,
   Button,
 } from "@mui/material";
 import { ArrowBackIosNew } from "@mui/icons-material";
-import { useNavigate, useLocation } from "react-router";
+import { useNavigate, useLocation, Link as LinkRouter } from "react-router";
+
 import { BannerTop } from "../components/BannerTop";
 import { useLoaderData } from "react-router";
 import { verifyEmail, sendVerificationEmail } from "../api/auth";
@@ -120,21 +122,19 @@ export function VerifyEmail() {
         >
           Go to Login
         </Button>
-
-        <Button
-          variant="outlined"
-          size="large"
-          fullWidth
-          onClick={handleResend}
-          sx={{
-            borderRadius: 2,
-            py: 1.5,
-            textTransform: "none",
-            fontWeight: "bold",
-          }}
-        >
-          Resend
-        </Button>
+                <Box sx={{ textAlign: "center", mt: 2 }}>
+                  <Link
+                    // component={LinkRouter}
+                    // to="/forgot-password"
+                    onClick={handleResend}
+                    underline="hover"
+                    variant="body2"
+                    color="primary"
+                    sx={{ fontWeight: 500 }}
+                  >
+                    Resend
+                  </Link>
+                </Box>
       </Box>
 
       <Box sx={{ height: 100 }} />

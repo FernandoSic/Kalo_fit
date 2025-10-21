@@ -26,20 +26,19 @@ var server = http.createServer(app);
  */
 
 // Sincroniza la base de datos y luego inicia el servidor
-db.sequelize.sync().then(() => {
-  console.log('✅ Base de datos sincronizada correctamente.');
-  server.listen(port);
-  server.on('error', onError);
-  server.on('listening', onListening);
-}).catch(error => {
-  console.error('❌ Error al sincronizar la base de datos:', error);
-});
+// db.sequelize.sync().then(() => {
+//   console.log('✅ Base de datos sincronizada correctamente.');
+//   server.listen(port);
+//   server.on('error', onError);
+//   server.on('listening', onListening);
+// }).catch(error => {
+//   console.error('❌ Error al sincronizar la base de datos:', error);
+// });
 
-/*
+
 server.listen(port);
 server.on('error', onError);
 server.on('listening', onListening);
-*/
 /**
  * Normalize a port into a number, string, or false.
  */

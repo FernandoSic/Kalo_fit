@@ -69,62 +69,65 @@ export function Login() {
           justifyContent: "center",
         }}
       >
-        {/* Campos de entrada */}
         <Box
           sx={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 2,
-            width: "100%",
-            maxWidth: 360,
+          border: "none",
+          boxShadow: "none",
+          p: 2,
+          mt: 0,
+          width: "100%",
+          borderRadius: 2
           }}
         >
-          <TextField
-            label="Email"
-            type="email"
-            value={form.email}
-            onChange={handleChange("email")}
-            fullWidth
-            required
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <Mail />
-                </InputAdornment>
-              ),
-            }}
-          />
+          {/* Campos de entrada */}
+              <TextField
+                label="Email"
+                margin="normal"
+                type="email"
+                value={form.email}
+                onChange={handleChange("email")}
+                fullWidth
+                required
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <Mail />
+                    </InputAdornment>
+                  ),
+                }}
+              />
 
-          <TextField
-            label="Password"
-            type={showPassword ? "text" : "password"}
-            value={form.password}
-            onChange={handleChange("password")}
-            fullWidth
-            required
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <MuiIconButton
-                    onClick={() => setShowPassword((s) => !s)}
-                    edge="start"
-                    tabIndex={-1}
-                    aria-label={
-                      showPassword ? "Hide password" : "Show password"
-                    }
-                  >
-                    {showPassword ? <VisibilityOff /> : <Visibility />}
-                  </MuiIconButton>
-                </InputAdornment>
-              ),
-              endAdornment: (
-                <InputAdornment position="end">
-                  <Lock />
-                </InputAdornment>
-              ),
-            }}
-          />
-        </Box>
+              <TextField
+                label="Password"
+                type={showPassword ? "text" : "password"}
+                value={form.password}
+                onChange={handleChange("password")}
+                fullWidth
+                margin="normal"
+                required
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <MuiIconButton
+                        onClick={() => setShowPassword((s) => !s)}
+                        edge="start"
+                        tabIndex={-1}
+                        aria-label={
+                          showPassword ? "Hide password" : "Show password"
+                        }
+                      >
+                        {showPassword ? <VisibilityOff /> : <Visibility />}
+                      </MuiIconButton>
+                    </InputAdornment>
+                  ),
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <Lock />
+                    </InputAdornment>
+                  ),
+                }}
+              />
+            </Box>
       </Box>
 
       {/* 🔹 Botón inferior y enlace */}

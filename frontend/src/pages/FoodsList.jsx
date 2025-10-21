@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import { Box, Typography, Button, List, ListItem, ListItemText, ListItemSecondaryAction, IconButton, Menu, MenuItem, Divider, TextField, InputAdornment, Grid } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { backendClient } from "../api/backendClient";
 
 const BASE = import.meta.env.VITE_API_BASE_URL;
 
@@ -18,8 +19,7 @@ const FoodsList = () => {
   // Fetching and state management functions
   const fetchFoods = async () => {
     try {
-      const res = await fetch(`${BASE}/foods`);
-      const data = await await res.json();
+      const data = await backendClient.get('/foods');
       setFoods(data);
     } catch (error) {
       console.error("Error fetching foods", error);
@@ -28,8 +28,8 @@ const FoodsList = () => {
 
   const fetchCategories = async () => {
     try {
-      const res = await fetch(`${BASE}/food-categories`);
-      const data = await res.json();
+      // const res = await fetch(`${BASE}/food-categories`);
+      const data = await backendClient.get('/food-categories');
       const catMap = {};
       data.forEach((cat) => {
         catMap[cat.id] = cat.name;
@@ -48,11 +48,9 @@ const FoodsList = () => {
   const handleDelete = async (id) => {
     if (!window.confirm("¿Are you sure you want to delete this food item?")) return;
     try {
-      const res = await fetch(`${BASE}/foods/${id}`, { method: "DELETE" });
-      if (res.ok) {
-        fetchFoods();
-        alert("Food item deleted successfully.");
-      } else alert("Error deleting food item.");
+      await backendClient.delete(`/foods/${id}`)
+      await fetchFoods();
+      alert("Food item deleted successfully.");
     } catch (error) {
       console.error(error);
       alert("Server error.");
@@ -217,7 +215,7 @@ const FoodsList = () => {
         <MenuItem onClick={handleDeleteClick}>Delete Food</MenuItem>
       </Menu>
 
-      <Box sx={{ position: "fixed", bottom: 0, left: 0, right: 0, p: 2, maxWidth: 600, margin: "0 auto" }}>
+      <Box sx={{ bottom: 0, left: 0, right: 0, p: 2, maxWidth: 600, margin: "0 auto" }}>
         <Button variant="contained" fullWidth size="large" sx={{ backgroundColor: "#67E67C", color: "black", "&:hover": { backgroundColor: "#429d51" } }} onClick={() => navigate("/")}>
           Done
         </Button>

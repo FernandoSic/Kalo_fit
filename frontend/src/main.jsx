@@ -24,7 +24,9 @@ import EditFood from "./pages/EditFood.jsx";
 import FoodLog from "./pages/FoodLog.jsx";
 import LogWater from "./pages/LogWater.jsx";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
-
+import {
+  Layout,
+} from './components/Layout.jsx'
 import { RootProvider } from './Root.jsx';
 
 import CssBaseline from '@mui/material/CssBaseline';
@@ -33,6 +35,7 @@ const rootLoader = () => null;
 // import { verify } from "crypto";
 // import { verifyEmail } from "./api/auth.js";
 import { authMiddleware } from "./guards/authMiddleware.jsx";
+import { guestMiddleware } from "./guards/guestMiddleware.jsx";
 
 
 async function loggingMiddleware({ request }, next) {
@@ -44,43 +47,58 @@ async function loggingMiddleware({ request }, next) {
   return response;
 }
 const router = createBrowserRouter([
-  { path: "/", element: <App /> },
-  { path: "/register-food", element: <RegisterFood /> },
-  { path: "/foods-list", element: <FoodsList /> },
-  { path: "/edit-food/:id", element: <EditFood /> },
-  { path: "/log/food-log", element: <FoodLog /> },
-  { path: "/water", element: <LogWater /> },
   {
-    path: "/welcome",
-    element: <Welcome />,
+    path: "/",
+    element: <Layout />,
+    middleware: [loggingMiddleware, authMiddleware],
+    loader: rootLoader,
+    children: [
+      { index: true, element: <App /> },
+      { path: "/register-food", element: <RegisterFood /> },
+      { path: "/foods-list", element: <FoodsList /> },
+      { path: "/edit-food/:id", element: <EditFood /> },
+      { path: "/log/food-log", element: <FoodLog /> },
+      { path: "/water", element: <LogWater /> },
+    ],
   },
   {
-    path: "/register",
-    element: <Register />,
-  },
-  {
-    path: "/login",
-    element: <Login />,
-  },
-  {
-    path: '/verify-email/:token?',
-    element: <VerifyEmail />,
-    loader: async ({ params }) => {
-      return { token: params.token };
-    }
-  },
-  {
-    path: "/forgot-password",
-    element: <ForgotPassword />,
-  },
-  {
-    path: "/reset-password",
-    element: <ResetPassword />,
-  },
-  {
-    path: "/reset-success",
-    element: <ResetSuccess />,
-  },
+    path: "/",
+    middleware: [loggingMiddleware, guestMiddleware],
+    rootLoader: rootLoader,
+    children: [
+      {
+        path: "/welcome",
+        element: <Welcome />,
+      },
+      {
+        path: "/register",
+        element: <Register />,
+      },
+      {
+        path: "/login",
+        element: <Login />,
+      },
+      {
+        path: '/verify-email/:token?',
+        element: <VerifyEmail />,
+        loader: async ({ params }) => {
+          return { token: params.token };
+        }
+      },
+      {
+        path: "/forgot-password",
+        element: <ForgotPassword />,
+      },
+      {
+        path: "/reset-password",
+        element: <ResetPassword />,
+      },
+      {
+        path: "/reset-success",
+        element: <ResetSuccess />,
+      }
+    ]
+  }
 ]);
 
 ReactDOM.createRoot(document.getElementById("root")).render(

@@ -191,7 +191,7 @@ export function Register() {
       </Box>
 
       {/* 🔹 Botón inferior */}
-      <Paper
+      <Box
         elevation={6}
         sx={{
           position: "fixed",
@@ -203,8 +203,7 @@ export function Register() {
           borderTopLeftRadius: 16,
           borderTopRightRadius: 16,
           p: 2,
-          pb: `calc(16px + env(safe-area-inset-bottom))`,
-          bgcolor: "background.paper",
+          pb: `calc(16px + env(safe-area-inset-bottom))`
         }}
       >
         <Button
@@ -217,7 +216,7 @@ export function Register() {
         >
           Register
         </Button>
-      </Paper>
+      </Box>
 
       <Box sx={{ height: 96 }} />
     </Box>

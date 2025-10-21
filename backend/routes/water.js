@@ -1,21 +1,22 @@
 "use strict";
 var express = require("express");
 var router = express.Router();
-const { WaterLog, User } = require("../models");
+const { WaterIntake, User } = require("../models");
 
 // POST Log Water Intake
 router.post("/", async (req, res) => {
   const { amount } = req.body;
-  const userId = 1; //
+  const userId = req.user.id; //
 
   if (!amount || amount <= 0) {
     return res.status(400).json({ error: "Amount is required and must be a positive number." });
   }
 
   try {
-    const newWaterLog = await WaterLog.create({
+    const newWaterLog = await WaterIntake.create({
       userId,
-      amount: parseFloat(amount),
+      mililiters: parseFloat(amount),
+      consumedAt: new Date(),
     });
 
     res.status(201).json({ log: newWaterLog, message: "Water intake logged successfully" });
@@ -27,22 +28,22 @@ router.post("/", async (req, res) => {
 
 // GET Daily Water Consumption Summary
 router.get("/summary/today", async (req, res) => {
-  const userId = 1;
+  const userId = req.user.id;
   const DEFAULT_GOAL = 3000;
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
   try {
-    const user = await User.findByPk(userId, { attributes: ["dailyGoal"] });
-    const dailyGoal = user && user.dailyGoal ? user.dailyGoal : DEFAULT_GOAL;
+    const user = await User.findByPk(userId);
+    const dailyGoal = user && user?.profile ? user?.profile?.dailyGoal : DEFAULT_GOAL;
 
     // 2. Sumar el consumo de agua
     const Op = require("sequelize").Op;
-    const result = await WaterLog.sum("amount", {
+    const result = await WaterIntake.sum("mililiters", {
       where: {
         userId: userId,
-        loggedAt: {
+        consumedAt: {
           [Op.gte]: today,
         },
       },
@@ -64,8 +65,8 @@ router.get("/summary/today", async (req, res) => {
 //GET All Water Logs
 router.get("/", async (req, res) => {
   try {
-    const allLogs = await WaterLog.findAll({
-      order: [["loggedAt", "DESC"]],
+    const allLogs = await WaterIntake.findAll({
+      order: [["consumedAt", "DESC"]],
     });
     res.json(allLogs);
   } catch (error) {
@@ -80,14 +81,14 @@ router.delete("/:id", async (req, res) => {
   const userId = 1; //
 
   try {
-    const log = await WaterLog.findByPk(id);
+    const log = await WaterIntake.findByPk(id);
     if (!log) return res.status(404).json({ error: "Water log not found" });
 
     if (Number(log.userId) !== Number(userId)) {
       return res.status(403).json({ error: "You can only delete your own water logs" });
     }
 
-    await WaterLog.destroy({ where: { id } });
+    await WaterIntake.destroy({ where: { id } });
     res.json({ message: "Water log deleted successfully" });
   } catch (error) {
     console.error("Error deleting water log:", error);
@@ -102,13 +103,14 @@ router.put("/:id", async (req, res) => {
   const userId = 1;
 
   try {
-    const log = await WaterLog.findByPk(id);
+    const log = await WaterIntake.findByPk(id);
     if (!log) return res.status(404).json({ error: "Water log not found" });
 
     if (Number(log.userId) !== Number(userId)) {
       return res.status(403).json({ error: "You can only update your own water logs" });
     }
-    log.amount = amount;
+    log.mililiters = amount;
+    log.consumedAt = new Date();
 
     await log.save();
 

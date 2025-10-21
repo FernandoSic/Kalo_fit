@@ -8,6 +8,7 @@ const REFRESH_STATUS = Object.freeze({
 });
 export class TokenRefresher extends EventEmitter {
   #isRefreshing = false;
+  static quantityTryRefresh = 0;
 
   #refreshTokenFn = null;
   #clearTokenFn = null;
@@ -96,13 +97,14 @@ export class TokenRefresher extends EventEmitter {
   // -----------------------------------------------------------------
 
   async refreshToken() {
-    if (this.#isRefreshing) {
+    if (this.#isRefreshing || TokenRefresher.quantityTryRefresh > 1) {
       return;
     }
+
     this.#isRefreshing = true;
 
     try {
-
+      TokenRefresher.quantityTryRefresh++;
       const newToken = await this.#refreshTokenFn();
       await this.resolvePendingRequests();
       return newToken;

@@ -34,18 +34,18 @@ const alimentosRouter = require("./routes/alimentos");
 
 
 const sequelize = require('./config/database');
-const alimentosRouter = require('./routes/alimentos');
+// const alimentosRouter = require('./routes/alimentos');
 
-const startDatabase = async () => {
-  try {
-    await sequelize.authenticate();
-    logger.info('Connection to the database has been established successfully.');
-  } catch (error) {
-    logger.error('Unable to connect to the database:', error);
-  }
-}
+// const startDatabase = async () => {
+//   try {
+//     await sequelize.authenticate();
+//     logger.info('Connection to the database has been established successfully.');
+//   } catch (error) {
+//     logger.error('Unable to connect to the database:', error);
+//   }
+// }
 
-startDatabase();
+// startDatabase();
 
 var app = express();
 
@@ -53,7 +53,7 @@ app.set('trust proxy', true);
 app.use(express.json());
 
 app.use(cors({
-  origin: APP_ORIGIN,
+  // origin: APP_ORIGIN,
   methods: ["GET","POST","PUT","PATCH","DELETE","OPTIONS"],
   credentials: true,
   allowedHeaders: ["Content-Type", "Authorization"]
@@ -109,12 +109,12 @@ app.use(express.static(path.join(__dirname, "public")));
 
 app.use("/", indexRouter);
 app.use("/users", usersRouter);
-app.use("/foods", foodsRouter);
+app.use("/foods", requireAuth, foodsRouter);
 app.use("/api/foods", foodsApiRouter);
-app.use("/food-categories", foodCategoriesRouter);
+app.use("/food-categories", requireAuth, foodCategoriesRouter);
 app.use("/auth", authRouter);
-app.use("/water", waterRouter);
-app.use("/food-logs", foodLogRouter);
+app.use("/water",requireAuth, waterRouter);
+app.use("/food-logs", requireAuth, foodLogRouter);
 app.use('/api/alimentos', alimentosRouter);
 
 module.exports = app;

@@ -10,16 +10,18 @@ export async function authMiddleware({ context }, next) {
   const token = getToken();
   if (!token){
     try {
+      console.log('Auth Middleware - No token found');
       await refreshToken();
     }catch(e) {
       console.log({
         message:"No se pudo obtener un token",
         error: e
       })
+      context.fail = true
       clearToken();
-      throw redirect('/login')
+      throw redirect('/welcome?redirected=true');
     }
   }
-  await next();
   console.log('Auth Middleware - After Next');
+  await next();
 }

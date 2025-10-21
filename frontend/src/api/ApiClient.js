@@ -112,6 +112,7 @@ export class ApiClient {
     }
     const originalRequestCallback = () => fetch(url.toString(), options);
     let response = await originalRequestCallback();
+    console.log("Response status:", {status: response.status, url: url.toString(), path});
     if(response.status === 401 && this.#tokenRefresher
       && !this.#tokenRefresher.isRefreshingPath(path)) {
       const retryRequest = () => this.#request(
@@ -126,7 +127,7 @@ export class ApiClient {
         return this.#tokenRefresher.queueRequestPendingRefresh(retryRequest);
       }
       try {
-        await this.#tokenRefresher.refreshToken();
+        // await this.#tokenRefresher.refreshToken();
 
         response = await originalRequestCallback();
       } catch (err) {

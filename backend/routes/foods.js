@@ -5,14 +5,14 @@ const { Food } = require("../models");
 // POST NEW FOOD
 router.post("/", async (req, res) => {
   const { name, caloriesPerGram, foodCategoryId, createdBy, isCustom } = req.body;
-
+  const userId = req.user.id; //
   try {
     const newFood = await Food.create({
       name,
       caloriesPerGram,
       foodCategoryId,
-      createdBy,
-      isCustom,
+      createdBy: userId,
+      isCustom: true,
     });
 
     res.status(201).json({ food: newFood });
@@ -25,7 +25,13 @@ router.post("/", async (req, res) => {
 // GET all foods
 router.get("/", async (req, res) => {
   try {
-    const allFoods = await Food.findAll();
+    const userId = req.user.id;
+    const allFoods = await Food.findAll({
+      where:{
+        isCustom:true,
+        createdBy: userId
+      }
+    });
     res.json(allFoods);
   } catch (error) {
     console.error("Error fetching foods:", error);
@@ -51,7 +57,7 @@ router.get("/:id", async (req, res) => {
 // DELETE FOOD by ID (only deletes if createdBy matches user)
 router.delete("/:id", async (req, res) => {
   const { id } = req.params;
-  const userId = 1; // For testing, will replace later with the real logged-in user
+  const userId = req.user.id
 
   try {
     // Searches for the food first
