@@ -1,12 +1,17 @@
 var express = require("express");
 var router = express.Router();
-const { Food } = require("../models");
+const { Food,FoodCategory } = require("../models");
 
 // POST NEW FOOD
 router.post("/", async (req, res) => {
-  const { name, caloriesPerGram, foodCategoryId, createdBy, isCustom } = req.body;
+  const { name, caloriesPerGram, foodCategoryId } = req.body;
   const userId = req.user.id; //
   try {
+
+    const category = await FoodCategory.findByPk(foodCategoryId);
+
+    if (!category) return res.status(400).json({ message: "Categoría no encontrada" });
+    // if (!user) return res.status(400).json({ message: "Usuario (createdBy) no encontrado" });
     const newFood = await Food.create({
       name,
       caloriesPerGram,

@@ -2,21 +2,22 @@ services:
   database:
     image: postgres:18.0
     environment:
-      - POSTGRES_DB=${PG_DB:-pg}
-      - POSTGRES_USER=${PG_USER:-pg}
-      - POSTGRES_PASSWORD=${PG_PASSWORD:-pg_secret}
-      # - PGDATA=/var/lib/postgresql/data/pgdata
+      POSTGRES_DB: ${PG_DB:-kalo}
+      POSTGRES_USER: ${PG_USER:-kalo}
+      POSTGRES_PASSWORD: ${PG_PASSWORD:-kalo_secret}
     volumes:
-      - ./pg-db-data:/var/lib/postgresql
+      - pgdata:/var/lib/postgresql/data
     ports:
-      - 5432:5432
+      - "5432:5432"
 
   backend:
     image: node:22.20-alpine
     working_dir: /app
     user: node
+    environment:
+      - PORT=3001
     ports:
-      - "3001:3000"
+      - "3001:3001"
     volumes:
       - ./backend:/app
     command: npm run dev
@@ -28,11 +29,8 @@ services:
     ports:
       - "3000:5173"
     volumes:
-      - ./frontend/:/app
+      - ./frontend:/app
     command: npm run dev
 
-secrets:
-  postgresql_password:
-    file: pg_pass
-
-
+volumes:
+  pgdata:

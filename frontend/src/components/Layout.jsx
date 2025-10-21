@@ -22,7 +22,7 @@ export function Layout() {
   const tabs = [
     { label: 'Log',     icon: <MenuBookIcon  />,     to: '/foods-list' },
     { label: 'Home',    icon: <PieChartIcon />,     to: '/' },
-    { label: 'Reports', icon: <LeaderboardIcon />,  to: '/report' },
+    { label: 'Reports', icon: <LeaderboardIcon />,  to: '/reports' },
   ];
 
   // Valor actual = pathname que “matchee” con alguna pestaña

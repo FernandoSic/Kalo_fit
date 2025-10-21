@@ -24,6 +24,7 @@ import FoodsList from "./pages/FoodsList.jsx";
 import EditFood from "./pages/EditFood.jsx";
 import FoodLog from "./pages/FoodLog.jsx";
 import LogWater from "./pages/LogWater.jsx";
+import Reports from "./pages/Reports.jsx";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
 import {
   Layout,
@@ -60,7 +61,8 @@ const router = createBrowserRouter([
       { path: "/edit-food/:id", element: <EditFood /> },
       { path: "/log/food-log", element: <FoodLog /> },
       { path: "/water", element: <LogWater /> },
-      { path: '/report', element: <Report /> }
+      { path: '/report', element: <Report /> },
+      { path: "/reports", element: <Reports /> },
     ],
   },
   {
