@@ -27,6 +27,7 @@ import LogDashboard from './pages/LogDashboard.jsx';
 import { ThemeProvider, createTheme } from "@mui/material/styles";
 import CssBaseline from '@mui/material/CssBaseline';
 import './index.css';
+import { Report } from "./pages/Report.jsx";
 
 const theme = createTheme({
   colorSchemes: { dark: true },
@@ -71,6 +72,10 @@ const router = createBrowserRouter([
   {
     path: '/reset-success',
     element: <ResetSuccess />
+  },
+  {
+    path: '/report',
+    element: <Report />
   }
 ]);
 
