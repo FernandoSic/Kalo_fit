@@ -1,10 +1,44 @@
+/* === Global layout paddings === */
 :root {
-  --font-family: 'Roboto', sans-serif;
+  /* margen lateral global de la app */
+  --page-gutter: 16px; /* puedes subirlo a 20px si quieres más aire */
+}
+
+html,
+body,
+#root {
+  height: 100%;
 }
 
 body {
   margin: 0;
-  font-family: var(--font-family);
+  padding: 0 var(--page-x) var(--page-b); /* 👈 margen izquierdo/derecho/abajo para TODO */
+  background: #122b2a; /* tu fondo actual */
+  color: #cfe8db;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Estructura de la app */
+.app {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.content {
+  flex: 1;
+  /* si quieres, un respiro extra arriba del nav */
+  padding-bottom: 14px;
+}
+
+/* (opcional) Centrar y limitar ancho “móvil” en pantallas grandes */
+@media (min-width: 900px) {
+  #root {
+    display: grid;
+    place-items: center;
+  }
+  .app {
+    width: 420px; /* ancho phone grande */
+  }
 }

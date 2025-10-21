@@ -1,37 +1,15 @@
-import React from "react";
-import ReactDOM from "react-dom/client";
-
-
-import { createBrowserRouter } from "react-router";
-import { RouterProvider } from "react-router/dom";
-import './index.css'
-import App from './App.jsx'
-
-import '@fontsource/roboto/300.css';
-import '@fontsource/roboto/400.css';
-import '@fontsource/roboto/500.css';
-import '@fontsource/roboto/700.css';
-import { ThemeProvider, createTheme } from "@mui/material/styles";
-import CssBaseline from '@mui/material/CssBaseline';
-
-
-const theme = createTheme({
-  colorSchemes: {
-    dark: true,
-  },
-});
+import { createRoot } from "react-dom/client";
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import App from "./App.jsx";
+import Reports from "./pages/Reports.jsx";
+import "./index.css";
 
 const router = createBrowserRouter([
   {
-    path: '/',
-    index: true,
+    path: "/",
     element: <App />,
+    children: [{ index: true, element: <Reports /> }],
   },
 ]);
 
-ReactDOM.createRoot(document.getElementById('root')).render(
-  <ThemeProvider theme={theme}>
-    <CssBaseline />
-    <RouterProvider router={router} />,
-  </ThemeProvider>
-);
+createRoot(document.getElementById("root")).render(<RouterProvider router={router} />);

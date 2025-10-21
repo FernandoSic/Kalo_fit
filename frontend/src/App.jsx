@@ -1,23 +1,17 @@
-import './App.css'
-import { Button } from '@mui/material';
-import { useColorScheme } from "@mui/material/styles";
-import { ToggleButton, ToggleButtonGroup } from "@mui/material";
-function App() {
-  const { mode, setMode } = useColorScheme();
-  const handleChangeColorMode = (event, newMode) => {
-    setMode(newMode);
-  }
+import { Outlet } from "react-router-dom";
+import TopBar from "./components/TopBar.jsx";
+import BottomNav from "./components/BottomNav.jsx";
+import "./App.css";
 
+export default function App() {
   return (
-    <>
-      <Button>Hello World</Button>
-      <ToggleButtonGroup value={mode} exclusive onChange={handleChangeColorMode}>
-        <ToggleButton value="light">Light</ToggleButton>
-        <ToggleButton value="dark">Dark</ToggleButton>
-        <ToggleButton value="system">System</ToggleButton>
-      </ToggleButtonGroup>
-    </>
-  )
+    <div className="app">
+      <TopBar />
+      {/* role="main" por accesibilidad; padding-bottom opcional si NO usas el padding en body */}
+      <main className="content" role="main">
+        <Outlet />
+      </main>
+      <BottomNav />
+    </div>
+  );
 }
-
-export default App
