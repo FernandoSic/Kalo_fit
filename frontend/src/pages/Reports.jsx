@@ -56,30 +56,21 @@ export default function ReportsPage() {
     })();
   }, [period, from, to]);
 
-  // --- NUEVO: cargar “Results” (entradas) ---
+  // --- Cargar “Results” (entradas) ---
   useEffect(() => {
     (async () => {
       setLoadingEntries(true);
       try {
-        let payload = await getEntries({ from, to });
+        // Trae la lista normalizada (si el backend ignora filtros, igual vendrá llena)
+        const list = await getEntries({ from, to });
 
-        // Normaliza diferentes formas de respuesta: [], {rows:[]}, {items:[]}, {data:[]}
-        let list = Array.isArray(payload) ? payload : payload?.rows || payload?.items || payload?.data || [];
-
-        // 🔎 Fallback de diagnóstico: si vino vacío con filtros, intenta sin filtros
-        if (!list || list.length === 0) {
-          const payloadAll = await getEntries({});
-          list = Array.isArray(payloadAll) ? payloadAll : payloadAll?.rows || payloadAll?.items || payloadAll?.data || [];
-        }
-
-        // orden descendente por fecha
-        list.sort((a, b) => dayjs(b.loggedAt).valueOf() - dayjs(a.loggedAt).valueOf());
+        // Orden por fecha (desc). Si tu campo es otro, cámbialo aquí.
+        list.sort((a, b) => dayjs(b.createdAt).valueOf() - dayjs(a.createdAt).valueOf());
 
         setEntries(list);
-
-        console.log("Results ->", { from, to, count: list.length });
+        console.log("[Results] setEntries:", list.length); // <-- LOG
       } catch (e) {
-        console.error(e);
+        console.error("[Results] error:", e);
         setEntries([]);
       } finally {
         setLoadingEntries(false);
@@ -138,7 +129,7 @@ export default function ReportsPage() {
         {/* Chart sin label interno de rango */}
         <SummaryChart data={chartData} title="Weight" showSubtitle={false} />
 
-        {totals && (
+        {/*totals && (
           <div style={{ marginTop: 12, color: "#cbd5e1", fontSize: 14 }}>
             <span style={{ marginRight: 16 }}>
               Total: <b style={{ color: "#f1f5f9" }}>{totals.calories}</b> kcal
@@ -147,9 +138,9 @@ export default function ReportsPage() {
               Avg/day: <b style={{ color: "#f1f5f9" }}>{totals.avgPerDay}</b> kcal
             </span>
           </div>
-        )}
+        )*/}
 
-        {loading ? <div style={{ color: "#94a3b8", marginTop: 24 }}>Loading…</div> : <MetricList items={listData} />}
+        {/*loading ? <div style={{ color: "#94a3b8", marginTop: 24 }}>Loading…</div> : <MetricList items={listData} />8*/}
 
         {/* -------------------- NUEVO: RESULTS -------------------- */}
         <section style={{ marginTop: 18 }}>

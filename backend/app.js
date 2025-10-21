@@ -32,7 +32,8 @@ app.set("trust proxy", true);
 app.use(express.json());
 app.use(
   cors({
-    origin: process.env.APP_URL || "http://localhost:3000",
+    origin: [process.env.APP_URL || "http://localhost:3000", "http://localhost:5173"],
+    credentials: true, // si en algún momento usas cookies/autenticación
   })
 );
 
