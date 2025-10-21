@@ -19,6 +19,7 @@ import { ForgotPassword } from "./pages/ForgotPassword.jsx";
 import { ResetPassword } from "./pages/ResetPassword.jsx";
 import { ResetSuccess } from "./pages/ResetSuccess.jsx";
 import RegisterFood from "./pages/RegisterFood.jsx";
+import { Report } from "./pages/Report.jsx";
 import FoodsList from "./pages/FoodsList.jsx";
 import EditFood from "./pages/EditFood.jsx";
 import FoodLog from "./pages/FoodLog.jsx";
@@ -59,6 +60,7 @@ const router = createBrowserRouter([
       { path: "/edit-food/:id", element: <EditFood /> },
       { path: "/log/food-log", element: <FoodLog /> },
       { path: "/water", element: <LogWater /> },
+      { path: '/report', element: <Report /> }
     ],
   },
   {
