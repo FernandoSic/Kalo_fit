@@ -19,6 +19,12 @@ module.exports = (sequelize, DataTypes) => {
                 foreignKey: 'unitId',
                 as: 'unit',
             });
+            FoodLog.belongsToMany(models.Tag, {
+                through: models.FoodLogTag,
+                foreignKey: 'foodLogId',
+                otherKey: 'tagId',
+                as: 'tags',
+            });
         }
     }
     FoodLog.init(

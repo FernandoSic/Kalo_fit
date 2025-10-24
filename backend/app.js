@@ -18,14 +18,14 @@ var usersRouter = require("./routes/users");
 var foodCategoriesRouter = require("./routes/foodCategories");
 var authRouter = require('./routes/auth');
 var waterRouter = require("./routes/water");
-const foodLogRouter = require("./routes/foodLogs");
+const foodlogsRouter = require("./routes/foodlogs");
 const categoriesRouter = require("./routes/categories");
 const foodsRouter = require("./routes/foods");
-const entriesRouter = require("./routes/entries");
 const summaryRouter = require("./routes/summary");
 // const sequelize = require("./config/database");
 const foodsApiRouter = require("./routes/foods.route");
 const alimentosRouter = require("./routes/alimentos");
+const foodunitsRouter = require("./routes/foodunits");
 // const startDatabase = async () => {
 // try {
 // await sequelize.authenticate();
@@ -39,18 +39,17 @@ const alimentosRouter = require("./routes/alimentos");
 
 
 const sequelize = require('./config/database');
-// const alimentosRouter = require('./routes/alimentos');
 
-// const startDatabase = async () => {
-//   try {
-//     await sequelize.authenticate();
-//     logger.info('Connection to the database has been established successfully.');
-//   } catch (error) {
-//     logger.error('Unable to connect to the database:', error);
-//   }
-// }
+const startDatabase = async () => {
+  try {
+    await sequelize.authenticate();
+    logger.info('Connection to the database has been established successfully.');
+  } catch (error) {
+    logger.error('Unable to connect to the database:', error);
+  }
+};
 
-// startDatabase();
+startDatabase();
 
 const app = express();
 
@@ -59,16 +58,11 @@ app.use(express.json());
 app.use(
   cors({
     origin: [process.env.APP_URL || "http://localhost:3000", "http://localhost:5173"],
-    credentials: true, //implementar activacion de usuario
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    credentials: true,
+    allowedHeaders: ["Content-Type", "Authorization"]
   })
 );
-
-app.use(cors({
-  // origin: APP_ORIGIN,
-  methods: ["GET","POST","PUT","PATCH","DELETE","OPTIONS"],
-  credentials: true,
-  allowedHeaders: ["Content-Type", "Authorization"]
-}));
 
 // Middleware para asignar reqId e IP limpia
 app.use((req, res, next) => {
@@ -114,7 +108,6 @@ app.use(
 
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
-app.use(bodyParser.json());
 app.use(express.static(path.join(__dirname, "public")));
 
 app.use("/", indexRouter);
@@ -124,10 +117,11 @@ app.use("/api/foods", foodsApiRouter);
 app.use("/food-categories", requireAuth, foodCategoriesRouter);
 app.use("/auth", authRouter);
 app.use("/water",requireAuth, waterRouter);
-app.use("/food-logs", requireAuth, foodLogRouter);
+app.use("/food-logs", foodlogsRouter);
 app.use('/api/alimentos', alimentosRouter);
 app.use("/api/categories", categoriesRouter);
 app.use("/api/foods", foodsRouter);
-app.use("/api/entries", entriesRouter);
+app.use("/api/foodlogs", foodlogsRouter);
 app.use("/api/summary", summaryRouter);
+app.use("/api/foodunits", foodunitsRouter);
 module.exports = app;
