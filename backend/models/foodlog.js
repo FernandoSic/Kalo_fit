@@ -42,6 +42,7 @@ module.exports = (sequelize, DataTypes) => {
             sequelize,
             modelName: 'FoodLog',
             tableName: 'FoodLogs',
+            paranoid: true,
         }
     );
     return FoodLog;
