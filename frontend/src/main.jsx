@@ -25,13 +25,12 @@ import EditFood from "./pages/EditFood.jsx";
 import FoodLog from "./pages/FoodLog.jsx";
 import LogWater from "./pages/LogWater.jsx";
 import Reports from "./pages/Reports.jsx";
-import { ThemeProvider, createTheme } from "@mui/material/styles";
+import FoodUnits from "./pages/FoodUnits.jsx";
 import {
   Layout,
 } from './components/Layout.jsx'
 import { RootProvider } from './Root.jsx';
 
-import CssBaseline from '@mui/material/CssBaseline';
 import './index.css';
 const rootLoader = () => null;
 // import { verify } from "crypto";
@@ -56,13 +55,14 @@ const router = createBrowserRouter([
     loader: rootLoader,
     children: [
       { index: true, element: <App /> },
-      { path: "/register-food", element: <RegisterFood /> },
-      { path: "/foods-list", element: <FoodsList /> },
-      { path: "/edit-food/:id", element: <EditFood /> },
-      { path: "/log/food-log", element: <FoodLog /> },
-      { path: "/water", element: <LogWater /> },
-      { path: '/report', element: <Report /> },
-      { path: "/reports", element: <Reports /> },
+  { path: "/register-food", element: <RegisterFood /> },
+  { path: "/foods-list", element: <FoodsList /> },
+  { path: "/edit-food/:id", element: <EditFood /> },
+  { path: "/log/food-log", element: <FoodLog /> },
+  { path: "/water", element: <LogWater /> },
+  // { path: '/report', element: <Report /> },
+  { path: "/reports", element: <Reports /> },
+  { path: "/food-units", element: <FoodUnits /> },
     ],
   },
   {

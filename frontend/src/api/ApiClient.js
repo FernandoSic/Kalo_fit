@@ -146,11 +146,16 @@ export class ApiClient {
     } catch {
       responseData = null;
     }
-
-    if (!response.ok) {
+    console.log({
+      message: "ApiClient response data",
+      response
+    })
+    // Solo respuestas exitosas (2xx)
+    if (typeof response.status !== 'number' || response.status < 200 || response.status >= 300) {
+      console.log("ApiClient detected error response:", {status: response.status, data: responseData});
       const statusText = response.statusText || "HTTP Error";
       throw new ApiError(
-        `Error en la solicitud: ${statusText}`,
+        `Request error: ${statusText}`,
         response.status,
         responseData
       );

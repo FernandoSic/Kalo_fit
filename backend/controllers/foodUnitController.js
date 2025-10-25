@@ -1,4 +1,4 @@
-const { FoodUnit, Food, Unit, User } = require("../models");
+const { FoodUnit, Food, Unit, User, FoodCategory } = require("../models");
 const logger = require("../config/logger");
 
 // Validation helpers
@@ -65,8 +65,8 @@ const foodUnitController = {
     try {
       const foodUnits = await FoodUnit.findAll({
         include: [
-          { model: Food, as: "food", attributes: ["id", "name"] },
-          { model: Unit, as: "unit", attributes: ["id", "name"] },
+          { model: Food, as: "food", attributes: ["id", "name"], include: [{ model: FoodCategory, as: "category", attributes: ["id", "name"] }] },
+          { model: Unit, as: "unit", attributes: ["id", "name", "type"] },
           { model: User, as: "creator", attributes: ["id", "name"] },
         ],
       });
@@ -88,8 +88,8 @@ const foodUnitController = {
 
       const foodUnit = await FoodUnit.findByPk(idNum, {
         include: [
-          { model: Food, as: "food", attributes: ["id", "name"] },
-          { model: Unit, as: "unit", attributes: ["id", "name"] },
+          { model: Food, as: "food", attributes: ["id", "name"], include: [{ model: FoodCategory, as: "category", attributes: ["id", "name"] }] },
+          { model: Unit, as: "unit", attributes: ["id", "name", "type"] },
           { model: User, as: "creator", attributes: ["id", "name"] },
         ],
       });
@@ -175,6 +175,18 @@ const foodUnitController = {
     } catch (error) {
       logger.error(`Error deleting food unit: ${error.message}`);
       res.status(500).json({ error: "Internal server error" });
+    }
+  },
+
+  // Get all units (no maintenance, just read)
+  async getUnits(req, res) {
+    console.log("GET /foodunits/units called");
+    try {
+      const units = await Unit.findAll();
+      res.json(units);
+    } catch (error) {
+      logger.error(`Error fetching units: ${error.message}`);
+      res.status(500).json({ error: "Error fetching units" });
     }
   },
 };

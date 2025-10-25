@@ -44,6 +44,20 @@ router.get("/", async (req, res) => {
   }
 });
 
+router.get("/all", async (req, res) => {
+  try {
+    const allFoods = await Food.findAll({
+      include: [
+        { model: FoodCategory, as: "category", attributes: ["id", "name"] },
+      ],
+    });
+    res.json(allFoods);
+  } catch (error) {
+    console.error("Error fetching all foods:", error);
+    res.status(500).json({ error: "Error fetching all foods" });
+  }
+});
+
 // GET Food by ID
 router.get("/:id", async (req, res) => {
   const { id } = req.params;

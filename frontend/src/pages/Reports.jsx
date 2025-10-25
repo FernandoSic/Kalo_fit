@@ -3,6 +3,18 @@ import dayjs from "dayjs";
 import SummaryChart from "../components/SummaryChart";
 import MetricList from "../components/MetricList";
 import { getAggregate, getEntries } from "../api";
+import Box from '@mui/material/Box';
+import Paper from '@mui/material/Paper';
+import Typography from '@mui/material/Typography';
+import Select from '@mui/material/Select';
+import MenuItem from '@mui/material/MenuItem';
+import FormControl from '@mui/material/FormControl';
+import CircularProgress from '@mui/material/CircularProgress';
+import IconButton from '@mui/material/IconButton';
+import AddIcon from '@mui/icons-material/Add';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import ListItemText from '@mui/material/ListItemText';
 
 export default function ReportsPage() {
   const [period] = useState("day");
@@ -11,29 +23,51 @@ export default function ReportsPage() {
   const [to, setTo] = useState(dayjs().endOf("day").add(1, "millisecond").toISOString());
 
   const [rows, setRows] = useState([]);
-  const [totals, setTotals] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [_totals, setTotals] = useState(null);
+  const [_loading, setLoading] = useState(false);
 
   const [entries, setEntries] = useState([]);
   const [loadingEntries, setLoadingEntries] = useState(false);
 
   // rangos predeterminados
+  const computeRangeDates = (value) => {
+    const now = dayjs();
+    const endOfToday = now.endOf("day").add(1, "millisecond").toISOString();
+
+    switch (value) {
+      case "beginning":
+        return {
+          from: now.subtract(3, "year").startOf("year").toISOString(),
+          to: endOfToday,
+        };
+      case "year":
+        return {
+          from: now.startOf("year").toISOString(),
+          to: now.endOf("year").add(1, "millisecond").toISOString(),
+        };
+      case "30d":
+        return {
+          from: now.subtract(30, "day").startOf("day").toISOString(),
+          to: endOfToday,
+        };
+      case "7d":
+        return {
+          from: now.subtract(7, "day").startOf("day").toISOString(),
+          to: endOfToday,
+        };
+      default:
+        return {
+          from: now.subtract(3, "year").startOf("year").toISOString(),
+          to: endOfToday,
+        };
+    }
+  };
+
   const applyRange = (value) => {
     setRange(value);
-    const now = dayjs();
-    if (value === "beginning") {
-      setFrom(now.subtract(3, "year").startOf("year").toISOString());
-      setTo(now.endOf("day").add(1, "millisecond").toISOString());
-    } else if (value === "year") {
-      setFrom(now.startOf("year").toISOString());
-      setTo(now.endOf("year").add(1, "millisecond").toISOString());
-    } else if (value === "30d") {
-      setFrom(now.subtract(30, "day").startOf("day").toISOString());
-      setTo(now.endOf("day").add(1, "millisecond").toISOString());
-    } else if (value === "7d") {
-      setFrom(now.subtract(7, "day").startOf("day").toISOString());
-      setTo(now.endOf("day").add(1, "millisecond").toISOString());
-    }
+    const { from: newFrom, to: newTo } = computeRangeDates(value);
+    setFrom(newFrom);
+    setTo(newTo);
   };
 
   // agregado
@@ -76,7 +110,7 @@ export default function ReportsPage() {
 
   const chartData = useMemo(() => rows.map((r) => ({ bucket: r.bucket, value: r.calories })), [rows]);
 
-  const listData = useMemo(
+  const _listData = useMemo(
     () =>
       rows
         .slice()
@@ -86,111 +120,66 @@ export default function ReportsPage() {
   );
 
   return (
-    <div style={{ minHeight: "90vh", background: "#122B2A", paddingBottom: 80 }}>
-      <div className="page-shell" style={{ padding: 0 }}>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            margin: "8px 0 12px",
-          }}
-        >
-          <h3 style={{ margin: 6, color: "#cfcfcfff", fontWeight: 400, fontSize: 12 }}>Weight</h3>
+    <Box sx={{ minHeight: '90vh', pb: 8, bgcolor: 'background.default' }}>
+  <Box className="page-shell" sx={{ p: { xs: 2, md: 3 }, maxWidth: 1100, mx: 'auto' }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', my: 1 }}>
+          <Typography variant="subtitle2" sx={{ color: 'text.secondary' }}>
+            Weight
+          </Typography>
 
-          <select
-            value={range}
-            onChange={(e) => applyRange(e.target.value)}
-            style={{
-              background: "rgba(21, 38, 35, 0)",
-              color: "#cfcfcfff",
-              border: "1px solid rgba(28, 58, 51, 0)",
-              borderRadius: 10,
-              padding: "8px 12px",
-              fontSize: 11,
-              fontWeight: 200,
-              outline: "none",
-            }}
-          >
-            <option value="beginning">From beginning</option>
-            <option value="year">This year</option>
-            <option value="30d">Last 30 days</option>
-            <option value="7d">Last 7 days</option>
-          </select>
-        </div>
+          <FormControl size="small" sx={{ minWidth: 160 }}>
+            <Select value={range} onChange={(e) => applyRange(e.target.value)}>
+              <MenuItem value="beginning">From beginning</MenuItem>
+              <MenuItem value="year">This year</MenuItem>
+              <MenuItem value="30d">Last 30 days</MenuItem>
+              <MenuItem value="7d">Last 7 days</MenuItem>
+            </Select>
+          </FormControl>
+        </Box>
 
         <SummaryChart data={chartData} title="Weight" showSubtitle={false} />
 
-        <section style={{ marginTop: 18 }}>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              marginBottom: 10,
-            }}
-          >
-            <h4 style={{ margin: 0, color: "#cfcfcfff", fontSize: 12, fontWeight: 400, padding: 4 }}>Results</h4>
-            <button
-              onClick={() => alert("Add entry (demo)")}
-              aria-label="Add result"
-              title="Add result"
-              style={{
-                border: "none",
-                background: "rgba(26, 46, 41, 0)",
-                color: "#ffffffff",
-                width: 28,
-                height: 28,
-                borderRadius: 0,
-                display: "grid",
-                placeItems: "center",
-                cursor: "pointer",
-                boxShadow: "inset 0 0 0 1px rgba(184, 246, 205, 0)",
-                lineHeight: 1,
-                fontSize: 21,
-                fontWeight: 100,
-              }}
-            >
-              +
-            </button>
-          </div>
+        <Box component="section" sx={{ mt: 2 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
+            <Typography variant="subtitle2" sx={{ color: 'text.secondary' }}>
+              Results
+            </Typography>
+            <IconButton onClick={() => alert('Add entry (demo)')} size="small" aria-label="Add result">
+              <AddIcon />
+            </IconButton>
+          </Box>
 
           {loadingEntries ? (
-            <div style={{ color: "#ffffffff" }}>Loading…</div>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <CircularProgress size={18} />
+              <Typography variant="body2">Loading…</Typography>
+            </Box>
           ) : entries.length === 0 ? (
-            <div style={{ color: "#ffffffff", fontSize: 12 }}>No results in this range.</div>
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+              No results in this range.
+            </Typography>
           ) : (
-            <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 10 }}>
+            <List>
               {entries.map((e) => {
                 const when = dayjs(e.loggedAt);
-                const label = when.format("MMM DD, YYYY");
+                const label = when.format('MMM DD, YYYY');
 
                 const num = Number(e.calories);
                 const value = Number.isFinite(num) ? `${num.toFixed(2)} cal` : `${e.calories} cal`;
 
                 return (
-                  <li
-                    key={e.id}
-                    style={{
-                      background: "#242833",
-                      borderRadius: 12,
-                      padding: "12px 14px",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      color: "#ffffffff",
-                      boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.04)",
-                    }}
-                  >
-                    <span style={{ fontSize: 13, fontWeight: 450, color: "#ffffffff" }}>{label}</span>
-                    <span style={{ fontSize: 13, fontWeight: 450, color: "#ffffffff" }}>{value}</span>
-                  </li>
+                  <ListItem key={e.id} disableGutters>
+                    <Paper sx={{ width: '100%', p: 1, display: 'flex', justifyContent: 'space-between', bgcolor: 'surface' }} elevation={0}>
+                      <ListItemText primary={label} primaryTypographyProps={{ variant: 'body2', color: 'text.primary' }} />
+                      <Typography variant="body2" sx={{ color: 'text.primary' }}>{value}</Typography>
+                    </Paper>
+                  </ListItem>
                 );
               })}
-            </ul>
+            </List>
           )}
-        </section>
-      </div>
-    </div>
+        </Box>
+      </Box>
+    </Box>
   );
 }

@@ -5,17 +5,17 @@ module.exports = {
     // Suponiendo que la tabla se llama 'ProductCategories'
     await queryInterface.bulkInsert('ProductCategories', [
       {
-        name: 'Suplementos',
+        name: 'Supplements',
         createdAt: new Date(),
         updatedAt: new Date()
       },
       {
-        name: 'Ropa Deportiva',
+        name: 'Sportswear',
         createdAt: new Date(),
         updatedAt: new Date()
       },
       {
-        name: 'Accesorios',
+        name: 'Accessories',
         createdAt: new Date(),
         updatedAt: new Date()
       }

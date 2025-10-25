@@ -3,32 +3,33 @@ const { ProductCategory } = require('../models');
 module.exports = {
   async up (queryInterface, Sequelize) {
     // Suponiendo que la tabla se llama 'Products'
-    const defaultCategory = await ProductCategory.findOne({ where: { name: 'Suplementos' } });
+    const supplementsCategory = await ProductCategory.findOne({ where: { name: 'Supplements' } });
+    const sportswearCategory = await ProductCategory.findOne({ where: { name: 'Sportswear' } });
     await queryInterface.bulkInsert('Products', [
       {
-        name: 'Proteína Whey Isolate',
-        description: 'Proteína de alta calidad para recuperación muscular.',
+        name: 'Whey Isolate Protein',
+        description: 'High quality protein for muscle recovery.',
         price: 49.99,
         stock: 100,
-        productCategoryId: defaultCategory.id, // ID de la categoría 'Suplementos'
+        productCategoryId: supplementsCategory.id,
         createdAt: new Date(),
         updatedAt: new Date()
       },
       {
-        name: 'Creatina Monohidratada',
-        description: 'Mejora el rendimiento y la fuerza.',
+        name: 'Creatine Monohydrate',
+        description: 'Improves performance and strength.',
         price: 24.99,
         stock: 150,
-        productCategoryId: defaultCategory.id, // ID de la categoría 'Suplementos'
+        productCategoryId: supplementsCategory.id,
         createdAt: new Date(),
         updatedAt: new Date()
       },
       {
-        name: 'Camiseta Técnica Transpirable',
-        description: 'Ideal para entrenamientos intensos.',
+        name: 'Breathable Technical T-shirt',
+        description: 'Ideal for intense workouts.',
         price: 29.99,
         stock: 200,
-        productCategoryId: defaultCategory.id, // ID de la categoría 'Ropa Deportiva'
+        productCategoryId: sportswearCategory.id,
         createdAt: new Date(),
         updatedAt: new Date()
       }

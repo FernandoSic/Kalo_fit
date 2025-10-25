@@ -23,33 +23,9 @@ const categoriesRouter = require("./routes/categories");
 const foodsRouter = require("./routes/foods");
 const summaryRouter = require("./routes/summary");
 // const sequelize = require("./config/database");
-const foodsApiRouter = require("./routes/foods.route");
+// const foodsApiRouter = require("./routes/foods.route");
 const alimentosRouter = require("./routes/alimentos");
 const foodunitsRouter = require("./routes/foodunits");
-// const startDatabase = async () => {
-// try {
-// await sequelize.authenticate();
-// logger.info("Connection to the database has been established successfully.");
-// } catch (error) {
-// logger.error("Unable to connect to the database:", error);
-// }
-// };
-
-// startDatabase();
-
-
-const sequelize = require('./config/database');
-
-const startDatabase = async () => {
-  try {
-    await sequelize.authenticate();
-    logger.info('Connection to the database has been established successfully.');
-  } catch (error) {
-    logger.error('Unable to connect to the database:', error);
-  }
-};
-
-startDatabase();
 
 const app = express();
 
@@ -57,7 +33,7 @@ app.set("trust proxy", true);
 app.use(express.json());
 app.use(
   cors({
-    origin: [process.env.APP_URL || "http://localhost:3000", "http://localhost:5173"],
+    origin: APP_ORIGIN,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     credentials: true,
     allowedHeaders: ["Content-Type", "Authorization"]
@@ -113,14 +89,12 @@ app.use(express.static(path.join(__dirname, "public")));
 app.use("/", indexRouter);
 app.use("/users", usersRouter);
 app.use("/foods", requireAuth, foodsRouter);
-app.use("/api/foods", foodsApiRouter);
 app.use("/food-categories", requireAuth, foodCategoriesRouter);
 app.use("/auth", authRouter);
 app.use("/water",requireAuth, waterRouter);
 app.use("/food-logs", foodlogsRouter);
 app.use('/api/alimentos', alimentosRouter);
 app.use("/api/categories", categoriesRouter);
-app.use("/api/foods", foodsRouter);
 app.use("/api/foodlogs", foodlogsRouter);
 app.use("/api/summary", summaryRouter);
 app.use("/api/foodunits", foodunitsRouter);

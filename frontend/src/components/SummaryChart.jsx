@@ -1,6 +1,8 @@
 import React, { useMemo } from "react";
+import { useTheme, alpha } from '@mui/material/styles';
 
-export default function SummaryChart({ data = [], height = 180 }) {
+export default function SummaryChart({ height = 180 }) {
+  const theme = useTheme();
   // Ejes fijos
   const yValues = useMemo(() => [450, 400, 350, 300, 250, 200], []);
   const xLabels = useMemo(() => ["2023", "2024", "2025"], []);
@@ -8,8 +10,8 @@ export default function SummaryChart({ data = [], height = 180 }) {
   return (
     <div
       style={{
-        background: "#242833",
-        border: "1px solid rgba(22, 50, 43, 0.7)",
+        background: theme.palette.surfacePrimary.main,
+        border: `1px solid ${theme.palette.outlineVariant.main}`,
         borderRadius: 14,
         padding: 18,
       }}
@@ -37,7 +39,7 @@ export default function SummaryChart({ data = [], height = 180 }) {
                 display: "flex",
                 alignItems: i === 0 ? "flex-start" : i === yValues.length - 1 ? "flex-end" : "center",
                 justifyContent: "flex-end",
-                color: "#cfcfcfff",
+                color: theme.palette.text.primary,
                 fontSize: 12,
                 opacity: 0.9,
               }}
@@ -49,14 +51,14 @@ export default function SummaryChart({ data = [], height = 180 }) {
 
         {/* Área del gráfico */}
         <div
-          style={{
-            position: "relative",
-            height,
-            borderRadius: 10,
-            background: "linear-gradient(180deg, rgba(62, 71, 69, 0) 0%, rgba(56, 56, 56, 0) 100%)",
-            border: "1px solid hsla(165, 39%, 14%, 0.00)",
-            overflow: "hidden",
-          }}
+            style={{
+              position: 'relative',
+              height,
+              borderRadius: 10,
+              background: 'transparent',
+              border: `1px solid ${alpha(theme.palette.outline.main, 0)}`,
+              overflow: 'hidden',
+            }}
         >
           {/* líneas horizontales de grilla */}
           <div
@@ -71,7 +73,7 @@ export default function SummaryChart({ data = [], height = 180 }) {
               <div
                 key={`grid-${i}`}
                 style={{
-                  borderTop: "1px dashed rgba(80, 80, 80, 0)",
+                  borderTop: `1px dashed ${alpha(theme.palette.outline.main, 0.12)}`,
                 }}
               />
             ))}
@@ -93,9 +95,9 @@ export default function SummaryChart({ data = [], height = 180 }) {
           <div
             key={`x-${i}`}
             style={{
-              color: "#cfcfcfff",
+              color: theme.palette.text.primary,
               fontSize: 12,
-              textAlign: "center",
+              textAlign: 'center',
               opacity: 0.9,
             }}
           >

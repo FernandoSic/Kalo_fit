@@ -43,6 +43,7 @@ function requireAuth(req, res, next) {
   try {
     const payload = verifyAccess(token); // { sub, role, iat, exp }
     req.user = { id: payload.sub, role: payload.role };
+    console.log({payload});
     return next();
   } catch (e) {
     return res.status(401).json({ error: "Token inválido o expirado" });

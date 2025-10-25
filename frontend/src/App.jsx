@@ -33,7 +33,7 @@ import RemoveRoundedIcon from "@mui/icons-material/RemoveRounded";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 // Asegúrate de que este path sea correcto
 import { ColorModeContext } from './Root.jsx';
-import { useTheme } from "@mui/material/styles"; // Importar useTheme para acceder al modo
+import { useTheme, alpha } from "@mui/material/styles"; // Importar useTheme y alpha para acceder al modo y crear transparencias
 import { backendClient } from "./api/backendClient.js";
 
 
@@ -236,7 +236,7 @@ function App() {
 
           {/* Big calories donut */}
           <Stack alignItems="center" sx={{ mt: 1.5 }}>
-            <Donut size={180} value={caloriesPct} track="#2d4b48" bar="#ffd166">
+            <Donut size={180} value={caloriesPct} track={theme.palette.donutTrack.main} bar={theme.palette.donutBar.main}>
               <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>CALORIES</Typography>
               <Typography variant="h6" sx={{ fontWeight: 800 }}>{calories}/{caloriesGoal}</Typography>
             </Donut>
@@ -266,7 +266,7 @@ function App() {
                       p: 0.8,
                       borderRadius: 3,
                       bgcolor: "transparent",
-                      borderColor: "transparent",
+                      borderColor: (t) => t.palette.buttonBorder.main,
                     }}
                   >
                     <Stack direction="column" alignItems="center" spacing={1.5}>
@@ -274,14 +274,14 @@ function App() {
                         aria-label="sumar agua"
                         size="small"
                         onClick={() => setWater(+(water + 0.1).toFixed(1))}
-                        sx={{
+                        sx={(t) => ({
                           width: 40,
                           height: 40,
                           borderRadius: "50%",
-                          border: "2px solid #264745",
+                          border: `2px solid ${t.palette.buttonBorder.main}`,
                           bgcolor: "transparent",
-                          "&:hover": { bgcolor: "rgba(103,230,124,0.10)", borderColor: "#67E67C" },
-                        }}
+                          "&:hover": { bgcolor: alpha(t.palette.primary.main, 0.1), borderColor: t.palette.primary.main },
+                        })}
                       >
                         <AddRoundedIcon />
                       </IconButton>
@@ -290,14 +290,14 @@ function App() {
                         aria-label="restar agua"
                         size="small"
                         onClick={() => setWater(Math.max(0, +(water - 0.1).toFixed(1)))}
-                        sx={{
+                        sx={(t) => ({
                           width: 40,
                           height: 40,
                           borderRadius: "50%",
-                          border: "2px solid #264745",
+                          border: `2px solid ${t.palette.buttonBorder.main}`,
                           bgcolor: "transparent",
-                          "&:hover": { bgcolor: "rgba(103,230,124,0.10)", borderColor: "#67E67C" },
-                        }}
+                          "&:hover": { bgcolor: alpha(t.palette.primary.main, 0.1), borderColor: t.palette.primary.main },
+                        })}
                       >
                         <RemoveRoundedIcon />
                       </IconButton>
@@ -310,10 +310,10 @@ function App() {
                       width: 60,
                       height: 150,
                       borderRadius: "30px",
-                      backgroundColor: "#4A4A4A",
+                      backgroundColor: (t) => t.palette.waterContainerBg.main,
                       position: "relative",
                       overflow: "hidden",
-                      border: "2px solid #67E67C",
+                      border: (t) => `2px solid ${t.palette.primary.main}`,
                     }}
                   >
                     {/* El Agua */}
@@ -324,7 +324,7 @@ function App() {
                         width: "100%",
                         transition: "height 0.5s ease-in-out",
                         height: `${progressWater}%`,
-                        background: "linear-gradient(to top, #007bff, #3fa0ff)",
+                        background: (t) => `linear-gradient(to top, ${t.palette.waterGradientStart.main}, ${t.palette.waterGradientEnd.main})`,
                       }}
                     />
                     <Typography
@@ -335,7 +335,7 @@ function App() {
                         textAlign: "center",
                         fontWeight: "bold",
                         fontSize: 10,
-                        color: progressWater > 10 ? "white" : "#ccc",
+                        color: progressWater > 10 ? 'common.white' : 'text.secondary',
                         zIndex: 1,
                       }}
                     >
