@@ -1,4 +1,6 @@
 import { useTheme, alpha } from '@mui/material/styles';
+import { useNavigate } from 'react-router';
+import { useProfile } from '../hooks/useProfile';
 
 const BellIcon = (props) => (
   <svg viewBox="0 0 24 24" width="25" height="25" fill="none" {...props}>
@@ -8,6 +10,12 @@ const BellIcon = (props) => (
 
 export default function TopBar() {
   const theme = useTheme();
+  const navigate = useNavigate();
+  const { profile } = useProfile();
+
+  const handleProfileClick = () => {
+    navigate('/profile');
+  };
 
   const rootStyle = {
     position: 'sticky',
@@ -29,9 +37,14 @@ export default function TopBar() {
     display: 'flex',
     alignItems: 'center',
     gap: 12,
+    cursor: 'pointer',
   };
 
-  const nameStyle = { color: theme.palette.text.primary, fontWeight: 600 };
+  const nameStyle = {
+    color: theme.palette.text.primary,
+    fontWeight: 600,
+    cursor: 'pointer',
+  };
 
   const actionsStyle = {
     marginLeft: 'auto',
@@ -69,9 +82,15 @@ export default function TopBar() {
   return (
     <div style={rootStyle}>
       {/* Foto Perfil y Nombre */}
-      <div style={leftStyle}>
-        <img src="https://i.pravatar.cc/64" alt="avatar" style={{ width: 40, height: 40, borderRadius: '9999px' }} />
-        <div style={nameStyle}>Jose</div>
+      <div style={leftStyle} onClick={handleProfileClick}>
+        <img
+          src={profile?.photo || "https://i.pravatar.cc/64"}
+          alt="avatar"
+          style={{ width: 40, height: 40, borderRadius: '9999px', cursor: 'pointer' }}
+        />
+        <div style={nameStyle}>
+          {profile?.user?.name || 'Usuario'}
+        </div>
       </div>
 
       {/* Notificaciones */}

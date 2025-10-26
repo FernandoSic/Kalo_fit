@@ -13,11 +13,13 @@ import {
   InputLabel,
   Select,
   MenuItem,
-  FormHelperText
+  FormHelperText,
+  Autocomplete,
+  Chip
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { useNavigate, useParams } from "react-router";
-import { getFoodLogById, createFoodLog, updateFoodLog, getFoods, getFoodUnitsByFoodId } from "../api";
+import { getFoodLogById, createFoodLog, updateFoodLog, getFoods, getFoodUnitsByFoodId, getTags } from "../api";
 import dayjs from "dayjs";
 
 const FoodConsumption = () => {
@@ -33,6 +35,9 @@ const FoodConsumption = () => {
   const [foodUnits, setFoodUnits] = useState([]);
   const [loadingFoods, setLoadingFoods] = useState(false);
 
+  // Datos de tags
+  const [availableTags, setAvailableTags] = useState([]);
+
   const isEditing = id && id !== 'new'; // Si id existe y no es "new", estamos editando
 
   // Cargar datos del registro si estamos editando
@@ -43,14 +48,20 @@ const FoodConsumption = () => {
         setError(null);
         try {
           const foodLog = await getFoodLogById(id);
+          if (foodLog.foodId) {
+            await loadFoodUnits(foodLog.foodId.toString());
+          }
           setFormData({
             foodId: foodLog.foodId?.toString() || '',
             unitId: foodLog.unitId?.toString() || '',
-            quantity: '1', // Default quantity
+            quantity: foodLog.quantity?.toString() || '1',
             grams: foodLog.grams?.toString() || '',
             calories: foodLog.totalCalories?.toString() || '',
             notes: foodLog.notes || '',
+            tags: foodLog.tags?.map(tag => tag.name) || [],
           });
+
+          // Cargar unidades disponibles para el alimento seleccionado
         } catch (err) {
           console.error('Error loading food log:', err);
           setError('Error al cargar el registro de comida');
@@ -80,6 +91,21 @@ const FoodConsumption = () => {
     loadFoods();
   }, []);
 
+  // Cargar tags disponibles al montar el componente
+  useEffect(() => {
+    const loadTags = async () => {
+      try {
+        const tagsData = await getTags();
+        setAvailableTags(tagsData.map(tag => tag.name));
+      } catch (err) {
+        console.error('Error loading tags:', err);
+        // No mostrar error al usuario por tags, es opcional
+      }
+    };
+
+    loadTags();
+  }, []);
+
   const [formData, setFormData] = useState({
     foodId: '',
     unitId: '',
@@ -87,6 +113,7 @@ const FoodConsumption = () => {
     grams: '',
     calories: '',
     notes: '',
+    tags: [],
   });
 
   const handleInputChange = (field, value) => {
@@ -172,6 +199,7 @@ const FoodConsumption = () => {
         totalCalories: parseFloat(formData.calories),
         consumedAt: dayjs().format('YYYY-MM-DD HH:mm:ss'),
         notes: formData.notes || null,
+        tags: formData.tags.length > 0 ? formData.tags : null,
       };
 
       if (isEditing) {
@@ -325,6 +353,36 @@ const FoodConsumption = () => {
                     disabled
                     fullWidth
                     helperText="Calculado automáticamente basado en los gramos y calorías por gramo del alimento"
+                  />
+
+                  {/* Tags */}
+                  <Autocomplete
+                    multiple
+                    options={availableTags}
+                    value={formData.tags}
+                    onChange={(event, newValue) => {
+                      handleInputChange('tags', newValue);
+                    }}
+                    freeSolo
+                    renderTags={(value, getTagProps) =>
+                      value.map((option, index) => (
+                        <Chip
+                          variant="outlined"
+                          label={option}
+                          {...getTagProps({ index })}
+                          key={index}
+                        />
+                      ))
+                    }
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        label="Etiquetas (opcional)"
+                        placeholder="Selecciona o escribe nuevas etiquetas"
+                        helperText="Etiquetas para categorizar tu consumo (ej: desayuno, saludable, favorito)"
+                      />
+                    )}
+                    fullWidth
                   />
 
                   {/* Notas */}

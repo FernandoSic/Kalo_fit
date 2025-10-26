@@ -1,4 +1,5 @@
 import { setToken } from "../services/tokenStore";
+import { clearProfile } from "../services/profileStore";
 import { backendClient } from "./backendClient";
 
 export async function register({ email, password, confirmPassword, name }) {
@@ -48,11 +49,14 @@ export async function resetPassword({ email, code, password, confirmPassword }) 
 
 function savingToken(token) {
   if (!token) return;
+  console.log('Setting token in store and ApiClient');
   setToken(token);
   backendClient.setGlobalHeader('Authorization', `Bearer ${token}`);
+  console.log('Token set successfully');
 }
 
 export function clearToken() {
   setToken(null);
+  clearProfile();
   backendClient.removeGlobalHeader('Authorization');
 }
