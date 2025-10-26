@@ -211,10 +211,10 @@ const FoodConsumption = () => {
       >
         <Paper sx={{ p: 4, textAlign: 'center', maxWidth: 400 }}>
           <Typography variant="h5" color="primary" sx={{ mb: 2 }}>
-            ¡{isEditing ? 'Consumo actualizado' : 'Consumo registrado'} exitosamente!
+            {isEditing ? 'Food consumption updated' : 'Food consumption logged'} successfully!
           </Typography>
           <Typography variant="body1" color="text.secondary">
-            Redirigiendo a reportes...
+            Redirecting to reports...
           </Typography>
         </Paper>
       </Box>
@@ -235,7 +235,7 @@ const FoodConsumption = () => {
             <ArrowBackIcon />
           </IconButton>
           <Typography variant="h6">
-            {isEditing ? 'Editar consumo de alimentos' : 'Agregar consumo de alimentos'}
+            {isEditing ? 'Edit Food Consumption' : 'Add Food Consumption'}
           </Typography>
         </Box>
 
@@ -245,7 +245,7 @@ const FoodConsumption = () => {
             <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', py: 4 }}>
               <CircularProgress />
               <Typography variant="body1" sx={{ ml: 2 }}>
-                Cargando datos...
+                Loading data...
               </Typography>
             </Box>
           ) : (
@@ -260,7 +260,7 @@ const FoodConsumption = () => {
                 <Stack spacing={3}>
                   {/* Selector de alimento */}
                   <FormControl fullWidth required>
-                    <InputLabel>Alimento</InputLabel>
+                    <InputLabel>Food</InputLabel>
                     <Select
                       value={formData.foodId}
                       onChange={(e) => handleInputChange('foodId', e.target.value)}
@@ -273,69 +273,69 @@ const FoodConsumption = () => {
                       ))}
                     </Select>
                     <FormHelperText>
-                      Selecciona el alimento que deseas registrar
+                      Select the food you want to log
                     </FormHelperText>
                   </FormControl>
 
                   {/* Selector de unidad de medida */}
                   <FormControl fullWidth required disabled={!formData.foodId}>
-                    <InputLabel>Unidad de medida</InputLabel>
+                    <InputLabel>Unit</InputLabel>
                     <Select
                       value={formData.unitId}
                       onChange={(e) => handleInputChange('unitId', e.target.value)}
                     >
                       {foodUnits.map((foodUnit) => (
                         <MenuItem key={foodUnit.id} value={foodUnit.unitId.toString()}>
-                          {foodUnit.unit.name} ({foodUnit.gramsPerUnit}g por unidad)
+                          {foodUnit.unit.name} ({foodUnit.gramsPerUnit}g per unit)
                         </MenuItem>
                       ))}
                     </Select>
                     <FormHelperText>
-                      Selecciona cómo medirás este alimento
+                      Select how you will measure this food
                     </FormHelperText>
                   </FormControl>
 
                   {/* Cantidad */}
                   <TextField
-                    label="Cantidad"
+                    label="Quantity"
                     type="number"
                     value={formData.quantity}
                     onChange={(e) => handleInputChange('quantity', e.target.value)}
                     required
                     fullWidth
                     inputProps={{ min: 0.1, step: 0.1 }}
-                    helperText="Cuántas unidades consumirás"
+                    helperText="How many units will you consume"
                   />
 
                   {/* Gramos (calculado automáticamente) */}
                   <TextField
-                    label="Gramos totales"
+                    label="Total Grams"
                     type="number"
                     value={formData.grams}
                     disabled
                     fullWidth
-                    helperText="Calculado automáticamente basado en la cantidad y unidad seleccionada"
+                    helperText="Automatically calculated based on quantity and selected unit"
                   />
 
                   {/* Calorías (calculado automáticamente) */}
                   <TextField
-                    label="Calorías totales"
+                    label="Total Calories"
                     type="number"
                     value={formData.calories}
                     disabled
                     fullWidth
-                    helperText="Calculado automáticamente basado en los gramos y calorías por gramo del alimento"
+                    helperText="Automatically calculated based on grams and calories per gram of the food"
                   />
 
                   {/* Notas */}
                   <TextField
-                    label="Notas (opcional)"
+                    label="Notes (optional)"
                     multiline
                     rows={3}
                     value={formData.notes}
                     onChange={(e) => handleInputChange('notes', e.target.value)}
                     fullWidth
-                    placeholder="Ej: Desayuno, almuerzo, merienda..."
+                    placeholder="Ex: Breakfast, lunch, snack..."
                   />
 
                   <Button
@@ -348,10 +348,10 @@ const FoodConsumption = () => {
                     {loading ? (
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                         <CircularProgress size={20} />
-                        {isEditing ? 'Actualizando...' : 'Guardando...'}
+                        {isEditing ? 'Updating...' : 'Saving...'}
                       </Box>
                     ) : (
-                      isEditing ? 'Actualizar consumo' : 'Registrar consumo'
+                      isEditing ? 'Update Consumption' : 'Log Consumption'
                     )}
                   </Button>
                 </Stack>
