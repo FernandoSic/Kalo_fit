@@ -141,10 +141,10 @@ const Profile = () => {
       >
         <Paper sx={{ p: 4, textAlign: 'center', maxWidth: 400 }}>
           <Typography variant="h5" color="primary" sx={{ mb: 2 }}>
-            ¡Perfil actualizado exitosamente!
+            Profile updated successfully!
           </Typography>
           <Typography variant="body1" color="text.secondary">
-            Redirigiendo...
+            Redirecting...
           </Typography>
         </Paper>
       </Box>
@@ -165,7 +165,7 @@ const Profile = () => {
             <ArrowBackIcon />
           </IconButton>
           <Typography variant="h6">
-            Editar Perfil
+            Edit Profile
           </Typography>
         </Box>
 
@@ -175,7 +175,7 @@ const Profile = () => {
             <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', py: 4 }}>
               <CircularProgress />
               <Typography variant="body1" sx={{ ml: 2 }}>
-                Cargando perfil...
+                Loading profile...
               </Typography>
             </Box>
           ) : (
@@ -201,7 +201,7 @@ const Profile = () => {
                       component="label"
                       startIcon={<PhotoCamera />}
                     >
-                      Cambiar Foto
+                      Change Photo
                       <input
                         hidden
                         accept="image/*"
@@ -213,7 +213,7 @@ const Profile = () => {
 
                   {/* Información Básica */}
                   <TextField
-                    label="Nombre"
+                    label="Name"
                     value={formData.name}
                     onChange={(e) => handleInputChange('name', e.target.value)}
                     required
@@ -226,12 +226,12 @@ const Profile = () => {
                     value={formData.email}
                     disabled
                     fullWidth
-                    helperText="El email no se puede cambiar"
+                    helperText="Email cannot be changed"
                   />
 
                   {/* Información Física */}
                   <TextField
-                    label="Meta Calórica Diaria (kcal)"
+                    label="Daily Calorie Goal (kcal)"
                     type="number"
                     value={formData.dailyKcalGoal}
                     onChange={(e) => handleInputChange('dailyKcalGoal', e.target.value)}
@@ -240,17 +240,17 @@ const Profile = () => {
                   />
 
                   <TextField
-                    label="Meta de Agua Diaria (ml)"
+                    label="Daily Water Goal (ml)"
                     type="number"
                     value={formData.dailyWaterGoal}
                     onChange={(e) => handleInputChange('dailyWaterGoal', e.target.value)}
                     fullWidth
                     inputProps={{ min: 500, max: 10000 }}
-                    helperText="Cantidad diaria recomendada de agua en mililitros"
+                    helperText="Recommended daily water intake in milliliters"
                   />
 
                   <TextField
-                    label="Fecha de Nacimiento"
+                    label="Date of Birth"
                     type="date"
                     value={formData.birthDate}
                     onChange={(e) => handleInputChange('birthDate', e.target.value)}
@@ -260,7 +260,7 @@ const Profile = () => {
 
                   <Box sx={{ display: 'flex', gap: 2 }}>
                     <TextField
-                      label="Peso (kg)"
+                      label="Weight (kg)"
                       type="number"
                       value={formData.weight}
                       onChange={(e) => handleInputChange('weight', e.target.value)}
@@ -269,7 +269,7 @@ const Profile = () => {
                     />
 
                     <TextField
-                      label="Altura (cm)"
+                      label="Height (cm)"
                       type="number"
                       value={formData.height}
                       onChange={(e) => handleInputChange('height', e.target.value)}
@@ -279,37 +279,37 @@ const Profile = () => {
                   </Box>
 
                   <FormControl fullWidth>
-                    <InputLabel>Género</InputLabel>
+                    <InputLabel>Gender</InputLabel>
                     <Select
                       value={formData.gender}
                       onChange={(e) => handleInputChange('gender', e.target.value)}
                     >
                       <MenuItem value="">
-                        <em>No especificar</em>
+                        <em>Not specified</em>
                       </MenuItem>
-                      <MenuItem value="male">Masculino</MenuItem>
-                      <MenuItem value="female">Femenino</MenuItem>
-                      <MenuItem value="other">Otro</MenuItem>
+                      <MenuItem value="male">Male</MenuItem>
+                      <MenuItem value="female">Female</MenuItem>
+                      <MenuItem value="other">Other</MenuItem>
                     </Select>
                   </FormControl>
 
                   <FormControl fullWidth>
-                    <InputLabel>Nivel de Actividad</InputLabel>
+                    <InputLabel>Activity Level</InputLabel>
                     <Select
                       value={formData.activityLevel}
                       onChange={(e) => handleInputChange('activityLevel', e.target.value)}
                     >
                       <MenuItem value="">
-                        <em>No especificar</em>
+                        <em>Not specified</em>
                       </MenuItem>
-                      <MenuItem value="sedentary">Sedentario</MenuItem>
-                      <MenuItem value="light">Ligero</MenuItem>
-                      <MenuItem value="moderate">Moderado</MenuItem>
-                      <MenuItem value="active">Activo</MenuItem>
-                      <MenuItem value="very_active">Muy Activo</MenuItem>
+                      <MenuItem value="sedentary">Sedentary</MenuItem>
+                      <MenuItem value="light">Light</MenuItem>
+                      <MenuItem value="moderate">Moderate</MenuItem>
+                      <MenuItem value="active">Active</MenuItem>
+                      <MenuItem value="very_active">Very Active</MenuItem>
                     </Select>
                     <FormHelperText>
-                      Ayuda a calcular mejor tus necesidades calóricas
+                      Helps better estimate your calorie needs
                     </FormHelperText>
                   </FormControl>
 
@@ -323,10 +323,10 @@ const Profile = () => {
                     {loading ? (
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                         <CircularProgress size={20} />
-                        Actualizando...
+                        Updating...
                       </Box>
                     ) : (
-                      'Actualizar Perfil'
+                      'Update Profile'
                     )}
                   </Button>
                 </Stack>

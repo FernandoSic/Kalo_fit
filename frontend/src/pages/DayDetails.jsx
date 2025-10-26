@@ -92,7 +92,7 @@ export default function DayDetails() {
                 {selectedDate.format('dddd, MMMM D, YYYY')}
               </Typography>
               <Typography variant="body1" color="text.secondary">
-                Registro diario de consumo de alimentos
+                Daily food consumption log
               </Typography>
             </Box>
           </Box>
@@ -103,7 +103,7 @@ export default function DayDetails() {
               {Number(totalCalories ?? 0).toFixed(0)}
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              calorías totales
+              total calories
             </Typography>
           </Paper>
         </Box>
@@ -119,7 +119,7 @@ export default function DayDetails() {
           <Box display="flex" justifyContent="center" alignItems="center" py={8}>
             <CircularProgress size={60} />
             <Typography variant="h6" sx={{ ml: 2 }}>
-              Cargando registros...
+              Loading entries...
             </Typography>
           </Box>
         ) : (
@@ -128,10 +128,10 @@ export default function DayDetails() {
               <Box textAlign="center" py={8}>
                 <FoodIcon sx={{ fontSize: 80, color: 'text.disabled', mb: 3 }} />
                 <Typography variant="h5" color="text.secondary" sx={{ mb: 2 }}>
-                  No hay registros para este día
+                  No entries for this day
                 </Typography>
                 <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
-                  ¡Agrega tu primer consumo de alimentos!
+                  Add your first food consumption!
                 </Typography>
                 <Button
                   variant="contained"
@@ -139,7 +139,7 @@ export default function DayDetails() {
                   startIcon={<AddIcon />}
                   onClick={() => navigate('/food-consumption/new')}
                 >
-                  Agregar consumo
+                  Add consumption
                 </Button>
               </Box>
             ) : (
@@ -169,7 +169,7 @@ export default function DayDetails() {
                               }}
                               onClick={() => handleEdit(entry)}
                             >
-                              {entry.food?.name || 'Alimento desconocido'}
+                              {entry.food?.name || 'Unknown food'}
                             </Typography>
                             <IconButton
                               onClick={() => handleDelete(entry.id)}
@@ -201,7 +201,7 @@ export default function DayDetails() {
                           <Box display="flex" alignItems="center" gap={1} mb={1} flexWrap="wrap">
                             {entry.unit && (
                               <Chip
-                                label={`Unidad: ${entry.unit.name}`}
+                                label={`Unit: ${entry.unit.name}`}
                                 size="small"
                                 variant="outlined"
                               />
@@ -209,7 +209,7 @@ export default function DayDetails() {
 
                             {entry.food?.category && (
                               <Chip
-                                label={`Categoría: ${entry.food.category.name}`}
+                                label={`Category: ${entry.food.category.name}`}
                                 size="small"
                                 variant="outlined"
                                 color="secondary"
@@ -230,7 +230,7 @@ export default function DayDetails() {
                         entry.tags?.length > 0 && (
                           <Box sx={{ mt: 1 }}>
                             <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
-                              Etiquetas:
+                              Labels:
                             </Typography>
                             <Box display="flex" flexWrap="wrap" gap={0.5}>
                               {entry.tags.map((tag, index) => (
