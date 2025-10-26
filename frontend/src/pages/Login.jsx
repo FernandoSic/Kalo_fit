@@ -34,11 +34,17 @@ export function Login() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await login({
+      const result = await login({
         email: form.email,
         password: form.password,
       });
-      navigate('/');
+
+      if (result) {
+        // Pequeño delay para asegurar que el token se aplique
+        setTimeout(() => {
+          navigate('/');
+        }, 100);
+      }
     } catch (err) {
       alert(`Login failed: ${err?.data?.message || err.message}`);
     }

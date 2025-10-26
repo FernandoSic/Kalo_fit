@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState, useCallback } from "react";
 import dayjs from "dayjs";
 import SummaryChart from "../components/SummaryChart";
-import DayDetailModal from "../components/DayDetailModal";
 import { getAggregate, getDateTotals } from "../api";
+import UserAvatar from "../components/UserAvatar";
 import Box from '@mui/material/Box';
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
@@ -16,7 +16,6 @@ import ListItemText from '@mui/material/ListItemText';
 import Chip from '@mui/material/Chip';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import AppBar from '@mui/material/AppBar';
-import Avatar from '@mui/material/Avatar';
 import Badge from '@mui/material/Badge';
 import IconButton from '@mui/material/IconButton';
 import Stack from '@mui/material/Stack';
@@ -35,8 +34,6 @@ export default function ReportsPage() {
   const [chartData, setChartData] = useState([]);
   const [dailyTotals, setDailyTotals] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [selectedDate, setSelectedDate] = useState(null);
-  const [modalOpen, setModalOpen] = useState(false);
 
   // rangos predeterminados
   const computeRangeDates = useCallback((value) => {
@@ -122,19 +119,8 @@ export default function ReportsPage() {
   }, [dailyTotals]);
 
   const handleDayClick = (date) => {
-    setSelectedDate(date);
-    setModalOpen(true);
-  };
-
-  const handleModalClose = () => {
-    setModalOpen(false);
-    setSelectedDate(null);
-  };
-
-  const handleDataChange = () => {
-    // Recargar datos cuando se modifican registros
-    loadChartData();
-    loadDailyTotals();
+    // Navegar a la página de detalles del día
+    navigate(`/day-details/${date}`);
   };
 
   const handleAddFoodClick = () => {
@@ -157,10 +143,7 @@ export default function ReportsPage() {
             p: 1.2, px: 1.5
           }}>
           <Stack direction="row" alignItems="center" justifyContent="space-between">
-            <Stack direction="row" spacing={1.2} alignItems="center">
-              <Avatar src="" sx={{ width: 28, height: 28 }} />
-              <Typography variant="subtitle1">Jose</Typography>
-            </Stack>
+            <UserAvatar />
             <Stack direction="row" spacing={1} alignItems="center">
               <IconButton size="small">
                 <Badge variant="dot" color="primary">
@@ -285,14 +268,6 @@ export default function ReportsPage() {
             )}
           </Box>
         </Box>
-
-        {/* Modal de detalles del día */}
-        <DayDetailModal
-          open={modalOpen}
-          onClose={handleModalClose}
-          selectedDate={selectedDate}
-          onDataChange={handleDataChange}
-        />
       </Box>
     </Box>
   );

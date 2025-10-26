@@ -1,5 +1,5 @@
 const db = require("../config/database");
-const { FoodLog, Food, Unit, Tag, FoodLogTag, sequelize } = require("../models");
+const { FoodLog, Food, Unit, Tag, FoodLogTag, FoodCategory, User, sequelize } = require("../models");
 const { Op, Sequelize, where } = require("sequelize");
 const logger = require("../config/logger");
 const dayjs = require("dayjs");
@@ -28,7 +28,7 @@ module.exports = {
   async createFoodLog(req, res) {
     try {
       const userId = req.user.id;
-      let { foodId, grams, calories, consumedAt, unitId, recipeId, tags } = req.body;
+      let { foodId, grams, calories, quantity, consumedAt, unitId, recipeId, tags } = req.body;
 
       // Validations
       if (foodId && recipeId) {
@@ -88,6 +88,7 @@ module.exports = {
         unitId: unitId || null,
         recipeId: recipeId || null,
         grams,
+        quantity,
         totalCalories: calories,
         consumedAt: consumedAt ? dayjs(consumedAt).toDate() : dayjs().toDate(),
         notes: req.body.notes,
@@ -300,6 +301,82 @@ module.exports = {
       res.status(500).json({ error: "Internal server error" });
     }
   },
+
+  // get detailed entries for a date with food details, tags, and categories
+  async getDetailedByDate(req, res) {
+    try {
+      const userId = req.user.id;
+      const date = req.query.date; // expected format: YYYY-MM-DD
+      if (!date) return res.status(400).json({ error: "date query param required" });
+
+      const startOfDay = dayjs(date).startOf('day').toDate();
+      const endOfDay = dayjs(date).endOf('day').toDate();
+
+      const entries = await FoodLog.findAll({
+        where: {
+          userId,
+          consumedAt: { [Op.between]: [startOfDay, endOfDay] },
+          deletedAt: null
+        },
+        include: [
+          {
+            model: Food,
+            as: "food",
+            include: [
+              {
+                model: FoodCategory,
+                as: "category",
+                attributes: ['id', 'name']
+              }
+            ]
+          },
+          {
+            model: Unit,
+            as: "unit",
+            attributes: ['id', 'name']
+          },
+          {
+            model: Tag,
+            as: "tags",
+            through: { attributes: [] },
+            attributes: ['id', 'name']
+          }
+        ],
+        order: [['consumedAt', 'ASC'], ['createdAt', 'ASC']]
+      });
+
+      const total = entries.reduce((sum, e) => sum + (e.totalCalories || 0), 0);
+
+      res.json({
+        date,
+        totalCalories: total,
+        entries: entries.map(entry => ({
+          id: entry.id,
+          foodId: entry.foodId,
+          unitId: entry.unitId,
+          quantity: entry.quantity,
+          grams: entry.grams,
+          totalCalories: entry.totalCalories,
+          consumedAt: entry.consumedAt.toISOString(),
+          notes: entry.notes,
+          food: entry.food ? {
+            id: entry.food.id,
+            name: entry.food.name,
+            caloriesPerGram: entry.food.caloriesPerGram,
+            category: entry.food.category
+          } : null,
+          unit: entry.unit ? {
+            id: entry.unit.id,
+            name: entry.unit.name
+          } : null,
+          tags: entry.tags || []
+        }))
+      });
+    } catch (error) {
+      logger.error(`Error fetching detailed food logs by date: ${error.message}`);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  },
   // get history of dates with totals
   async getDateTotals(req, res) {
     try {
@@ -324,6 +401,49 @@ module.exports = {
     } catch (error) {
       logger.error(`Error fetching date totals: ${error.message}`);
       res.status(500).json({ error: "Internal server error" });
+    }
+  },
+
+  // get daily calories summary for dashboard
+  async getDailyCaloriesSummary(req, res) {
+    try {
+      const userId = req.user.id;
+      const DEFAULT_GOAL = 2000; // Meta calórica por defecto
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      // Obtener la meta calórica del perfil del usuario
+      const user = await User.findByPk(userId, {
+        include: [{
+          model: require('../models').Profile,
+          as: 'profile'
+        }]
+      });
+      const dailyGoal = user?.profile?.dailyKcalGoal || DEFAULT_GOAL;
+
+      // Sumar las calorías consumidas hoy
+      const Op = require("sequelize").Op;
+      const result = await FoodLog.sum("totalCalories", {
+        where: {
+          userId: userId,
+          consumedAt: {
+            [Op.gte]: today,
+          },
+          deletedAt: null
+        },
+      });
+
+      const totalConsumed = parseFloat(result || 0);
+
+      res.json({
+        totalConsumed: totalConsumed,
+        dailyGoal: dailyGoal,
+        message: "Daily calories summary fetched successfully",
+      });
+    } catch (error) {
+      logger.error(`Error fetching daily calories summary: ${error.message}`);
+      res.status(500).json({ error: "Error fetching daily calories summary" });
     }
   },
 

@@ -1,6 +1,6 @@
 var express = require("express");
 var path = require("path");
-var bodyParser = require('body-parser');
+var bodyParser = require("body-parser");
 var cookieParser = require("cookie-parser");
 var morgan = require("morgan");
 const logger = require("./config/logger");
@@ -16,7 +16,7 @@ var indexRouter = require("./routes/index");
 var usersRouter = require("./routes/users");
 // var foodsRouter = require("./routes/foods");
 var foodCategoriesRouter = require("./routes/foodCategories");
-var authRouter = require('./routes/auth');
+var authRouter = require("./routes/auth");
 var waterRouter = require("./routes/water");
 const foodlogsRouter = require("./routes/foodlogs");
 const categoriesRouter = require("./routes/categories");
@@ -26,11 +26,14 @@ const summaryRouter = require("./routes/summary");
 // const foodsApiRouter = require("./routes/foods.route");
 const alimentosRouter = require("./routes/alimentos");
 const foodunitsRouter = require("./routes/foodunits");
+const tagsRouter = require("./routes/tags");
+const profileRouter = require("./routes/profile");
 
 const app = express();
 
 app.set("trust proxy", true);
 app.use(express.json());
+
 app.use(
   cors({
     origin: APP_ORIGIN,
@@ -97,4 +100,6 @@ app.use("/api/categories", requireAuth, categoriesRouter);
 app.use("/api/foodlogs", requireAuth, foodlogsRouter);
 app.use("/api/summary", requireAuth, summaryRouter);
 app.use("/api/foodunits", requireAuth, foodunitsRouter);
+app.use("/api/me/tags", requireAuth, tagsRouter);
+app.use("/api/me/profile", requireAuth, profileRouter);
 module.exports = app;

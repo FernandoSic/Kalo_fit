@@ -32,6 +32,14 @@ export async function getFoodLogsByDate(date) {
   return payload;
 }
 
+export async function getDetailedFoodLogsByDate(date) {
+  const params = { date };
+  console.log("[getDetailedFoodLogsByDate] GET /foodlogs/date/detailed with params:", params);
+
+  const payload = await backendClient.get('/api/foodlogs/date/detailed', params);
+  return payload;
+}
+
 export async function createFoodLog(data) {
   console.log("[createFoodLog] POST /foodlogs with data:", data);
   return await backendClient.post('/api/foodlogs', data);
@@ -73,4 +81,19 @@ export async function getFoodUnitsByFoodId(foodId) {
 export async function getUnits() {
   console.log("[getUnits] GET /foodunits/units");
   return await backendClient.get('/api/foodunits/units');
+}
+
+export async function getTags() {
+  console.log("[getTags] GET /me/tags");
+  return await backendClient.get('/api/me/tags');
+}
+
+export async function getProfile() {
+  console.log("[getProfile] GET /me/profile");
+  return await backendClient.get('/api/me/profile');
+}
+
+export async function updateProfile(data) {
+  console.log("[updateProfile] PUT /me/profile with data:", data);
+  return await backendClient.put('/api/me/profile', data);
 }

@@ -21,7 +21,7 @@ const FoodsList = () => {
   // Fetching and state management functions
   const fetchFoods = async () => {
     try {
-      const data = await backendClient.get('/foods');
+      const data = await backendClient.get("/foods");
       setFoods(data);
     } catch (error) {
       console.error("Error fetching foods", error);
@@ -31,7 +31,7 @@ const FoodsList = () => {
   const fetchCategories = async () => {
     try {
       // const res = await fetch(`${BASE}/food-categories`);
-      const data = await backendClient.get('/food-categories');
+      const data = await backendClient.get("/food-categories");
       const catMap = {};
       data.forEach((cat) => {
         catMap[cat.id] = cat.name;
@@ -50,7 +50,7 @@ const FoodsList = () => {
   const handleDelete = async (id) => {
     if (!window.confirm("¿Are you sure you want to delete this food item?")) return;
     try {
-      await backendClient.delete(`/foods/${id}`)
+      await backendClient.delete(`/foods/${id}`);
       await fetchFoods();
       alert("Food item deleted successfully.");
     } catch (error) {
@@ -160,7 +160,7 @@ const FoodsList = () => {
           />
         </Grid>
 
-        <Grid item xs={12} sm={4} sx={{ display: "flex", justifyContent: "flex-end" }}>
+        <Grid  sx={{ display: "flex", justifyContent: "flex-end" }}>
           <Box>
             <Typography variant="h6" sx={{ fontWeight: "bold" }}>
               {customFoodCount} {/* Usa el valor corregido */}

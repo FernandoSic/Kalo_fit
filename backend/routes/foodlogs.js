@@ -9,6 +9,8 @@ router.use(requireAuth);
 router.post("/", foodLogController.createFoodLog);
 router.get("/", foodLogController.getFoodLogs);
 router.get("/date", foodLogController.getByDate);
+router.get("/date/detailed", foodLogController.getDetailedByDate);
+router.get("/summary/today", foodLogController.getDailyCaloriesSummary);
 router.get("/totals", foodLogController.getDateTotals);
 router.get("/:id", foodLogController.getFoodLogById);
 router.put("/:id", foodLogController.updateFoodLog);
