@@ -59,7 +59,6 @@ app.use(express.json());
 app.use(
   cors({
     origin: APP_ORIGIN,
-    // origin: APP_ORIGIN,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     credentials: true,
     allowedHeaders: ["Content-Type", "Authorization"],
