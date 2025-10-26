@@ -23,7 +23,7 @@ module.exports = {
           model: 'Food',
           key: 'id',
         },
-        allowNull: false,
+        allowNull: true,
       },
       recipeId: {
         type: Sequelize.INTEGER,
