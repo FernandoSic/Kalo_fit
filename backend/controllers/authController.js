@@ -59,17 +59,60 @@ const authController = {
         consumed: false
       });
       const verifyUrl = buildVerifyUrl(token);
+
       await transporter.sendMail({
-        from: process.env.EMAIL_USER,
-        to: emailTrimmed,
-        subject: 'Confirm your email',
-        html: `
-          <h3>Hello ${name},</h3>
-          <p>Please click the link below to verify your email address:</p>
-          <a href="${verifyUrl}">${verifyUrl}</a>
-          <p>This link will expire in 1 hour.</p>
-        `
-      });
+      from: process.env.EMAIL_USER,
+      to: emailTrimmed,
+      subject: "Confirm your email - Kal'O Fit",
+      html: `
+        <div style="
+          max-width: 480px;
+          margin: 40px auto;
+          padding: 32px;
+          background-color: #1b4d1b; 
+          border-radius: 16px;
+          font-family: 'Arial', sans-serif;
+          color: #f0f0f0;
+          text-align: center;
+          border: 2px solid #67E67C; 
+          box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+        ">
+          <img src="cid:logo" alt="Kal'O Fit" style="width: 90px; margin-bottom: 24px;" />
+          <h2 style="margin-bottom: 16px; font-size: 26px; color: #67E67C;">Welcome to Kal'O Fit!</h2>
+          <p style="font-size: 16px; line-height: 1.6; margin-bottom: 28px;">
+            Hello <strong>${name}</strong>,<br/>
+            Please confirm your email address by clicking the button below:
+          </p>
+          <a href="${verifyUrl}" style="
+            display: inline-block;
+            background-color: #67E67C; 
+            color: #1b1b1b;
+            text-decoration: none;
+            padding: 14px 32px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 16px;
+            transition: all 0.3s ease;
+          " onmouseover="this.style.backgroundColor='#55cc5a';">
+            Verify Email
+          </a>
+          <p style="font-size: 14px; color: #d1ffd1; margin-top: 28px;">
+            This link will expire in 1 hour.<br/>
+            If you didn’t create an account, you can ignore this message.
+          </p>
+          <hr style="border: none; border-top: 1px solid #67E67C; margin: 32px 0;" />
+          <p style="font-size: 12px; color: #aaa;">© 2025 Kal'O Fit. All rights reserved.</p>
+        </div>
+      `,
+      attachments: [
+        {
+          filename: 'logo.svg',
+          path: 'public/logo.svg',
+          cid: 'logo',
+        }
+      ]
+    });
+
       res.status(201).json({ message: 'User registered. Check your email for verification link.' });
     } catch (err) {
       logger.error({ message: "Error in register", error: err.message, stack: err.stack });
@@ -153,17 +196,60 @@ const authController = {
         consumed: false,
       });
       const verifyUrl = buildVerifyUrl(token);
+
       await transporter.sendMail({
-        from: process.env.EMAIL_USER,
-        to: user.email,
-        subject: 'Confirm your email (resent)',
-        html: `
-          <h3>Hello ${user.name || ''},</h3>
-          <p>Please use the following link to verify your email address:</p>
-          <p><a href="${verifyUrl}" target="_blank" rel="noopener noreferrer">${verifyUrl}</a></p>
-          <p>This link will expire in 1 hour.</p>
-        `,
-      });
+      from: process.env.EMAIL_USER,
+      to: user.email,
+      subject: "Email Verification (Resend) - Kal'O Fit",
+      html: `
+        <div style="
+          max-width: 480px;
+          margin: 40px auto;
+          padding: 32px;
+          background-color: #1b4d1b; /* verde oscuro */
+          border-radius: 16px;
+          font-family: 'Arial', sans-serif;
+          color: #f0f0f0;
+          text-align: center;
+          border: 2px solid #67E67C; /* borde verde más claro */
+          box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+        ">
+          <img src="cid:logo" alt="Kal'O Fit" style="width: 90px; margin-bottom: 24px;" />
+          <h2 style="margin-bottom: 16px; font-size: 26px; color: #67E67C;">Verify Your Email</h2>
+          <p style="font-size: 16px; line-height: 1.6; margin-bottom: 28px;">
+            Hello <strong>${user.name || "User"}</strong>,<br/>
+            Here’s your new verification link for your Kal'O Fit account.
+          </p>
+          <a href="${verifyUrl}" style="
+            display: inline-block;
+            background-color: #67E67C; 
+            color: #1b1b1b;
+            text-decoration: none;
+            padding: 14px 32px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 16px;
+            transition: all 0.3s ease;
+          " onmouseover="this.style.backgroundColor='#55cc5a';">
+            Verify Email
+          </a>
+          <p style="font-size: 14px; color: #d1ffd1; margin-top: 28px;">
+            This link will expire in 1 hour.<br/>
+            If you already verified your account, you can ignore this message.
+          </p>
+          <hr style="border: none; border-top: 1px solid #67E67C; margin: 32px 0;" />
+          <p style="font-size: 12px; color: #aaa;">© 2025 Kal'O Fit. All rights reserved.</p>
+        </div>
+      `,
+      attachments: [
+        {
+          filename: 'logo.svg',
+          path: 'public/logo.svg',
+          cid: 'logo',
+        }
+      ]
+    });
+
       return res.json(NEUTRAL);
     } catch (err) {
       logger.error({ message: 'Error in resendVerification', error: err.message, stack: err.stack });
