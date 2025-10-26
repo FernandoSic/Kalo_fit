@@ -363,7 +363,7 @@ async function assignTagsToFoodLog(foodLogId, tagNames, userId) {
     const trimmedName = name.trim();
     let tag = await Tag.findOne({ where: { name: trimmedName } });
     if (!tag) {
-      tag = await Tag.create({ name: trimmedName, createdBy: userId });
+      tag = await Tag.create({ name: trimmedName, userId: userId });
     }
     tagRecords.push(tag);
   }

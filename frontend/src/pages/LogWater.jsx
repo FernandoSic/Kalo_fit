@@ -46,7 +46,7 @@ const LogWater = () => {
     } catch (error) {
       console.error("Failed to fetch water summary:", error);
     }
-  }, [BASE]);
+  }, []);
 
   useEffect(() => {
     fetchWaterSummary();

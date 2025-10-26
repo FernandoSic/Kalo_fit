@@ -29,6 +29,10 @@ module.exports = (sequelize, DataTypes) => {
     }
     FoodLog.init(
         {
+            userId: { type: DataTypes.BIGINT, allowNull: false },
+            foodId: { type: DataTypes.BIGINT, allowNull: false },
+            recipeId: { type: DataTypes.BIGINT, allowNull: true },
+            unitId: { type: DataTypes.BIGINT, allowNull: false },
             quantity: { type: DataTypes.DECIMAL},
             grams: { type: DataTypes.DECIMAL},
             totalCalories: { type: DataTypes.DECIMAL},

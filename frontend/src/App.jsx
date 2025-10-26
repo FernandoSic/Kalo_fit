@@ -1,4 +1,4 @@
-import { useState, useContext, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   ToggleButton,
   ToggleButtonGroup,
@@ -23,7 +23,6 @@ import {
   Tooltip,
   LinearProgress,
 } from "@mui/material";
-import { useNavigate } from "react-router";
 import FoodsSearch from "./pages/FoodsSearch";
 import CalorieCalculator from '../components/CalorieCalculator';
 import CalendarMonthRoundedIcon from "@mui/icons-material/CalendarMonthRounded";
@@ -32,7 +31,7 @@ import WaterDropRoundedIcon from "@mui/icons-material/WaterDropRounded";
 import RemoveRoundedIcon from "@mui/icons-material/RemoveRounded";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 // Asegúrate de que este path sea correcto
-import { ColorModeContext } from './Root.jsx';
+import { ColorModeContext } from './context/ColorModeContext.jsx';
 import { useTheme, alpha } from "@mui/material/styles"; // Importar useTheme y alpha para acceder al modo y crear transparencias
 import { backendClient } from "./api/backendClient.js";
 
@@ -83,33 +82,13 @@ function Donut({ size = 200, value = 50, track = "#5d7a78", bar = "#ffd166", chi
   );
 }
 function App() {
-  // Obtener el objeto de contexto
-  const colorMode = useContext(ColorModeContext);
   // Obtener el tema actual para leer el modo
   const theme = useTheme();
 
-  // El modo actual se lee del objeto theme
-  const currentMode = theme.palette.mode;
-
-  const navigate = useNavigate();
-
-  const [anchorEl, setAnchorEl] = useState(null);
-  const open = Boolean(anchorEl);
-  const handleMenuClick = (event) => setAnchorEl(event.currentTarget);
-  const handleMenuClose = () => setAnchorEl(null);
-  const handleNavigate = (path) => () => {
-    navigate(path);
-    handleMenuClose();
-  };
   const [water, setWater] = useState(1.9); // litros
-  const waterGoal = 2.5;
-  const waterPct = Math.round((water / waterGoal) * 100);
   const [progressWater, setProgressWater] = useState(0);
   const [totalConsumedWater, setTotalConsumedWater] = useState(0);
   const [dailyGoalWater, setDailyGoalWater] = useState(0);
-
-    const [waterAmount, setWaterAmount] = useState("");
-    const [isLoading, setIsLoading] = useState(false);
   const calories = 900;
   const caloriesGoal = 1800;
   const caloriesPct = Math.round((calories / caloriesGoal) * 100);
@@ -135,30 +114,11 @@ function App() {
   useEffect(() => {
     fetchWaterSummary();
   }, [fetchWaterSummary]);
-
-  // ⭐️ FUNCIÓN PARA MANEJAR EL CAMBIO DE MODO
-  // Ahora solo alternamos el modo 'light' y 'dark'.
-  // El modo 'system' requiere una lógica más avanzada que no está en tu contexto simple.
-  const handleToggleMode = (event, newMode) => {
-    // Si el nuevo modo es null (al deseleccionar), no hagas nada.
-    if (!newMode) return;
-
-    // Si el modo clicado no es el actual, llama a la función de alternar.
-    // Esto asume que tu toggleColorMode simplemente cambia entre 'light' y 'dark'.
-    if (newMode !== currentMode) {
-      colorMode.toggleColorMode();
-    }
-
-    // Nota: El botón "system" fue quitado para este ejemplo simple de toggle.
-    // Si quieres system, debes implementar la lógica en tu Root.jsx para escuchar la preferencia del SO.
-  };
   const logWaterEntry = async (amountToLog) => {
-    setIsLoading(true);
     const amount = parseFloat(amountToLog);
 
     if (isNaN(amount) || amount <= 0) {
       alert("Invalid water amount.");
-      setIsLoading(false);
       return;
     }
 
@@ -169,13 +129,10 @@ function App() {
     try {
       await backendClient.post('/water', logData)
       alert(`Successfully logged ${amountToLog} mL!`);
-      setWaterAmount("");
       fetchWaterSummary();
     } catch (error) {
       console.error("Submission error:", error);
       alert("Server connection failed.");
-    } finally {
-      setIsLoading(false);
     }
   };
   return (

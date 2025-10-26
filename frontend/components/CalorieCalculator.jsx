@@ -10,7 +10,6 @@ import {
   InputLabel,
   CircularProgress
 } from '@mui/material';
-import { motion } from 'framer-motion'; // Animación Opcional
 
 function CalorieCalculator() {
   const [alimentos, setAlimentos] = useState([]);
@@ -71,7 +70,7 @@ function CalorieCalculator() {
       >
         <Box
           sx={{
-            backgroundColor: '#0E2221', 
+            backgroundColor: '#0E2221',
             borderRadius: 3,
             p: 4,
             boxShadow: '0px 0px 15px rgba(0, 0, 0, 0.4)',
@@ -101,7 +100,7 @@ function CalorieCalculator() {
               onChange={handleAlimentoChange}
               sx={{
                 color: '#fff',
-                backgroundColor: selectedAlimento ? '#67E67C33' : '#2E2E2E', 
+                backgroundColor: selectedAlimento ? '#67E67C33' : '#2E2E2E',
                 '& .MuiSelect-icon': { color: '#67E67C' },
                 '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
                   borderColor: '#67E67C',

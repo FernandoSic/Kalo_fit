@@ -1,31 +1,76 @@
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:3001/api";
+import { backendClient } from './backendClient';
 
 export async function getAggregate({ period = "day", from, to } = {}) {
-  const p = new URLSearchParams();
-  if (period) p.set("period", period);
-  if (from) p.set("from", from);
-  if (to) p.set("to", to);
+  const params = {};
+  if (period) params.period = period;
+  if (from) params.from = from;
+  if (to) params.to = to;
 
-  const url = `${API_BASE}/summary/aggregate?${p.toString()}`;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return await res.json();
+  return await backendClient.get('api/summary/aggregate', params);
 }
 
-export async function getEntries({ from, to } = {}) {
-  const p = new URLSearchParams();
-  if (from) p.set("from", from);
-  if (to) p.set("to", to);
+export async function getFoodLogs({ from, to } = {}) {
+  const params = {};
+  if (from) params.from = from;
+  if (to) params.to = to;
 
-  const url = `${API_BASE}/entries${p.toString() ? `?${p.toString()}` : ""}`;
-  console.log("[getEntries] GET", url);
+  console.log("[getFoodLogs] GET /foodlogs with params:", params);
 
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-  const payload = await res.json();
+  const payload = await backendClient.get('/api/foodlogs', params);
   const list = Array.isArray(payload) ? payload : payload?.rows || payload?.items || payload?.data || [];
 
-  console.log("[getEntries] items:", Array.isArray(list) ? list.length : 0);
+  console.log("[getFoodLogs] items:", Array.isArray(list) ? list.length : 0);
   return list;
+}
+
+// Nuevas funciones para CRUD completo de food logs
+export async function getFoodLogsByDate(date) {
+  const params = { date };
+  console.log("[getFoodLogsByDate] GET /foodlogs/date with params:", params);
+
+  const payload = await backendClient.get('/api/foodlogs/date', params);
+  return payload;
+}
+
+export async function createFoodLog(data) {
+  console.log("[createFoodLog] POST /foodlogs with data:", data);
+  return await backendClient.post('/api/foodlogs', data);
+}
+
+export async function updateFoodLog(id, data) {
+  console.log("[updateFoodLog] PUT /foodlogs/" + id + " with data:", data);
+  return await backendClient.put(`/api/foodlogs/${id}`, data);
+}
+
+export async function getFoodLogById(id) {
+  console.log("[getFoodLogById] GET /foodlogs/" + id);
+  return await backendClient.get(`/api/foodlogs/${id}`);
+}
+
+export async function deleteFoodLog(id) {
+  console.log("[deleteFoodLog] DELETE /foodlogs/" + id);
+  return await backendClient.delete(`/foodlogs/${id}`);
+}
+
+export async function getDateTotals({ limit = 30, offset = 0 } = {}) {
+  const params = { limit, offset };
+  console.log("[getDateTotals] GET /foodlogs/totals with params:", params);
+
+  const payload = await backendClient.get('/api/foodlogs/totals', params);
+  return payload;
+}
+
+export async function getFoods() {
+  console.log("[getFoods] GET /foods");
+  return await backendClient.get('/foods/all');
+}
+
+export async function getFoodUnitsByFoodId(foodId) {
+  console.log("[getFoodUnitsByFoodId] GET /foodunits?foodId=" + foodId);
+  return await backendClient.get('/api/foodunits', { foodId });
+}
+
+export async function getUnits() {
+  console.log("[getUnits] GET /foodunits/units");
+  return await backendClient.get('/api/foodunits/units');
 }

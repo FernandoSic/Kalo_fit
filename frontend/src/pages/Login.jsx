@@ -20,8 +20,6 @@ import {
 } from "@mui/icons-material";
 import { useNavigate, Link as LinkRouter } from "react-router";
 import { BannerTop } from "../components/BannerTop";
-import { login } from "../api/auth";
-import { backendClient } from "../api/backendClient";
 import useAuthToken from "../hooks/useAuthToken";
 
 export function Login() {

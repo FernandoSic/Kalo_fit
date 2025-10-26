@@ -1,7 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 
-import { createBrowserRouter, RouterProvider,createContext } from "react-router";
+import { createBrowserRouter, RouterProvider } from "react-router";
 // import './index.css'
 import "@fontsource/roboto/300.css";
 import "@fontsource/roboto/400.css";
@@ -26,6 +26,7 @@ import FoodLog from "./pages/FoodLog.jsx";
 import LogWater from "./pages/LogWater.jsx";
 import Reports from "./pages/Reports.jsx";
 import FoodUnits from "./pages/FoodUnits.jsx";
+import FoodConsumption from "./pages/FoodConsumption.jsx";
 import {
   Layout,
 } from './components/Layout.jsx'
@@ -63,6 +64,8 @@ const router = createBrowserRouter([
   // { path: '/report', element: <Report /> },
   { path: "/reports", element: <Reports /> },
   { path: "/food-units", element: <FoodUnits /> },
+  { path: "/food-consumption/new", element: <FoodConsumption /> },
+  { path: "/food-consumption/:id", element: <FoodConsumption /> },
     ],
   },
   {
