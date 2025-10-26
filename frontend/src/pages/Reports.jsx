@@ -162,7 +162,7 @@ export default function ReportsPage() {
                 <TrendingUpIcon color="primary" />
                 <Box>
                   <Typography variant="body2" color="text.secondary">
-                    Promedio últimos 7 días
+                    Average of the last 7 days
                   </Typography>
                   <Typography variant="h5" color="primary" fontWeight="bold">
                     {sevenDayAverage} cal
@@ -175,28 +175,28 @@ export default function ReportsPage() {
           {/* Selector de rango y gráfico */}
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', my: 1 }}>
             <Typography variant="subtitle2" sx={{ color: 'text.secondary' }}>
-              Histórico de Calorías
+              Calories History
             </Typography>
 
             <FormControl size="small" sx={{ minWidth: 160 }}>
               <Select value={range} onChange={(e) => applyRange(e.target.value)}>
-                <MenuItem value="beginning">Desde el inicio</MenuItem>
-                <MenuItem value="year">Este año</MenuItem>
-                <MenuItem value="30d">Últimos 30 días</MenuItem>
-                <MenuItem value="7d">Últimos 7 días</MenuItem>
+                <MenuItem value="beginning">From the Beginning</MenuItem>
+                <MenuItem value="year">This Year</MenuItem>
+                <MenuItem value="30d">Last 30 Days</MenuItem>
+                <MenuItem value="7d">Last 7 Days</MenuItem>
               </Select>
             </FormControl>
           </Box>
 
-          <SummaryChart data={chartData} title="Calorías Diarias" />
+          <SummaryChart data={chartData} title="Daily Calories" />
 
           {/* Lista por día */}
           <Box component="section" sx={{ mt: 3 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
               <Typography variant="subtitle2" sx={{ color: 'text.secondary' }}>
-                Calorías por Día
+                Calories by Day
               </Typography>
-              <Tooltip title="Agregar comida consumida">
+              <Tooltip title="Add Consumed Food">
                 <IconButton size="small" color="primary" onClick={handleAddFoodClick}>
                   <AddIcon fontSize="small" />
                 </IconButton>
@@ -206,11 +206,11 @@ export default function ReportsPage() {
             {loading ? (
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, p: 2 }}>
                 <CircularProgress size={18} />
-                <Typography variant="body2">Cargando...</Typography>
+                <Typography variant="body2">Loading...</Typography>
               </Box>
             ) : dailyTotals.length === 0 ? (
               <Typography variant="body2" sx={{ color: 'text.secondary', p: 2 }}>
-                No hay datos disponibles.
+                No data available.
               </Typography>
             ) : (
               <List>
@@ -220,8 +220,8 @@ export default function ReportsPage() {
                   const isYesterday = date.isSame(dayjs().subtract(1, 'day'), 'day');
 
                   let dateLabel = date.format('MMM DD, YYYY');
-                  if (isToday) dateLabel = 'Hoy';
-                  else if (isYesterday) dateLabel = 'Ayer';
+                  if (isToday) dateLabel = 'Today';
+                  else if (isYesterday) dateLabel = 'Yesterday';
 
                   const calories = Math.round(day.totalCalories || 0);
                   const entries = day.entryCount || 0;
@@ -245,7 +245,7 @@ export default function ReportsPage() {
                             </Typography>
                             <Box display="flex" alignItems="center" gap={1}>
                               <Chip
-                                label={`${entries} registro${entries !== 1 ? 's' : ''}`}
+                                label={`${entries} Log${entries !== 1 ? 's' : ''}`}
                                 size="small"
                                 variant="outlined"
                               />
