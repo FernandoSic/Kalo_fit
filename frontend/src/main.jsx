@@ -25,6 +25,7 @@ import EditFood from "./pages/EditFood.jsx";
 import FoodLog from "./pages/FoodLog.jsx";
 import LogWater from "./pages/LogWater.jsx";
 import Reports from "./pages/Reports.jsx";
+import ExportHistory from "./pages/ExportHistory.jsx";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
 import {
   Layout,
@@ -73,6 +74,10 @@ const router = createBrowserRouter([
       {
         path: "/welcome",
         element: <Welcome />,
+      },
+      {
+        path: "/export-history",
+        element: <ExportHistory />,
       },
       {
         path: "/register",
