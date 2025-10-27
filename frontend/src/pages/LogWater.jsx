@@ -205,28 +205,6 @@ const LogWater = () => {
         </Box>
       </Box>
 
-      <Button
-        variant="outlined"
-        fullWidth
-        startIcon={<SettingsIcon />}
-        onClick={() => {
-          setNewGoal(dailyGoal);
-          setIsModalOpen(true);
-        }}
-        sx={{
-          color: "#67E67C",
-          borderColor: "#67E67C",
-          py: 1.5,
-          mb: 4,
-          "&:hover": {
-            borderColor: "#429d51",
-            backgroundColor: "rgba(103, 230, 124, 0.1)",
-          },
-        }}
-      >
-        Edit Target: {dailyGoal} mL
-      </Button>
-
       <Typography variant="h6" sx={{ fontWeight: "bold", mb: 1 }}>
         Quick Log
       </Typography>
