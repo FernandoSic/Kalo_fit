@@ -77,7 +77,7 @@ const authController = {
           border: 2px solid #67E67C; 
           box-shadow: 0 8px 20px rgba(0,0,0,0.25);
         ">
-          <img src="cid:logo" alt="Kal'O Fit" style="width: 90px; margin-bottom: 24px;" />
+          <img src="http://localhost:3001/logo.svg" alt="Kal'O Fit" style="width: 90px; margin-bottom: 24px;" />
           <h2 style="margin-bottom: 16px; font-size: 26px; color: #67E67C;">Welcome to Kal'O Fit!</h2>
           <p style="font-size: 16px; line-height: 1.6; margin-bottom: 28px;">
             Hello <strong>${name}</strong>,<br/>
@@ -103,14 +103,7 @@ const authController = {
           <hr style="border: none; border-top: 1px solid #67E67C; margin: 32px 0;" />
           <p style="font-size: 12px; color: #aaa;">© 2025 Kal'O Fit. All rights reserved.</p>
         </div>
-      `,
-      attachments: [
-        {
-          filename: 'logo.svg',
-          path: 'public/logo.svg',
-          cid: 'logo',
-        }
-      ]
+      `
     });
 
       res.status(201).json({ message: 'User registered. Check your email for verification link.' });
@@ -214,7 +207,7 @@ const authController = {
           border: 2px solid #67E67C; /* borde verde más claro */
           box-shadow: 0 8px 20px rgba(0,0,0,0.25);
         ">
-          <img src="cid:logo" alt="Kal'O Fit" style="width: 90px; margin-bottom: 24px;" />
+          <img src="http://localhost:3001/logo.svg" alt="Kal'O Fit" style="width: 90px; margin-bottom: 24px;" />
           <h2 style="margin-bottom: 16px; font-size: 26px; color: #67E67C;">Verify Your Email</h2>
           <p style="font-size: 16px; line-height: 1.6; margin-bottom: 28px;">
             Hello <strong>${user.name || "User"}</strong>,<br/>
@@ -240,14 +233,7 @@ const authController = {
           <hr style="border: none; border-top: 1px solid #67E67C; margin: 32px 0;" />
           <p style="font-size: 12px; color: #aaa;">© 2025 Kal'O Fit. All rights reserved.</p>
         </div>
-      `,
-      attachments: [
-        {
-          filename: 'logo.svg',
-          path: 'public/logo.svg',
-          cid: 'logo',
-        }
-      ]
+      `
     });
 
       return res.json(NEUTRAL);

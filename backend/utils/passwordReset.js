@@ -35,7 +35,7 @@ async function sendResetCode(email, code) {
       border: 2px solid #67E67C; /* borde verde más claro */
       box-shadow: 0 8px 20px rgba(0,0,0,0.25);
     ">
-      <img src="cid:logo" alt="Kal'O Fit" style="width: 90px; margin-bottom: 24px;" />
+      <img src="http://localhost:3001/logo.svg" alt="Kal'O Fit" style="width: 90px; margin-bottom: 24px;" />
       <h2 style="margin-bottom: 16px; font-size: 26px; color: #67E67C;">Password Reset</h2>
       <p style="font-size: 16px; line-height: 1.6; margin-bottom: 28px;">
         You requested to reset your password.<br/>
@@ -57,14 +57,7 @@ async function sendResetCode(email, code) {
       <hr style="border: none; border-top: 1px solid #67E67C; margin: 32px 0;" />
       <p style="font-size: 12px; color: #aaa;">© 2025 Kal'O Fit. All rights reserved.</p>
     </div>
-  `,
-  attachments: [
-    {
-      filename: 'logo.svg',
-      path: 'public/logo.svg',
-      cid: 'logo',
-    }
-  ]
+  `
 });
 
 }
