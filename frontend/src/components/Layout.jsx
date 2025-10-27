@@ -11,7 +11,7 @@ import LeaderboardIcon from '@mui/icons-material/Leaderboard';
 import PieChartIcon from '@mui/icons-material/PieChart';
 
 // react-router
-import { Outlet, Navigate, useLocation, useNavigate } from 'react-router';
+import { Outlet, Navigate, useLocation, useNavigate, Link } from 'react-router';
 // (si usas react-router v6, asegúrate de importar desde 'react-router-dom')
 
 export function Layout() {
@@ -26,9 +26,21 @@ export function Layout() {
   ];
 
   // Valor actual = pathname que “matchee” con alguna pestaña
-  const currentValue =
-    tabs.find(t => location.pathname.startsWith(t.to))?.to || '/home';
+  // pick the most specific matching tab (longest `to`) so '/' doesn't match everything
+  const matched = tabs.reduce((best, t) => {
+    if (location.pathname.startsWith(t.to) && t.to.length > (best?.to?.length || 0)) {
+      return t;
+    }
+    return best;
+  }, null);
 
+  const currentValue = matched?.to || '/';
+    // console.log();
+  // debugger;
+  console.log({
+    location,
+    currentValue
+  })
   return (
     <>
       <Outlet />
@@ -43,6 +55,7 @@ export function Layout() {
           {tabs.map(t => (
             <BottomNavigationAction
               key={t.to}
+              // component={Link}
               label={t.label}
               icon={t.icon}
               value={t.to}

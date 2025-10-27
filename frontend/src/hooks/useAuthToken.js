@@ -1,9 +1,9 @@
 // src/hooks/useAuthToken.js
-import { useState, useEffect, useCallback } from 'react';
-import { backendClient } from '../api/backendClient';
+import { useState, useCallback } from 'react';
 import{setToken, getToken } from '../services/tokenStore';
 import { redirect } from "react-router";
 import { refreshToken, login as loginApi, logout as logoutApi } from '../api/auth';
+import { clearProfile } from '../services/profileStore';
 
 
 export default function useAuthToken() {
@@ -49,6 +49,7 @@ export default function useAuthToken() {
       console.error('Error logging out', { err });
     }
     setToken(null);
+    clearProfile();
   }, []);
 
   // 🔹 Cabecera lista para usar en el ApiClient

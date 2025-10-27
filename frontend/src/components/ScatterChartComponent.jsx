@@ -8,20 +8,22 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { Card, CardContent, Typography, Box } from "@mui/material";
+import { useTheme, alpha } from '@mui/material/styles';
 
 const ScatterChartComponent = ({ data }) => {
+  const theme = useTheme();
   return (
       <Card
         sx={{
-          bgcolor: "#1A3C33",
-          color: "white",
-          width: "100%",
+          bgcolor: theme.palette.surfacePrimary.main,
+          color: theme.palette.text.primary,
+          width: '100%',
           borderRadius: 4,
-          boxShadow: "0px 2px 10px rgba(0,0,0,0.3)",
+          boxShadow: `0px 2px 10px ${alpha(theme.palette.common.black, 0.18)}`,
         }}
       >
         <CardContent>
-          <Typography 
+          <Typography
             variant="h1"
             sx={{ mb: 2, fontSize: 24, fontWeight: 'bold', textAlign: 'center' }}>
             Last Week
@@ -35,30 +37,30 @@ const ScatterChartComponent = ({ data }) => {
 
           <ResponsiveContainer width="100%" height={220} >
             <ScatterChart margin={{ top: 10, right: 10, left: -10, bottom: 10,  }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#284E40" />
+              <CartesianGrid strokeDasharray="3 3" stroke={alpha(theme.palette.outline.main, 0.5)} />
               <XAxis
                 dataKey="x"
-                tick={{ fill: "#A0AFA8", fontSize: 12 }}
+                tick={{ fill: theme.palette.text.secondary, fontSize: 12 }}
                 axisLine={false}
               />
               <YAxis
                 dataKey="y"
-                tick={{ fill: "#A0AFA8", fontSize: 12 }}
+                tick={{ fill: theme.palette.text.secondary, fontSize: 12 }}
                 axisLine={false}
               />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: "#1A3C33",
-                  border: "none",
+                  backgroundColor: theme.palette.surfacePrimary.main,
+                  border: 'none',
                   borderRadius: 8,
-                  color: "#fff",
+                  color: theme.palette.text.primary,
                 }}
               />
               <Scatter
                 name="CaloriasWeek"
                 data={data}
-                fill="#4ADE80"
-                line={{ stroke: "#4ADE80", strokeWidth: 2 }}
+                fill={theme.palette.lightGreen.main}
+                line={{ stroke: theme.palette.lightGreen.main, strokeWidth: 2 }}
                 shape="circle"
               />
             </ScatterChart>

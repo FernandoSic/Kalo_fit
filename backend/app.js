@@ -1,6 +1,6 @@
 var express = require("express");
 var path = require("path");
-var bodyParser = require('body-parser');
+var bodyParser = require("body-parser");
 var cookieParser = require("cookie-parser");
 var morgan = require("morgan");
 const logger = require("./config/logger");
@@ -16,59 +16,32 @@ var indexRouter = require("./routes/index");
 var usersRouter = require("./routes/users");
 // var foodsRouter = require("./routes/foods");
 var foodCategoriesRouter = require("./routes/foodCategories");
-var authRouter = require('./routes/auth');
+var authRouter = require("./routes/auth");
 var waterRouter = require("./routes/water");
-const foodLogRouter = require("./routes/foodLogs");
+const foodlogsRouter = require("./routes/foodlogs");
 const categoriesRouter = require("./routes/categories");
 const foodsRouter = require("./routes/foods");
-const entriesRouter = require("./routes/entries");
 const summaryRouter = require("./routes/summary");
 // const sequelize = require("./config/database");
-const foodsApiRouter = require("./routes/foods.route");
+// const foodsApiRouter = require("./routes/foods.route");
 const alimentosRouter = require("./routes/alimentos");
-// const startDatabase = async () => {
-// try {
-// await sequelize.authenticate();
-// logger.info("Connection to the database has been established successfully.");
-// } catch (error) {
-// logger.error("Unable to connect to the database:", error);
-// }
-// };
-
-// startDatabase();
-
-
-const sequelize = require('./config/database');
-// const alimentosRouter = require('./routes/alimentos');
-
-// const startDatabase = async () => {
-//   try {
-//     await sequelize.authenticate();
-//     logger.info('Connection to the database has been established successfully.');
-//   } catch (error) {
-//     logger.error('Unable to connect to the database:', error);
-//   }
-// }
-
-// startDatabase();
+const foodunitsRouter = require("./routes/foodunits");
+const tagsRouter = require("./routes/tags");
+const profileRouter = require("./routes/profile");
 
 const app = express();
 
 app.set("trust proxy", true);
 app.use(express.json());
+
 app.use(
   cors({
-    origin: [process.env.APP_URL || "http://localhost:3000", "http://localhost:5173"],
-    credentials: true, //implementar activacion de usuario
+    origin: APP_ORIGIN,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    credentials: true,
+    allowedHeaders: ["Content-Type", "Authorization"]
   })
 );
-
-app.use(cors({
-  // origin: APP_ORIGIN,
-  methods: ["GET","POST","PUT","PATCH","DELETE","OPTIONS"],
-  credentials: true,
-  allowedHeaders: ["Content-Type", "Authorization"]
-}));
 
 // Middleware para asignar reqId e IP limpia
 app.use((req, res, next) => {
@@ -114,20 +87,19 @@ app.use(
 
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
-app.use(bodyParser.json());
 app.use(express.static(path.join(__dirname, "public")));
 
 app.use("/", indexRouter);
 app.use("/users", usersRouter);
 app.use("/foods", requireAuth, foodsRouter);
-app.use("/api/foods", foodsApiRouter);
 app.use("/food-categories", requireAuth, foodCategoriesRouter);
 app.use("/auth", authRouter);
 app.use("/water",requireAuth, waterRouter);
-app.use("/food-logs", requireAuth, foodLogRouter);
-app.use('/api/alimentos', alimentosRouter);
-app.use("/api/categories", categoriesRouter);
-app.use("/api/foods", foodsRouter);
-app.use("/api/entries", entriesRouter);
-app.use("/api/summary", summaryRouter);
+app.use('/api/alimentos',requireAuth, alimentosRouter);
+app.use("/api/categories", requireAuth, categoriesRouter);
+app.use("/api/foodlogs", requireAuth, foodlogsRouter);
+app.use("/api/summary", requireAuth, summaryRouter);
+app.use("/api/foodunits", requireAuth, foodunitsRouter);
+app.use("/api/me/tags", requireAuth, tagsRouter);
+app.use("/api/me/profile", requireAuth, profileRouter);
 module.exports = app;

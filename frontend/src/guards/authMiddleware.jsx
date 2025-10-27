@@ -1,8 +1,7 @@
 // src/router/middlewares/auth.js
 import { redirect } from 'react-router';
-import { setToken, getToken } from '../services/tokenStore';
+import { getToken } from '../services/tokenStore';
 import { refreshToken, clearToken } from '../api/auth';
-import { backendClient } from '../api/backendClient';
 // import { api } from '@/api/apiClientInstance';
 // import { userContext } from '@/auth/routerContext';
 

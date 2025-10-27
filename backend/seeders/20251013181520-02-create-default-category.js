@@ -8,16 +8,16 @@ module.exports = {
 
     await queryInterface.bulkInsert('FoodCategories', [
       { name: 'General', createdBy: defaultUser.id, createdAt: new Date(), updatedAt: new Date() },
-      { name: 'Frutas', createdBy: defaultUser.id, createdAt: new Date(), updatedAt: new Date() },
-      { name: 'Vegetales', createdBy: defaultUser.id, createdAt: new Date(), updatedAt: new Date() },
-      { name: 'Granos y Legumbres', createdBy: defaultUser.id, createdAt: new Date(), updatedAt: new Date() },
-      { name: 'Carnes y Aves', createdBy: defaultUser.id, createdAt: new Date(), updatedAt: new Date() },
-      { name: 'Pescados y Mariscos', createdBy: defaultUser.id, createdAt: new Date(), updatedAt: new Date() },
-      { name: 'Lácteos y Huevos', createdBy: defaultUser.id, createdAt: new Date(), updatedAt: new Date() },
-      { name: 'Bebidas', createdBy: defaultUser.id, createdAt: new Date(), updatedAt: new Date() },
-      { name: 'Snacks y Dulces', createdBy: defaultUser.id, createdAt: new Date(), updatedAt: new Date() },
-      { name: 'Personalizados', createdBy: defaultUser.id, createdAt: new Date(), updatedAt: new Date() },
-      { name: 'Restaurante / Procesado', createdBy: defaultUser.id, createdAt: new Date(), updatedAt: new Date() }
+      { name: 'Fruits', createdBy: defaultUser.id, createdAt: new Date(), updatedAt: new Date() },
+      { name: 'Vegetables', createdBy: defaultUser.id, createdAt: new Date(), updatedAt: new Date() },
+      { name: 'Grains and Legumes', createdBy: defaultUser.id, createdAt: new Date(), updatedAt: new Date() },
+      { name: 'Meat and Poultry', createdBy: defaultUser.id, createdAt: new Date(), updatedAt: new Date() },
+      { name: 'Fish and Seafood', createdBy: defaultUser.id, createdAt: new Date(), updatedAt: new Date() },
+      { name: 'Dairy and Eggs', createdBy: defaultUser.id, createdAt: new Date(), updatedAt: new Date() },
+      { name: 'Beverages', createdBy: defaultUser.id, createdAt: new Date(), updatedAt: new Date() },
+      { name: 'Snacks and Sweets', createdBy: defaultUser.id, createdAt: new Date(), updatedAt: new Date() },
+      { name: 'Custom', createdBy: defaultUser.id, createdAt: new Date(), updatedAt: new Date() },
+      { name: 'Restaurant / Processed', createdBy: defaultUser.id, createdAt: new Date(), updatedAt: new Date() }
     ], {});
   },
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { Box, Typography, Button, List, ListItem, ListItemText, ListItemSecondaryAction, IconButton, Menu, MenuItem, Divider, TextField, InputAdornment, Grid } from "@mui/material";
+import { useTheme, alpha } from '@mui/material/styles';
 import SearchIcon from "@mui/icons-material/Search";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { backendClient } from "../api/backendClient";
@@ -15,11 +16,12 @@ const FoodsList = () => {
   const [searchTerm, setSearchTerm] = useState("");
 
   const navigate = useNavigate();
+  const theme = useTheme();
 
   // Fetching and state management functions
   const fetchFoods = async () => {
     try {
-      const data = await backendClient.get('/foods');
+      const data = await backendClient.get("/foods");
       setFoods(data);
     } catch (error) {
       console.error("Error fetching foods", error);
@@ -29,7 +31,7 @@ const FoodsList = () => {
   const fetchCategories = async () => {
     try {
       // const res = await fetch(`${BASE}/food-categories`);
-      const data = await backendClient.get('/food-categories');
+      const data = await backendClient.get("/food-categories");
       const catMap = {};
       data.forEach((cat) => {
         catMap[cat.id] = cat.name;
@@ -48,7 +50,7 @@ const FoodsList = () => {
   const handleDelete = async (id) => {
     if (!window.confirm("¿Are you sure you want to delete this food item?")) return;
     try {
-      await backendClient.delete(`/foods/${id}`)
+      await backendClient.delete(`/foods/${id}`);
       await fetchFoods();
       alert("Food item deleted successfully.");
     } catch (error) {
@@ -82,11 +84,11 @@ const FoodsList = () => {
     <Box
       sx={{
         p: 2,
-        backgroundColor: "#122B2A",
-        minHeight: "100vh",
-        color: "white",
+        backgroundColor: 'background.default',
+        minHeight: '100vh',
+        color: 'text.primary',
         maxWidth: 600,
-        margin: "0 auto",
+        margin: '0 auto',
       }}
     >
       {/* Navigation arrows */}
@@ -101,13 +103,13 @@ const FoodsList = () => {
           variant="contained"
           onClick={() => navigate(`/register-food`)}
           size="small"
-          sx={{
-            backgroundColor: "#67E67C",
-            color: "black",
-            fontWeight: "bold",
-            "&:hover": { backgroundColor: "#429d51" },
+          sx={(t) => ({
+            backgroundColor: t.palette.primary.main,
+            color: t.palette.text.primary,
+            fontWeight: 'bold',
+            '&:hover': { backgroundColor: alpha(t.palette.primary.main, 0.9) },
             py: 0.5,
-          }}
+          })}
         >
           ADD NEW
         </Button>
@@ -126,7 +128,7 @@ const FoodsList = () => {
         }}
       >
         <Grid item xs={12} sm={8}>
-          <TextField
+            <TextField
             fullWidth
             variant="outlined"
             placeholder="Search foods..."
@@ -135,35 +137,35 @@ const FoodsList = () => {
             size="small"
             sx={{
               width: "100%",
-              "& .MuiOutlinedInput-root": {
-                backgroundColor: "#122B2A", // SEARCH BAR BACKGROUND - CSS
-                color: "white",
-                "& fieldset": { borderColor: "#AAA" }, // SEARCH BORDER COLOR - CSS
-                "&:hover fieldset": { borderColor: "#777" }, // HOVER SEARCH BORDER COLOR - CSS
-              },
-              // ✅ AÑADIDO: Estilo para el borde cuando está enfocado (activo)
-              "& .Mui-focused .MuiOutlinedInput-notchedOutline": {
-                borderColor: "#67E67C !important",
-              },
-              "& .MuiInputBase-input::placeholder": { color: "#aaa", opacity: 1 }, // PLACEHOLDER SEARCH HOVER COLOR - CSS
+                '& .MuiOutlinedInput-root': {
+                  backgroundColor: 'background.default',
+                  color: 'text.primary',
+                  '& fieldset': { borderColor: theme.palette.outlineVariant.main },
+                  '&:hover fieldset': { borderColor: theme.palette.outline.main },
+                },
+                // focused outline
+                '& .Mui-focused .MuiOutlinedInput-notchedOutline': {
+                  borderColor: `${theme.palette.primary.main} !important`,
+                },
+                '& .MuiInputBase-input::placeholder': { color: theme.palette.text.secondary, opacity: 1 },
             }}
             InputProps={{
               // SEARCH ICON COLOR - CSS
               startAdornment: (
                 <InputAdornment position="start">
-                  <SearchIcon sx={{ color: "#aaa" }} />
+                    <SearchIcon sx={{ color: theme.palette.text.secondary }} />
                 </InputAdornment>
               ),
             }}
           />
         </Grid>
 
-        <Grid item xs={12} sm={4} sx={{ display: "flex", justifyContent: "flex-end" }}>
+        <Grid  sx={{ display: "flex", justifyContent: "flex-end" }}>
           <Box>
             <Typography variant="h6" sx={{ fontWeight: "bold" }}>
               {customFoodCount} {/* Usa el valor corregido */}
             </Typography>
-            <Typography variant="body2" sx={{ color: "#aaa" }}>
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
               ADDED BY ME
             </Typography>
           </Box>
@@ -177,24 +179,24 @@ const FoodsList = () => {
             <ListItem alignItems="flex-start" sx={{ py: 1.5 }}>
               <ListItemText
                 primary={
-                  <Typography variant="subtitle1" sx={{ color: "white", fontWeight: "medium" }}>
+                  <Typography variant="subtitle1" sx={{ color: 'text.primary', fontWeight: 'medium' }}>
                     {food.name}
                   </Typography>
                 }
                 secondary={
-                  <Typography variant="body2" sx={{ color: "#999" }}>
-                    {`${categories[food.foodCategoryId] || "Custom"} • ${food.caloriesPerGram} Cal/g`}
+                  <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                    {`${categories[food.foodCategoryId] || 'Custom'} • ${food.caloriesPerGram} Cal/g`}
                   </Typography>
                 }
               />
 
               <ListItemSecondaryAction>
-                <IconButton edge="end" aria-label="options" onClick={(e) => handleMenuClick(e, food)} sx={{ color: "#aaa" }}>
+          <IconButton edge="end" aria-label="options" onClick={(e) => handleMenuClick(e, food)} sx={{ color: theme.palette.text.secondary }}>
                   <Typography variant="h6">...</Typography>
                 </IconButton>
               </ListItemSecondaryAction>
             </ListItem>
-            <Divider component="li" sx={{ backgroundColor: "#444" }} />
+            <Divider component="li" sx={{ backgroundColor: theme.palette.outlineVariant.main }} />
           </div>
         ))}
       </List>
@@ -206,8 +208,8 @@ const FoodsList = () => {
         onClose={handleMenuClose}
         PaperProps={{
           sx: {
-            backgroundColor: "#333",
-            color: "white",
+            backgroundColor: theme.palette.surfacePrimary.main,
+            color: theme.palette.text.primary,
           },
         }}
       >
@@ -216,7 +218,7 @@ const FoodsList = () => {
       </Menu>
 
       <Box sx={{ bottom: 0, left: 0, right: 0, p: 2, maxWidth: 600, margin: "0 auto" }}>
-        <Button variant="contained" fullWidth size="large" sx={{ backgroundColor: "#67E67C", color: "black", "&:hover": { backgroundColor: "#429d51" } }} onClick={() => navigate("/")}>
+        <Button variant="contained" fullWidth size="large" sx={(t) => ({ backgroundColor: t.palette.primary.main, color: t.palette.text.primary, '&:hover': { backgroundColor: alpha(t.palette.primary.main, 0.9) } })} onClick={() => navigate("/")}>
           Done
         </Button>
       </Box>

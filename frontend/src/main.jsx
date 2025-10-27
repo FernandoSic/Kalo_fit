@@ -1,7 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 
-import { createBrowserRouter, RouterProvider,createContext } from "react-router";
+import { createBrowserRouter, RouterProvider } from "react-router";
 // import './index.css'
 import "@fontsource/roboto/300.css";
 import "@fontsource/roboto/400.css";
@@ -25,14 +25,15 @@ import EditFood from "./pages/EditFood.jsx";
 import FoodLog from "./pages/FoodLog.jsx";
 import LogWater from "./pages/LogWater.jsx";
 import Reports from "./pages/Reports.jsx";
-import ExportHistory from "./pages/ExportHistory.jsx";
-import { ThemeProvider, createTheme } from "@mui/material/styles";
+import FoodUnits from "./pages/FoodUnits.jsx";
+import FoodConsumption from "./pages/FoodConsumption.jsx";
+import DayDetails from "./pages/DayDetails.jsx";
+import Profile from "./pages/Profile.jsx";
 import {
   Layout,
 } from './components/Layout.jsx'
 import { RootProvider } from './Root.jsx';
 
-import CssBaseline from '@mui/material/CssBaseline';
 import './index.css';
 const rootLoader = () => null;
 // import { verify } from "crypto";
@@ -57,13 +58,18 @@ const router = createBrowserRouter([
     loader: rootLoader,
     children: [
       { index: true, element: <App /> },
-      { path: "/register-food", element: <RegisterFood /> },
-      { path: "/foods-list", element: <FoodsList /> },
-      { path: "/edit-food/:id", element: <EditFood /> },
-      { path: "/log/food-log", element: <FoodLog /> },
-      { path: "/water", element: <LogWater /> },
-      { path: '/report', element: <Report /> },
-      { path: "/reports", element: <Reports /> },
+  { path: "/register-food", element: <RegisterFood /> },
+  { path: "/foods-list", element: <FoodsList /> },
+  { path: "/edit-food/:id", element: <EditFood /> },
+  { path: "/log/food-log", element: <FoodLog /> },
+  { path: "/water", element: <LogWater /> },
+  // { path: '/report', element: <Report /> },
+  { path: "/reports", element: <Reports /> },
+  { path: "/food-units", element: <FoodUnits /> },
+  { path: "/food-consumption/new", element: <FoodConsumption /> },
+  { path: "/food-consumption/:id", element: <FoodConsumption /> },
+  { path: "/day-details/:date", element: <DayDetails /> },
+  { path: "/profile", element: <Profile /> },
     ],
   },
   {

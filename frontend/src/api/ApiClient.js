@@ -1,7 +1,5 @@
 // ApiClient.js
 
-import { redirect } from "react-router";
-
 /** Si ya tienes estos tipos, elimina esto y usa tus importaciones */
 // import { HttpMethod, ApiError } from '@/types';
 export const HttpMethod = Object.freeze({
@@ -130,7 +128,7 @@ export class ApiClient {
         // await this.#tokenRefresher.refreshToken();
 
         response = await originalRequestCallback();
-      } catch (err) {
+      } catch {
         console.log("Redirigiendo a login por fallo en refresh token");
         throw new ApiError("Unauthorized", 401);
       }
@@ -146,11 +144,16 @@ export class ApiClient {
     } catch {
       responseData = null;
     }
-
-    if (!response.ok) {
+    console.log({
+      message: "ApiClient response data",
+      response
+    })
+    // Solo respuestas exitosas (2xx)
+    if (typeof response.status !== 'number' || response.status < 200 || response.status >= 300) {
+      console.log("ApiClient detected error response:", {status: response.status, data: responseData});
       const statusText = response.statusText || "HTTP Error";
       throw new ApiError(
-        `Error en la solicitud: ${statusText}`,
+        `Request error: ${statusText}`,
         response.status,
         responseData
       );

@@ -19,7 +19,6 @@ export function VerifyEmail() {
   const location = useLocation();
   const email = location.state?.email || "your email";
   const { token } = useLoaderData();
-  const [verified, setVerified] = useState(false);
   const [message, setMessage] = useState({});
 
   useEffect(() => {
@@ -28,7 +27,6 @@ export function VerifyEmail() {
     verifyEmail(token)
       .then(() => {
         if (!isMounted) return;
-        setVerified(true);
         setMessage({ type: "success", text: "Email verified successfully! You can now log in." });
         // navigate("/login");
       })

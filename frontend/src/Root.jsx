@@ -1,11 +1,10 @@
-import React, { useState, useMemo, createContext } from 'react';
+import React, { useState, useMemo } from 'react';
 import { ThemeProvider } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import { RouterProvider } from 'react-router';
 import { getCustomTheme } from './theme';
-
-// 1. Crear y exportar el Contexto del Modo de Color
-export const ColorModeContext = createContext({ toggleColorMode: () => {} });
+import { ColorModeContext } from './context/ColorModeContext.jsx';
+import { ProfileProvider } from './context/ProfileContext.jsx';
 
 // 2. Componente principal que maneja el estado del tema
 export function RootProvider({ router }) {
@@ -30,8 +29,10 @@ export function RootProvider({ router }) {
       <ThemeProvider theme={theme}>
         {/* Aplica el background.default y resetea estilos */}
         <CssBaseline />
-        {/* El RouterProvider está envuelto por el ThemeProvider */}
-        <RouterProvider router={router} />
+        <ProfileProvider>
+          {/* El RouterProvider está envuelto por el ProfileProvider */}
+          <RouterProvider router={router} />
+        </ProfileProvider>
       </ThemeProvider>
     </ColorModeContext.Provider>
   );

@@ -1,4 +1,4 @@
-import { useState, useContext, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   ToggleButton,
   ToggleButtonGroup,
@@ -22,8 +22,11 @@ import {
   Chip,
   Tooltip,
   LinearProgress,
+  List,
+  ListItem,
+  ListItemText,
+  Fab,
 } from "@mui/material";
-import { useNavigate } from "react-router";
 import FoodsSearch from "./pages/FoodsSearch";
 import CalorieCalculator from '../components/CalorieCalculator';
 import CalendarMonthRoundedIcon from "@mui/icons-material/CalendarMonthRounded";
@@ -31,10 +34,17 @@ import StarIcon from "@mui/icons-material/Star";
 import WaterDropRoundedIcon from "@mui/icons-material/WaterDropRounded";
 import RemoveRoundedIcon from "@mui/icons-material/RemoveRounded";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
+import RestaurantRoundedIcon from "@mui/icons-material/RestaurantRounded";
 // Asegúrate de que este path sea correcto
-import { ColorModeContext } from './Root.jsx';
-import { useTheme } from "@mui/material/styles"; // Importar useTheme para acceder al modo
+import { ColorModeContext } from './context/ColorModeContext.jsx';
+import { useTheme, alpha } from "@mui/material/styles"; // Importar useTheme y alpha para acceder al modo y crear transparencias
 import { backendClient } from "./api/backendClient.js";
+import UserAvatar from "./components/UserAvatar";
+import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc';
+
+dayjs.extend(utc);
+import { useNavigate } from 'react-router';
 
 
 const QUICK_AMOUNTS = [250, 500, 750];
@@ -83,35 +93,24 @@ function Donut({ size = 200, value = 50, track = "#5d7a78", bar = "#ffd166", chi
   );
 }
 function App() {
-  // Obtener el objeto de contexto
-  const colorMode = useContext(ColorModeContext);
   // Obtener el tema actual para leer el modo
   const theme = useTheme();
-
-  // El modo actual se lee del objeto theme
-  const currentMode = theme.palette.mode;
-
   const navigate = useNavigate();
 
-  const [anchorEl, setAnchorEl] = useState(null);
-  const open = Boolean(anchorEl);
-  const handleMenuClick = (event) => setAnchorEl(event.currentTarget);
-  const handleMenuClose = () => setAnchorEl(null);
-  const handleNavigate = (path) => () => {
-    navigate(path);
-    handleMenuClose();
-  };
   const [water, setWater] = useState(1.9); // litros
-  const waterGoal = 2.5;
-  const waterPct = Math.round((water / waterGoal) * 100);
   const [progressWater, setProgressWater] = useState(0);
   const [totalConsumedWater, setTotalConsumedWater] = useState(0);
   const [dailyGoalWater, setDailyGoalWater] = useState(0);
+  const [lastConsumedAt, setLastConsumedAt] = useState(null);
 
-    const [waterAmount, setWaterAmount] = useState("");
-    const [isLoading, setIsLoading] = useState(false);
-  const calories = 900;
-  const caloriesGoal = 1800;
+  // Estado para calorías
+  const [totalConsumedCalories, setTotalConsumedCalories] = useState(0);
+  const [dailyGoalCalories, setDailyGoalCalories] = useState(0);
+
+  // Estado para comidas del día
+  const [todayMeals, setTodayMeals] = useState([]);
+  const calories = totalConsumedCalories;
+  const caloriesGoal = dailyGoalCalories;
   const caloriesPct = Math.round((calories / caloriesGoal) * 100);
 
   const fetchWaterSummary = useCallback(async () => {
@@ -121,9 +120,11 @@ function App() {
 
       const consumed = data.totalConsumed || 0;
       const goal = data.dailyGoal;
+      const lastConsumed = data.lastConsumedAt;
 
       setTotalConsumedWater(consumed);
       setDailyGoalWater(goal);
+      setLastConsumedAt(lastConsumed);
 
       const calculatedProgress = Math.min(100, (consumed / goal) * 100);
       setProgressWater(calculatedProgress);
@@ -132,33 +133,41 @@ function App() {
     }
   }, [])
 
+  const fetchCaloriesSummary = useCallback(async () => {
+    try {
+      const data = await backendClient.get('/api/foodlogs/summary/today');
+
+      const consumed = data.totalConsumed || 0;
+      const goal = data.dailyGoal;
+
+      setTotalConsumedCalories(consumed);
+      setDailyGoalCalories(goal);
+    } catch (error) {
+      console.error("Failed to fetch calories summary:", error);
+    }
+  }, [])
+
+  const fetchTodayMeals = useCallback(async () => {
+    try {
+      const today = dayjs().format('YYYY-MM-DD');
+      const data = await backendClient.get(`/api/foodlogs/date/detailed?date=${today}`);
+      setTodayMeals(data.entries || []);
+    } catch (error) {
+      console.error("Failed to fetch today's meals:", error);
+      setTodayMeals([]);
+    }
+  }, [])
+
   useEffect(() => {
     fetchWaterSummary();
-  }, [fetchWaterSummary]);
-
-  // ⭐️ FUNCIÓN PARA MANEJAR EL CAMBIO DE MODO
-  // Ahora solo alternamos el modo 'light' y 'dark'.
-  // El modo 'system' requiere una lógica más avanzada que no está en tu contexto simple.
-  const handleToggleMode = (event, newMode) => {
-    // Si el nuevo modo es null (al deseleccionar), no hagas nada.
-    if (!newMode) return;
-
-    // Si el modo clicado no es el actual, llama a la función de alternar.
-    // Esto asume que tu toggleColorMode simplemente cambia entre 'light' y 'dark'.
-    if (newMode !== currentMode) {
-      colorMode.toggleColorMode();
-    }
-
-    // Nota: El botón "system" fue quitado para este ejemplo simple de toggle.
-    // Si quieres system, debes implementar la lógica en tu Root.jsx para escuchar la preferencia del SO.
-  };
+    fetchCaloriesSummary();
+    fetchTodayMeals();
+  }, [fetchWaterSummary, fetchCaloriesSummary, fetchTodayMeals]);
   const logWaterEntry = async (amountToLog) => {
-    setIsLoading(true);
     const amount = parseFloat(amountToLog);
 
     if (isNaN(amount) || amount <= 0) {
       alert("Invalid water amount.");
-      setIsLoading(false);
       return;
     }
 
@@ -169,13 +178,10 @@ function App() {
     try {
       await backendClient.post('/water', logData)
       alert(`Successfully logged ${amountToLog} mL!`);
-      setWaterAmount("");
       fetchWaterSummary();
     } catch (error) {
       console.error("Submission error:", error);
       alert("Server connection failed.");
-    } finally {
-      setIsLoading(false);
     }
   };
   return (
@@ -195,10 +201,7 @@ function App() {
             p: 1.2, px: 1.5
           }}>
           <Stack direction="row" alignItems="center" justifyContent="space-between">
-            <Stack direction="row" spacing={1.2} alignItems="center">
-              <Avatar src="" sx={{ width: 28, height: 28 }} />
-              <Typography variant="subtitle1">Jose</Typography>
-            </Stack>
+            <UserAvatar />
             <Stack direction="row" spacing={1} alignItems="center">
               <Chip
                 size="small"
@@ -236,7 +239,7 @@ function App() {
 
           {/* Big calories donut */}
           <Stack alignItems="center" sx={{ mt: 1.5 }}>
-            <Donut size={180} value={caloriesPct} track="#2d4b48" bar="#ffd166">
+            <Donut size={180} value={caloriesPct} track={theme.palette.donutTrack.main} bar={theme.palette.donutBar.main}>
               <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>CALORIES</Typography>
               <Typography variant="h6" sx={{ fontWeight: 800 }}>{calories}/{caloriesGoal}</Typography>
             </Donut>
@@ -246,7 +249,7 @@ function App() {
             <WaterDropRoundedIcon />
             <Typography variant="subtitle1">Water Intake</Typography>
           </Stack>
-          <Card sx={{ mt: 2.5, bgcolor: "background.paper" }}>
+          <Card sx={{ mt: 2.5, bgcolor: "surfacePrimary.main", borderRadius: 4 }}>
             <CardContent>
               <Stack direction="row" justifyContent="space-between" alignItems="center">
                 <Stack spacing={0.5}>
@@ -259,14 +262,14 @@ function App() {
                 </Stack>
 
                 <Stack direction="row" alignItems="center" spacing={2}>
-                  {/* Botones circulares */}
+                  {/* Botones circulares
                   <Paper
                     variant="outlined"
                     sx={{
                       p: 0.8,
                       borderRadius: 3,
                       bgcolor: "transparent",
-                      borderColor: "transparent",
+                      borderColor: (t) => t.palette.buttonBorder.main,
                     }}
                   >
                     <Stack direction="column" alignItems="center" spacing={1.5}>
@@ -274,14 +277,14 @@ function App() {
                         aria-label="sumar agua"
                         size="small"
                         onClick={() => setWater(+(water + 0.1).toFixed(1))}
-                        sx={{
+                        sx={(t) => ({
                           width: 40,
                           height: 40,
                           borderRadius: "50%",
-                          border: "2px solid #264745",
+                          border: `2px solid ${t.palette.buttonBorder.main}`,
                           bgcolor: "transparent",
-                          "&:hover": { bgcolor: "rgba(103,230,124,0.10)", borderColor: "#67E67C" },
-                        }}
+                          "&:hover": { bgcolor: alpha(t.palette.primary.main, 0.1), borderColor: t.palette.primary.main },
+                        })}
                       >
                         <AddRoundedIcon />
                       </IconButton>
@@ -290,19 +293,19 @@ function App() {
                         aria-label="restar agua"
                         size="small"
                         onClick={() => setWater(Math.max(0, +(water - 0.1).toFixed(1)))}
-                        sx={{
+                        sx={(t) => ({
                           width: 40,
                           height: 40,
                           borderRadius: "50%",
-                          border: "2px solid #264745",
+                          border: `2px solid ${t.palette.buttonBorder.main}`,
                           bgcolor: "transparent",
-                          "&:hover": { bgcolor: "rgba(103,230,124,0.10)", borderColor: "#67E67C" },
-                        }}
+                          "&:hover": { bgcolor: alpha(t.palette.primary.main, 0.1), borderColor: t.palette.primary.main },
+                        })}
                       >
                         <RemoveRoundedIcon />
                       </IconButton>
                     </Stack>
-                  </Paper>
+                  </Paper> */}
 
                   {/* Contenedor del agua */}
                   <Box
@@ -310,21 +313,25 @@ function App() {
                       width: 60,
                       height: 150,
                       borderRadius: "30px",
-                      backgroundColor: "#4A4A4A",
+                      backgroundColor: (t) => t.palette.waterContainerBg.main,
                       position: "relative",
                       overflow: "hidden",
-                      border: "2px solid #67E67C",
+                      // border: (t) => `2px solid ${t.palette.primary.main}`,
                     }}
                   >
                     {/* El Agua */}
                     <Box
+                      onClick={() => navigate('/water')}
                       sx={{
                         position: "absolute",
                         bottom: 0,
                         width: "100%",
+                        // border: "none",
+                        // onClick: () => navigate('/water'),
+                        cursor: "pointer",
                         transition: "height 0.5s ease-in-out",
                         height: `${progressWater}%`,
-                        background: "linear-gradient(to top, #007bff, #3fa0ff)",
+                        background: (t) => `linear-gradient(to top, ${t.palette.waterGradientStart.main}, ${t.palette.waterGradientEnd.main})`,
                       }}
                     />
                     <Typography
@@ -335,7 +342,7 @@ function App() {
                         textAlign: "center",
                         fontWeight: "bold",
                         fontSize: 10,
-                        color: progressWater > 10 ? "white" : "#ccc",
+                        color: progressWater > 10 ? 'common.white' : 'text.secondary',
                         zIndex: 1,
                       }}
                     >
@@ -345,29 +352,117 @@ function App() {
                 </Stack>
 
               </Stack>
-      <Grid container spacing={1} sx={{
-        mt:2
-      }} >
-        {QUICK_AMOUNTS.map((amount) => (
-          <Grid key={amount}>
-            <Button
-              variant="outlined"
-              onClick={() => logWaterEntry(amount)}
-              // disabled={isLoading}
+              <Grid container spacing={1} sx={{
+                mt: 2
+              }} >
+                {QUICK_AMOUNTS.map((amount) => (
+                  <Grid key={amount}>
+                    <Button
+                      variant="outlined"
+                      onClick={() => logWaterEntry(amount)}
+                      // disabled={isLoading}
+                      sx={{
+                        color: "#67E67C",
+                        borderColor: "#67E67C",
+                        "&:hover": { borderColor: "#429d51", backgroundColor: "rgba(103, 230, 124, 0.1)" },
+                      }}
+                    >
+                      {amount} mL
+                    </Button>
+                  </Grid>
+                ))}
+              </Grid>
+              <Typography variant="caption" sx={{ color: "text.secondary", display: "inline-flex", alignItems: "center", mt: 1.5 }}>
+                {lastConsumedAt ? `Last time ${dayjs(lastConsumedAt).format('h:mm A')}` : 'No water logged yet'}
+              </Typography>
+            </CardContent>
+          </Card>
+
+          {/* Meals section */}
+          <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 3 }}>
+            <RestaurantRoundedIcon />
+            <Typography variant="subtitle1">Meals</Typography>
+            <IconButton
+              size="small"
+              onClick={() => navigate('/food-consumption/new')}
               sx={{
-                color: "#67E67C",
-                borderColor: "#67E67C",
-                "&:hover": { borderColor: "#429d51", backgroundColor: "rgba(103, 230, 124, 0.1)" },
+                // ml: '30px',
+                color: '#67E67C',
+                '&:hover': {
+                  bgcolor: 'rgba(103, 230, 124, 0.1)',
+                }
               }}
             >
-              {amount} mL
-            </Button>
-          </Grid>
-        ))}
-      </Grid>
-              <Typography variant="caption" sx={{ color: "text.secondary", display: "inline-flex", alignItems: "center", mt: 1.5 }}>
-                Last time 10:45 AM
-              </Typography>
+              <AddRoundedIcon />
+            </IconButton>
+          </Stack>
+          <Card sx={{ mt: 2.5, bgcolor: "background.default" }}>
+            <CardContent sx={{bgcolor: "background.default", p: 0}}>
+              {todayMeals.length === 0 ? (
+                <Typography variant="body2" sx={{ color: "background.paper", textAlign: "center", py: 2 }}>
+                  No meals logged today
+                </Typography>
+              ) : (
+                <List sx={{ py: 0, px: 0 }}>
+                  {todayMeals.map((meal, index) => (
+                    <ListItem
+                      key={meal.id || index}
+                      sx={{
+                        px: 2,
+                        py: 2,
+                        mb: 1,
+                        borderRadius: 2,
+                        bgcolor: "surfacePrimary.main",
+                        // border: "1px solid"
+                      }}
+                    >
+                      <ListItemText
+                        primary={
+                          <Stack direction="row" justifyContent="space-between" alignItems="center">
+                            <Typography variant="body1" sx={{ fontWeight: 600 }}>
+                              {meal.food?.name || meal.recipe?.name || 'Unknown food'}
+                            </Typography>
+                            <Typography variant="body2" sx={{ color: "#67E67C", fontWeight: 700, fontSize: '0.9rem' }}>
+                              {Number(meal.totalCalories  ?? 0).toFixed(2)} cal
+                            </Typography>
+                          </Stack>
+                        }
+                        secondary={
+                          <Box>
+                            {meal.tags && meal.tags.length > 0 && (
+                              <Box sx={{ mb: 0.5 }}>
+                                <Stack direction="row" spacing={0.5} flexWrap="wrap">
+                                  {meal.tags.slice(0, 3).map((tag) => (
+                                    <Chip
+                                      key={tag.id}
+                                      label={tag.name}
+                                      size="small"
+                                      variant="outlined"
+                                      sx={{
+                                        height: 20,
+                                        fontSize: '0.7rem',
+                                        '& .MuiChip-label': { px: 0.5 }
+                                      }}
+                                    />
+                                  ))}
+                                  {meal.tags.length > 3 && (
+                                    <Typography variant="caption" sx={{ color: "text.secondary", alignSelf: 'center' }}>
+                                      +{meal.tags.length - 3}
+                                    </Typography>
+                                  )}
+                                </Stack>
+                              </Box>
+                            )}
+                            <Typography variant="caption" sx={{ color: "text.secondary" }}>
+                              {dayjs(meal.consumedAt).format('h:mm A')}
+                            </Typography>
+                          </Box>
+                        }
+                      />
+                    </ListItem>
+                  ))}
+                </List>
+              )}
             </CardContent>
           </Card>
 
@@ -375,83 +470,6 @@ function App() {
       </Box>
     </Box>
   );
-  // return (
-  //   <Box
-  //     sx={{
-  //       p: 2,
-  //       // 1. Usa theme.palette.background.default para el fondo principal
-  //       backgroundColor: theme.palette.background.default,
-  //       minHeight: "100vh",
-  //       // 2. Usa theme.palette.text.primary para el color de texto
-  //       color: theme.palette.text.primary,
-  //       maxWidth: 600,
-  //       margin: "0 auto",
-  //       display: "flex",
-  //       flexDirection: "column",
-  //       gap: 3,
-  //     }}
-  //   >
-  //     {/* Light/Dark Toggle y Btn "Hello World" */}
-  //     <Box sx={{ display: "flex", alignItems: "center" }}>
-
-  //       {/* <CalorieCalculator /> */}
-
-  //       {/* ⭐️ CONEXIÓN DEL TOGGLE BUTTON CON EL CONTEXTO ⭐️ */}
-  //       <ToggleButtonGroup
-  //         value={currentMode} // ✅ Usa el modo actual del tema para la selección
-  //         exclusive
-  //         onChange={handleToggleMode} // ✅ Llama a la nueva función de manejo
-  //         size="small"
-  //         sx={{
-  //           "& .MuiToggleButtonGroup-grouped": {
-  //             // Ajusta los colores de borde y texto para que sigan el tema si lo deseas
-  //             borderColor: theme.palette.divider + ' !important',
-  //             color: theme.palette.text.primary,
-  //           },
-  //           "& .Mui-selected": {
-  //             backgroundColor: "#67E67C !important", // Mantienes el color verde fijo
-  //             color: "black !important",
-  //           },
-  //         }}
-  //       >
-  //         <ToggleButton value="light">Light</ToggleButton>
-  //         <ToggleButton value="dark">Dark</ToggleButton>
-  //         {/* <ToggleButton value="system">System</ToggleButton> */}
-  //       </ToggleButtonGroup>
-  //     </Box>
-
-  //     {/* FoodsSearch */}
-  //     {/* <FoodsSearch /> */}
-
-  //     {/* BOTÓN 'Log' (Menú) */}
-  //     <Button variant="contained" onClick={handleMenuClick} aria-controls={open ? "log-menu" : undefined} aria-haspopup="true" aria-expanded={open ? "true" : undefined} fullWidth size="large">
-  //       Log
-  //     </Button>
-
-  //     {/* POP UP MENU FOR LOG UI BTN*/}
-  //     <Menu
-  //       id=""
-  //       anchorEl={anchorEl}
-  //       open={open}
-  //       onClose={handleMenuClose}
-  //       MenuListProps={{
-  //         "aria-labelledby": "log-button",
-  //       }}
-  //       PaperProps={{
-  //         sx: {
-  //           // 3. Usa theme.palette.background.paper para el fondo del menú
-  //           backgroundColor: theme.palette.background.paper,
-  //           color: theme.palette.text.primary,
-  //         },
-  //       }}
-  //     // ... (resto de props del menú)
-  //     >
-  //       <MenuItem onClick={handleNavigate("/water")}>Log Water</MenuItem>
-  //       <MenuItem onClick={handleNavigate("/register-food")}>Register Food</MenuItem>
-  //       <MenuItem onClick={handleNavigate("/foods-list")}>Foods List</MenuItem>
-  //     </Menu>
-  //   </Box>
-  // );
 }
 
 export default App;

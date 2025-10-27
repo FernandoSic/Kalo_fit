@@ -163,7 +163,7 @@ export default function EditFood() {
 
         {/* ✅ 4. Botón con estilo consistente */}
         <Button type="submit" variant="contained" size="large" sx={{ backgroundColor: "#67E67C", color: "black", "&:hover": { backgroundColor: "#429d51" }, mt: 2 }}>
-          UPDATE FOOD
+          Update Food
         </Button>
       </Box>
     </Box>

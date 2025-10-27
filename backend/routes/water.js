@@ -35,8 +35,13 @@ router.get("/summary/today", async (req, res) => {
   today.setHours(0, 0, 0, 0);
 
   try {
-    const user = await User.findByPk(userId);
-    const dailyGoal = user && user?.profile ? user?.profile?.dailyGoal : DEFAULT_GOAL;
+    const user = await User.findByPk(userId, {
+      include: [{
+        model: require('../models').Profile,
+        as: 'profile'
+      }]
+    });
+    const dailyGoal = user?.profile?.dailyWaterGoal || DEFAULT_GOAL;
 
     // 2. Sumar el consumo de agua
     const Op = require("sequelize").Op;
@@ -49,11 +54,22 @@ router.get("/summary/today", async (req, res) => {
       },
     });
 
+    // 3. Obtener la fecha del último registro de agua
+    const lastWaterEntry = await WaterIntake.findOne({
+      where: {
+        userId: userId,
+      },
+      order: [['consumedAt', 'DESC']],
+      limit: 1
+    });
+
     const totalConsumed = parseFloat(result || 0);
+    const lastConsumedAt = lastWaterEntry ? lastWaterEntry.consumedAt.toISOString() : null;
 
     res.json({
       totalConsumed: totalConsumed,
-      dailyGoal: dailyGoal, // Ahora es dinámico
+      dailyGoal: dailyGoal,
+      lastConsumedAt: lastConsumedAt,
       message: "Daily water consumption summary fetched successfully",
     });
   } catch (error) {
@@ -78,7 +94,7 @@ router.get("/", async (req, res) => {
 //DELETE Water Log by ID
 router.delete("/:id", async (req, res) => {
   const { id } = req.params;
-  const userId = 1; //
+  const userId = req.user.id;
 
   try {
     const log = await WaterIntake.findByPk(id);
@@ -99,8 +115,8 @@ router.delete("/:id", async (req, res) => {
 // PUT Update Water Log by ID
 router.put("/:id", async (req, res) => {
   const { id } = req.params;
-  const { amount } = req.body;
-  const userId = 1;
+  const { amount, consumedAt, note } = req.body;
+  const userId = req.user.id;
 
   try {
     const log = await WaterIntake.findByPk(id);
@@ -109,8 +125,17 @@ router.put("/:id", async (req, res) => {
     if (Number(log.userId) !== Number(userId)) {
       return res.status(403).json({ error: "You can only update your own water logs" });
     }
-    log.mililiters = amount;
-    log.consumedAt = new Date();
+
+    // Solo actualizar los campos que se proporcionen
+    if (amount !== undefined) {
+      log.mililiters = parseFloat(amount);
+    }
+    if (consumedAt !== undefined) {
+      log.consumedAt = new Date(consumedAt);
+    }
+    if (note !== undefined) {
+      log.note = note;
+    }
 
     await log.save();
 
