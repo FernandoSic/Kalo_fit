@@ -114,7 +114,7 @@ export default function ReportsPage() {
     if (dailyTotals.length === 0) return 0;
 
     const last7Days = dailyTotals.slice(0, 7);
-    const total = last7Days.reduce((sum, day) => sum + (day.totalCalories || 0), 0);
+    const total = last7Days.reduce((sum, day) => sum + (Number(day?.totalCalories ?? 0)), 0);
     return Math.round(total / last7Days.length);
   }, [dailyTotals]);
 
