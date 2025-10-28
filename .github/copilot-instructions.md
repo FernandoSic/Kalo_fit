@@ -24,6 +24,7 @@ Kal'O Fit es una aplicación de seguimiento de nutrición y actividad física co
 - **Contenedorización**: Docker Compose (backend, frontend, PostgreSQL)
 - **Migraciones de BD**: Sequelize CLI
 - **Entorno**: Archivos .env separados por servicio
+- **Manejo de Fechas**: Luxon en backend (zonas horarias), dayjs en frontend (formateo)
 
 ## Patrones Arquitectónicos Clave
 
@@ -67,18 +68,31 @@ FoodLog.belongsToMany(models.Tag, {
 where: { userId, deletedAt: null }
 ```
 
-### 5. Manejo de Errores
+### 6. Cliente API con Refresh Automático
 ```javascript
-// Respuestas de error estructuradas con detalles de base de datos
-res.status(400).json({
-  message: error.message,
-  code: pg.code,
-  detail: pg.detail,
-  constraint: pg.constraint
+// Frontend: ApiClient personalizado maneja refresh automático de tokens
+const backendClient = new ApiClient(baseUrlApi, {}, tokenRefresher);
+// Uso: await backendClient.get('/api/foodlogs');
+```
+
+### 7. Logging Estructurado JSON
+```javascript
+// Winston con formato JSON y rotación diaria
+const logger = createLogger({
+  format: format.combine(
+    format.timestamp(),
+    format.printf(info => JSON.stringify({
+      timestamp: info.timestamp,
+      level: info.level,
+      pid: process.pid,
+      reqId: req.metadata.reqId,
+      message: info.message
+    }))
+  )
 });
 ```
 
-## Flujo de Desarrollo
+### Flujo de Desarrollo
 
 ### Configuración de Desarrollo Local
 ```bash
@@ -112,15 +126,26 @@ docker compose exec backend npx sequelize db:migrate:undo
 docker compose exec backend npx sequelize db:migrate:undo:all
 ```
 
+### Manejo de Zona Horaria
+```javascript
+// Backend: Todas las fechas usan zona horaria America/Guatemala con Luxon
+const date = DateTime.fromISO(value, { zone: 'America/Guatemala' });
+const consumedAt = DateTime.now().setZone('America/Guatemala').toJSDate();
+
+// Frontend: Formateo de fechas con dayjs
+import dayjs from 'dayjs';
+const formatted = dayjs(date).format('YYYY-MM-DD');
+```
+
 ### Directorios y Archivos Clave
 - `backend/models/` - Modelos Sequelize con asociaciones
 - `backend/controllers/` - Lógica de negocio con validación
-- `backend/routes/` - Definiciones de rutas con middleware
+- `backend/routes/` - Definiciones de rutas con middleware `requireAuth`
 - `backend/migrations/` - Evolución del esquema de base de datos
 - `backend/config/` - Configuración de BD, logger, mailer
-- `frontend/src/api/` - Cliente API y autenticación
-- `frontend/src/components/` - Componentes UI reutilizables
-- `frontend/src/pages/` - Componentes de rutas
+- `backend/middlewares/requireAuth.js` - Middleware de autenticación JWT
+- `frontend/src/api/backendClient.js` - Cliente API con refresh automático
+- `frontend/src/components/` - Componentes UI reutilizables con MUI
 
 ## Convenciones de Codificación
 
@@ -138,12 +163,27 @@ docker compose exec backend npx sequelize db:migrate:undo:all
 - **Enrutamiento**: React Router con rutas protegidas
 - **Manejo de Errores**: Try/catch con mensajes amigables para usuario
 
-### Convenciones Generales
-- **Indentación**: 2 espacios (forzado por .editorconfig)
-- **Nomenclatura**: camelCase para variables/funciones, PascalCase para componentes/clases
-- **Imports**: Agrupar por librerías externas, luego módulos internos
-- **Comentarios**: Comentarios en español para lógica compleja
-- **Validación**: Helpers de validación centralizados en controladores
+### Validación de Datos
+```javascript
+// Helpers de validación centralizados
+function validateNumber(value, fieldName, min = 0) {
+  if (value == null) return null;
+  const num = Number(value);
+  if (isNaN(num) || num < min) {
+    return `${fieldName} must be a number greater than or equal to ${min}`;
+  }
+  return null;
+}
+
+function validateDate(value, fieldName) {
+  if (!value) return null;
+  const date = DateTime.fromISO(value, { zone: 'America/Guatemala' });
+  if (!date.isValid) {
+    return `${fieldName} must be a valid date`;
+  }
+  return null;
+}
+```
 
 ## Tareas y Patrones Comunes
 
@@ -199,7 +239,7 @@ const { apiKey } = require('../config/config').newFeature;
 - Los registros de comida requieren `foodId` o `recipeId` (no ambos)
 - Unidades requeridas al proporcionar `foodId`
 - Calorías calculadas automáticamente desde datos de comida si no se proporcionan
-- Validación de fechas usando librería dayjs
+- Validación de fechas usando librería Luxon con zona America/Guatemala en backend
 
 ## Solución de Problemas
 
