@@ -14,6 +14,7 @@ async function aggregateCalories({ userId, period, from, to }) {
     WHERE "userId"   = :userId
       AND "consumedAt" >= :from
       AND "consumedAt" <  :to
+      AND "deletedAt" IS NULL
     GROUP BY 1
     ORDER BY 1;
   `;

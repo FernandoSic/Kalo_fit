@@ -57,7 +57,7 @@ export async function getFoodLogById(id) {
 
 export async function deleteFoodLog(id) {
   console.log("[deleteFoodLog] DELETE /foodlogs/" + id);
-  return await backendClient.delete(`/foodlogs/${id}`);
+  return await backendClient.delete(`/api/foodlogs/${id}`);
 }
 
 export async function getDateTotals({ limit = 30, offset = 0 } = {}) {
