@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Button, FormControl, Link, Typography, FormLabel} from '@mui/material';
 import Radio from '@mui/material/Radio';
 import RadioGroup from '@mui/material/RadioGroup';
@@ -11,52 +11,111 @@ import { Link as LinkRouter } from 'react-router';
 import { Box } from '@mui/material';
 import { BannerTop } from '../components/BannerTop';
 import jsPDF from 'jspdf';
+import { backendClient } from '../api/backendClient';
+import dayjs from 'dayjs';
 
-// 🔹 Datos Dummy (mientras conectas el backend)
-const dummyData = [
-  { id: 1, product: "Cereal", qty: 10, date: "2025-10-21" },
-  { id: 2, product: "Leche", qty: 5, date: "2025-10-22" },
-  { id: 3, product: "Pan", qty: 7, date: "2025-10-23" },
-];
 
-// 🔹 Generar CSV en Front
+// Generar CSV
 const generateCSV = (data) => {
-    const headers = Object.keys(data[0]).join(",");
-    const rows = data.map((row) => Object.values(row).join(",")).join("\n");
+    const headers = ["Date", "Time", "Food", "Quantity", "Unit", "Grams", "Calories", "Tags", "Notes"].join(",");
+    const rows = data.map(row => [
+        row.date,
+        row.time,
+        `"${row.food}"`,
+        row.quantity,
+        `"${row.unit}"`,
+        row.grams,
+        row.calories,
+        `"${row.tags}"`,
+        `"${row.notes}"`
+    ].join(",")).join("\n");
+    
     const csvContent = `${headers}\n${rows}`;
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
-
+    
     const link = document.createElement("a");
     link.href = url;
-    link.setAttribute("download", "export-history.csv");
+    link.setAttribute("download", `food-consumption-history-${dayjs().format('YYYY-MM-DD')}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
 };
 
-// 🔹 Generar PDF en Front (muy básico)
+// 🔹 Generar PDF en Front
 const generatePDF = async (data) => {
     const { jsPDF } = await import("jspdf");
-    const doc = new jsPDF();
+    const doc = new jsPDF('landscape'); // Usar orientación horizontal para más espacio
 
+    // Agregar marca de agua
+    doc.setFontSize(60);
+    doc.setTextColor(230, 230, 230); // Color gris muy claro
+    doc.save(); // Guardar el estado actual
+    doc.rotate(45); // Rotar el texto
+    doc.text("KAL'O FIT", 130, 20); // Posición ajustada para la rotación
+    doc.restore(); // Restaurar el estado (quita la rotación)
+    
+    // Restaurar color para el contenido normal
+    doc.setTextColor(0, 0, 0);
+
+    // Configuración inicial
     doc.setFontSize(16);
-    doc.text("Historial de Exportaciones", 14, 10);
+    doc.text("Food History Export", 14, 15);
 
     doc.setFontSize(10);
-    let y = 20;
+    doc.text(`Generated: ${dayjs().format('YYYY-MM-DD HH:mm')}`, 14, 25);
 
+    // Configurar columnas con todos los campos del CSV
+    const headers = ["Date", "Time", "Food", "Quantity", "Unit", "Grams", "Calories", "Tags", "Notes"];
+    const colWidths = [20, 20, 40, 20, 20, 20, 20, 40, 40]; // Anchos de columna ajustados
+    let y = 35;
+    let x = 14;
+    
+    // Imprimir headers
+    doc.setFont(undefined, 'bold');
+    headers.forEach((header, i) => {
+        doc.text(header, x, y);
+        x += colWidths[i];
+    });
+    
+    // Imprimir datos
+    doc.setFont(undefined, 'normal');
+    y += 8;
+    
     data.forEach((item) => {
-        doc.text(
-        `#${item.id}  ${item.product} - ${item.qty} uds - ${item.date}`,
-        14,
-        y
-        );
-        y += 8;
+        if (y > 200) { // Nueva página si no hay espacio (ajustado para landscape)
+            doc.addPage('landscape');
+            y = 20;
+            
+            // Repetir headers en la nueva página
+            x = 14;
+            doc.setFont(undefined, 'bold');
+            headers.forEach((header, i) => {
+                doc.text(header, x, y);
+                x += colWidths[i];
+            });
+            doc.setFont(undefined, 'normal');
+            y += 8;
+        }
+        
+        x = 14;
+        // Imprimir cada campo respetando el ancho de columna
+        doc.text(item.date || '', x, y); x += colWidths[0];
+        doc.text(item.time || '', x, y); x += colWidths[1];
+        doc.text((item.food || '').substring(0, 25), x, y); x += colWidths[2];
+        doc.text(item.quantity?.toString() || '0', x, y); x += colWidths[3];
+        doc.text((item.unit || '').substring(0, 10), x, y); x += colWidths[4];
+        doc.text(item.grams?.toString() || '0', x, y); x += colWidths[5];
+        doc.text(item.calories?.toString() || '0', x, y); x += colWidths[6];
+        doc.text((item.tags || '').substring(0, 25), x, y); x += colWidths[7];
+        doc.text((item.notes || '').substring(0, 25), x, y);
+        
+        y += 7;
     });
 
-    doc.save("export-history.pdf");
+    doc.save(`food-consumption-history-${dayjs().format('YYYY-MM-DD')}.pdf`);
 };
+
 
 
 export default function ExportHistoryOptions() {
@@ -65,11 +124,27 @@ export default function ExportHistoryOptions() {
     const [fromDate, setFromDate] = React.useState(null);
     const [toDate, setToDate] = React.useState(null);
 
+    // Efecto para ocultar/mostrar el menú inferior
+    useEffect(() => {
+        // Ocultar el menú al montar
+        const bottomNav = document.querySelector('.MuiBottomNavigation-root')?.parentElement;
+        if (bottomNav) {
+            bottomNav.style.display = 'none';
+        }
+
+        // Restaurar el menú al desmontar
+        return () => {
+            if (bottomNav) {
+                bottomNav.style.display = 'block';
+            }
+        };
+    }, []); // Solo se ejecuta al montar/desmontar
+
     const handleChange = (event) => {
         setSelectedOption(event.target.value);
     };
     
-    const handleExport = () => {
+    const handleExport = async () => {
         if (selectedOption === "custom" && (!fromDate || !toDate)) {
             alert("Select both dates!");
             return;
@@ -80,32 +155,41 @@ export default function ExportHistoryOptions() {
             return;
         }
 
-        console.log("✅ Exporting with settings:", {
-            selectedOption,
-            fromDate,
-            toDate,
-            exportFormat,
-        });
+        try {
+            // Construir query params
+            const params = {
+                dateRange: selectedOption,
+                format: exportFormat
+            };
 
-        // 🔹 Por ahora: usar los datos dummy
-        const dataToExport = dummyData;
-        //const dataToExport = await fetch("http://tu-backend/endpoint").then(res => res.json());
+            if (selectedOption === 'custom') {
+                params.fromDate = fromDate.toISOString();
+                params.toDate = toDate.toISOString();
+            }
 
-        if (exportFormat === "csv") {
-            generateCSV(dataToExport);
-        } else if (exportFormat === "pdf") {
-            generatePDF(dataToExport);
+            const { data, metadata } = await backendClient.get('api/export/history', params);
+
+            // Generar archivo según formato seleccionado
+            if (exportFormat === "csv") {
+                generateCSV(data);
+            } else if (exportFormat === "pdf") {
+                generatePDF(data);
+            }
+
+        } catch (error) {
+            console.error('Export error:', error);
+            alert('Error generating export. Please try again.');
         }
     };
-
-
     
     return (
         <Box
             sx={{ 
                 bgcolor: "background.default", 
-                minHeight: "100vh" ,
-                }}
+                minHeight: "100vh",
+                pb: 2, // padding bottom para espacio después del botón
+                overflow: "auto", // hace el contenido scrolleable
+            }}
         >
             {/* 🔹 Encabezado con botón de volver */}
                 <BannerTop title="Export History" backTo="/welcome" />
@@ -257,12 +341,8 @@ export default function ExportHistoryOptions() {
                     display: "flex",
                     flexDirection: "column",
                     gap: 2,
-                    position: "fixed",
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
+                    mt: 2,
                     p: 2,
-                    pb: `calc(16px + env(safe-area-inset-bottom))`,
                     border: "none",
                     boxShadow: "none",
                 }}>

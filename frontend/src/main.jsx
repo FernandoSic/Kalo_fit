@@ -29,6 +29,7 @@ import FoodUnits from "./pages/FoodUnits.jsx";
 import FoodConsumption from "./pages/FoodConsumption.jsx";
 import DayDetails from "./pages/DayDetails.jsx";
 import Profile from "./pages/Profile.jsx";
+import ExportHistory from "./pages/ExportHistory.jsx";
 import {
   Layout,
 } from './components/Layout.jsx'
@@ -70,6 +71,7 @@ const router = createBrowserRouter([
   { path: "/food-consumption/:id", element: <FoodConsumption /> },
   { path: "/day-details/:date", element: <DayDetails /> },
   { path: "/profile", element: <Profile /> },
+  { path: "/export-history", element: <ExportHistory /> },
     ],
   },
   {
@@ -81,10 +83,7 @@ const router = createBrowserRouter([
         path: "/welcome",
         element: <Welcome />,
       },
-      {
-        path: "/export-history",
-        element: <ExportHistory />,
-      },
+      
       {
         path: "/register",
         element: <Register />,
