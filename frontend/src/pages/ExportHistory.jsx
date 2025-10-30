@@ -44,16 +44,13 @@ const generateCSV = (data) => {
 
 // 🔹 Generar PDF en Front
 const generatePDF = async (data) => {
-    const { jsPDF } = await import("jspdf");
     const doc = new jsPDF('landscape'); // Usar orientación horizontal para más espacio
 
     // Agregar marca de agua
     doc.setFontSize(60);
     doc.setTextColor(230, 230, 230); // Color gris muy claro
-    doc.save(); // Guardar el estado actual
-    doc.rotate(45); // Rotar el texto
-    doc.text("KAL'O FIT", 130, 20); // Posición ajustada para la rotación
-    doc.restore(); // Restaurar el estado (quita la rotación)
+    // Para texto rotado en jsPDF usamos el parámetro de rotación en text()
+    doc.text("KAL'O FIT", 150, 150, { angle: 45, align: 'center' });
     
     // Restaurar color para el contenido normal
     doc.setTextColor(0, 0, 0);
