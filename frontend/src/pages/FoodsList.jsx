@@ -111,7 +111,21 @@ const FoodsList = () => {
             py: 0.5,
           })}
         >
-          ADD NEW
+          ADD NEW FOOD
+        </Button>
+        <Button
+          variant="contained"
+          onClick={() => navigate(`/recipes/new`)}
+          size="small"
+          sx={(t) => ({
+            backgroundColor: t.palette.primary.main,
+            color: t.palette.text.primary,
+            fontWeight: 'bold',
+            '&:hover': { backgroundColor: alpha(t.palette.primary.main, 0.9) },
+            py: 0.5,
+          })}
+        >
+          ADD NEW RECIPE
         </Button>
       </Box>
 

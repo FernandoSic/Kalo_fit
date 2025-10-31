@@ -33,6 +33,7 @@ import {
   Layout,
 } from './components/Layout.jsx'
 import { RootProvider } from './Root.jsx';
+import RecipeCreator from "./pages/RecipeCreator.jsx";
 
 import './index.css';
 const rootLoader = () => null;
@@ -69,6 +70,7 @@ const router = createBrowserRouter([
   { path: "/food-consumption/new", element: <FoodConsumption /> },
   { path: "/food-consumption/:id", element: <FoodConsumption /> },
   { path: "/day-details/:date", element: <DayDetails /> },
+  { path: "/recipes/new", element: <RecipeCreator /> },
   { path: "/profile", element: <Profile /> },
     ],
   },
