@@ -145,11 +145,13 @@ export default function ReportsPage() {
           <Stack direction="row" alignItems="center" justifyContent="space-between">
             <UserAvatar />
             <Stack direction="row" spacing={1} alignItems="center">
-              <IconButton size="small">
+              
+              <IconButton size="small"onClick={() => navigate('/notifications')} >
                 <Badge variant="dot" color="primary">
-                  <NotificationsIcon fontSize="small" />
+                  <NotificationsIcon fontSize="small"/>
                 </Badge>
               </IconButton>
+
             </Stack>
           </Stack>
         </AppBar>

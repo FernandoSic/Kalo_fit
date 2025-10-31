@@ -29,6 +29,8 @@ import FoodUnits from "./pages/FoodUnits.jsx";
 import FoodConsumption from "./pages/FoodConsumption.jsx";
 import DayDetails from "./pages/DayDetails.jsx";
 import Profile from "./pages/Profile.jsx";
+import NotificationsConfig from "./pages/NotificationsConfig.jsx";
+import ReminderForm from "./pages/ReminderForm.jsx";
 import {
   Layout,
 } from './components/Layout.jsx'
@@ -70,6 +72,9 @@ const router = createBrowserRouter([
   { path: "/food-consumption/:id", element: <FoodConsumption /> },
   { path: "/day-details/:date", element: <DayDetails /> },
   { path: "/profile", element: <Profile /> },
+  { path: "/notifications", element: <NotificationsConfig /> },
+  { path: "/notifications/new",element: <ReminderForm /> },
+  { path: "/notifications/:id", element: <ReminderForm /> },
     ],
   },
   {
