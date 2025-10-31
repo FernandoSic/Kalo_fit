@@ -22,6 +22,7 @@ import Stack from '@mui/material/Stack';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import AddIcon from '@mui/icons-material/Add';
 import Tooltip from '@mui/material/Tooltip';
+import Button from '@mui/material/Button';
 import { useNavigate } from "react-router";
 
 export default function ReportsPage() {
@@ -192,6 +193,23 @@ export default function ReportsPage() {
 
           {/* Lista por día */}
           <Box component="section" sx={{ mt: 3 }}>
+            <Button
+              variant="contained"
+              fullWidth
+              onClick={() => navigate('/food-units')}
+              sx={{
+                mb: 2,
+                maxWidth: 400,
+                mx: 'auto',
+                display: 'block',
+                bgcolor: '#67E67C',
+                '&:hover': {
+                  bgcolor: '#429d51',
+                }
+              }}
+            >
+              Food Units Managment
+            </Button>
             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
               <Typography variant="subtitle2" sx={{ color: 'text.secondary' }}>
                 Calories by Day
