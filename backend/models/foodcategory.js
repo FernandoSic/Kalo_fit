@@ -8,7 +8,7 @@ module.exports = (sequelize, DataTypes) => {
         as: "creator",
       });
       FoodCategory.hasMany(models.Food, {
-        foreignKey: "foodcategoryId",
+        foreignKey: "foodCategoryId",
         as: "foods",
         onDelete: "CASCADE",
         hooks: true,
@@ -18,7 +18,7 @@ module.exports = (sequelize, DataTypes) => {
   FoodCategory.init(
     {
       name: DataTypes.STRING,
-      isPublic: {tyope: DataTypes.BOOLEAN, defaultValue: false}, //agregar campo isPublic para poner categorias publicas o privadas
+      isPublic: {type: DataTypes.BOOLEAN, defaultValue: false}, //agregar campo isPublic para poner categorias publicas o privadas
       createdBy: DataTypes.BIGINT,
     },
     {
