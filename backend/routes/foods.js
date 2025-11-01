@@ -1,6 +1,7 @@
 var express = require("express");
 var router = express.Router();
-const { Food, FoodCategory, FoodUnit, sequelize, Op } = require("../models");
+const { Op } = require("sequelize");
+const { Food, FoodCategory, FoodUnit, sequelize } = require("../models");
 const { requireAuth } = require("../middlewares/requireAuth");
 
 router.use(requireAuth);
@@ -36,32 +37,17 @@ router.get("/", async (req, res) => {
 
     const allFoods = await Food.findAll({
       where: {
-        // filter logic: includes preloaded foods and custom
-        [Op.or]: [
-          {
-            isCustom: {
-              [Op.or]: [false, null],
-            },
-          },
-          {
-            isCustom: true,
-            createdBy: userId,
-          },
-        ],
+        createdBy: userId,
+        isCustom: true
       },
-
-      // trying to comment to eliminte 500
-      /*
+      attributes: ["id", "name", "caloriesPerGram", "isCustom", "foodCategoryId"],
       include: [
         {
-          model: FoodUnit, 
-          as: "units",
-          attributes: ["id", "unitId", "gramsPerUnit"],
-        },
-      ],
-      */
-
-      attributes: ["id", "name", "caloriesPerGram", "isCustom", "foodCategoryId"],
+          model: FoodCategory,
+          as: "category",
+          attributes: ["id", "name"]
+        }
+      ]
     });
 
     res.json(allFoods);

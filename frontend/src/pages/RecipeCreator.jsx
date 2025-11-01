@@ -30,6 +30,7 @@ const RecipeCreator = () => {
       } catch (error) {
         console.error("Error loading all food options (Check BE console for 500 error):", error);
         setError("Error loading food list. Check server connection or BE logs.");
+        setAllFoodOptions([]); // Asegurarse de que siempre sea un array, incluso en caso de error
       } finally {
         setLoadingFoods(false);
       }
@@ -38,13 +39,15 @@ const RecipeCreator = () => {
   }, []);
 
   const filterFoodOptions = (searchTerm) => {
-    if (loadingFoods || !searchTerm || searchTerm.length < 2) {
+    if (loadingFoods || !searchTerm || searchTerm.length < 2 || !Array.isArray(allFoodOptions)) {
       return [];
     }
 
     const lowerCaseSearchTerm = searchTerm.toLowerCase();
 
-    const filtered = allFoodOptions.filter((food) => food.name.toLowerCase().includes(lowerCaseSearchTerm));
+    const filtered = allFoodOptions.filter((food) => 
+      food && food.name && food.name.toLowerCase().includes(lowerCaseSearchTerm)
+    );
 
     return filtered.slice(0, 20);
   };
