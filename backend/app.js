@@ -34,7 +34,7 @@ const app = express();
 
 app.set("trust proxy", true);
 app.use(express.json());
-app.use('/api/reminders', reminderRoutes);
+
 
 app.use(
   cors({
@@ -104,4 +104,5 @@ app.use("/api/summary", requireAuth, summaryRouter);
 app.use("/api/foodunits", requireAuth, foodunitsRouter);
 app.use("/api/me/tags", requireAuth, tagsRouter);
 app.use("/api/me/profile", requireAuth, profileRouter);
+app.use('/api/reminders', reminderRoutes);
 module.exports = app;

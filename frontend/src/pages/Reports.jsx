@@ -24,6 +24,9 @@ import AddIcon from '@mui/icons-material/Add';
 import Tooltip from '@mui/material/Tooltip';
 import { useNavigate } from "react-router";
 
+// 🟢 Importar la ventana modal de notificaciones
+import NotificationsPage from "./NotificationsPage";
+
 export default function ReportsPage() {
   const navigate = useNavigate();
   const [period] = useState("day");
@@ -34,6 +37,9 @@ export default function ReportsPage() {
   const [chartData, setChartData] = useState([]);
   const [dailyTotals, setDailyTotals] = useState([]);
   const [loading, setLoading] = useState(false);
+
+  // 🟢 Estado para abrir/cerrar el modal de notificaciones
+  const [openNotifications, setOpenNotifications] = useState(false);
 
   // rangos predeterminados
   const computeRangeDates = useCallback((value) => {
@@ -146,7 +152,8 @@ export default function ReportsPage() {
             <UserAvatar />
             <Stack direction="row" spacing={1} alignItems="center">
               
-              <IconButton size="small"onClick={() => navigate('/notifications')} >
+              {/* 🟢 Abrir el modal de notificaciones */}
+              <IconButton size="small" onClick={() => setOpenNotifications(true)}>
                 <Badge variant="dot" color="primary">
                   <NotificationsIcon fontSize="small"/>
                 </Badge>
@@ -271,6 +278,12 @@ export default function ReportsPage() {
           </Box>
         </Box>
       </Box>
+
+      {/* 🟣 Modal de notificaciones con fondo oscuro y blur */}
+      <NotificationsPage
+        open={openNotifications}
+        onClose={() => setOpenNotifications(false)}
+      />
     </Box>
   );
 }
