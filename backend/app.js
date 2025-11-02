@@ -7,6 +7,7 @@ const logger = require("./config/logger");
 const cors = require("cors");
 const crypto = require("crypto");
 require("dotenv").config();
+const reminderRoutes = require('./routes/reminders');
 
 const { APP_ORIGIN = "http://localhost:3000" } = process.env;
 
@@ -33,6 +34,7 @@ const app = express();
 
 app.set("trust proxy", true);
 app.use(express.json());
+
 
 app.use(
   cors({
@@ -102,4 +104,5 @@ app.use("/api/summary", requireAuth, summaryRouter);
 app.use("/api/foodunits", requireAuth, foodunitsRouter);
 app.use("/api/me/tags", requireAuth, tagsRouter);
 app.use("/api/me/profile", requireAuth, profileRouter);
+app.use('/api/reminders', reminderRoutes);
 module.exports = app;
