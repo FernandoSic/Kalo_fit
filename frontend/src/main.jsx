@@ -26,9 +26,11 @@ import FoodLog from "./pages/FoodLog.jsx";
 import LogWater from "./pages/LogWater.jsx";
 import Reports from "./pages/Reports.jsx";
 import FoodUnits from "./pages/FoodUnits.jsx";
+import Categories from "./pages/Categories.jsx";
 import FoodConsumption from "./pages/FoodConsumption.jsx";
 import DayDetails from "./pages/DayDetails.jsx";
 import Profile from "./pages/Profile.jsx";
+import Users from "./pages/Users.jsx";
 import {
   Layout,
 } from './components/Layout.jsx'
@@ -39,6 +41,7 @@ const rootLoader = () => null;
 // import { verify } from "crypto";
 // import { verifyEmail } from "./api/auth.js";
 import { authMiddleware } from "./guards/authMiddleware.jsx";
+import { adminMiddleware } from "./guards/adminMiddleware.jsx";
 import { guestMiddleware } from "./guards/guestMiddleware.jsx";
 
 
@@ -70,6 +73,16 @@ const router = createBrowserRouter([
   { path: "/food-consumption/:id", element: <FoodConsumption /> },
   { path: "/day-details/:date", element: <DayDetails /> },
   { path: "/profile", element: <Profile /> },
+    ],
+  },
+  {
+    path: "/",
+    element: <Layout />,
+    middleware: [loggingMiddleware, authMiddleware, adminMiddleware],
+    loader: rootLoader,
+    children: [
+      { path: "/users", element: <Users /> },
+      { path: "/categories", element: <Categories /> }
     ],
   },
   {
