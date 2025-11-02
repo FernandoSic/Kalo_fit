@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router';
 import * as api from '../api'; // Importamos la API
 import {
   Container,
@@ -170,7 +170,7 @@ export default function ReminderForm() {
               </Box>
             </Box>
 
-            {/* Lógica para habilitar/deshabilitar 
+            {/* Lógica para habilitar/deshabilitar
             {isEditMode && (
               <FormControlLabel
                 control={
