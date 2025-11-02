@@ -4,7 +4,6 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { useNavigate } from "react-router";
 import { backendClient } from "../api/backendClient";
 
-// 🚨 IMPORTACIÓN CORREGIDA: Usamos getFoods del módulo API 🚨
 import { getFoods } from "../api";
 
 import IngredientRow from "../components/IngredientRow";
@@ -29,7 +28,7 @@ const RecipeCreator = () => {
     const fetchAllEligibleFoods = async () => {
       setLoadingFoods(true);
       try {
-        // 🚨 LLAMADA CORREGIDA: Usamos getFoods() para evitar el error 500 del BE 🚨
+        
         const foodsData = await getFoods();
         setAllFoodOptions(foodsData);
       } catch (error) {
@@ -43,7 +42,7 @@ const RecipeCreator = () => {
     fetchAllEligibleFoods();
   }, []);
 
-  /* La función filterFoodOptions ya no es necesaria ni se usa. */
+  
 
   const inputStyles = {
     "& .MuiOutlinedInput-root": {
