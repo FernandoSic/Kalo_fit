@@ -45,6 +45,7 @@ router.get("/", async (req, res) => {
 router.post("/", async (req, res) => {
   const { name, instructions, servings, ingredients } = req.body;
   const userId = req.user.id;
+  console.log("User id:", userId);
 
   if (!name || !ingredients || ingredients.length === 0) {
     return res.status(400).json({ error: "Recipe name and ingredients are required." });

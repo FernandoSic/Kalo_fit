@@ -3,6 +3,10 @@ import { Box, Typography, TextField, Button, IconButton } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { useNavigate } from "react-router";
 import { backendClient } from "../api/backendClient";
+
+// 🚨 IMPORTACIÓN CORREGIDA: Usamos getFoods del módulo API 🚨
+import { getFoods } from "../api";
+
 import IngredientRow from "../components/IngredientRow";
 
 const RecipeCreator = () => {
@@ -25,12 +29,13 @@ const RecipeCreator = () => {
     const fetchAllEligibleFoods = async () => {
       setLoadingFoods(true);
       try {
-        const { data } = await backendClient.get("/foods");
-        setAllFoodOptions(data);
+        // 🚨 LLAMADA CORREGIDA: Usamos getFoods() para evitar el error 500 del BE 🚨
+        const foodsData = await getFoods();
+        setAllFoodOptions(foodsData);
       } catch (error) {
-        console.error("Error loading all food options (Check BE console for 500 error):", error);
+        console.error("Error loading all food options:", error);
         setError("Error loading food list. Check server connection or BE logs.");
-        setAllFoodOptions([]); // Asegurarse de que siempre sea un array, incluso en caso de error
+        setAllFoodOptions([]);
       } finally {
         setLoadingFoods(false);
       }
@@ -38,19 +43,7 @@ const RecipeCreator = () => {
     fetchAllEligibleFoods();
   }, []);
 
-  const filterFoodOptions = (searchTerm) => {
-    if (loadingFoods || !searchTerm || searchTerm.length < 2 || !Array.isArray(allFoodOptions)) {
-      return [];
-    }
-
-    const lowerCaseSearchTerm = searchTerm.toLowerCase();
-
-    const filtered = allFoodOptions.filter((food) => 
-      food && food.name && food.name.toLowerCase().includes(lowerCaseSearchTerm)
-    );
-
-    return filtered.slice(0, 20);
-  };
+  /* La función filterFoodOptions ya no es necesaria ni se usa. */
 
   const inputStyles = {
     "& .MuiOutlinedInput-root": {
@@ -133,7 +126,7 @@ const RecipeCreator = () => {
     };
 
     try {
-      await backendClient.post("/recipes", payload);
+      await backendClient.post("/api/recipes", payload);
 
       alert("Recipe Registered Successfully!");
       navigate("/recipes-list");
@@ -197,7 +190,7 @@ const RecipeCreator = () => {
         </Typography>
 
         {ingredients.map((ing) => (
-          <IngredientRow key={ing.tempId} ingredient={ing} updateIngredient={updateIngredient} removeIngredient={removeIngredient} inputStyles={inputStyles} filterFoodOptions={filterFoodOptions} foodOptions={allFoodOptions} />
+          <IngredientRow key={ing.tempId} ingredient={ing} updateIngredient={updateIngredient} removeIngredient={removeIngredient} inputStyles={inputStyles} foodOptions={allFoodOptions} />
         ))}
 
         <Button
