@@ -2,7 +2,6 @@ const express = require("express");
 const router = express.Router();
 
 const { FoodCategory, User } = require("../models");
-const { or } = require("sequelize");
 
 const resolveUserId = (req) => req.user?.id || 1;
 
@@ -40,7 +39,6 @@ router.post("/", async (req, res) => {
 router.get("/", async (req, res) => {
   const userId = resolveUserId(req);
   const categories = await FoodCategory.findAll({
-    // where: {createdBy: userId},
     attributes: ['id', 'name', 'createdBy', 'createdAt', 'updatedAt'],
     include: [{model: User, as: 'creator', attributes: ['name']}],
     order: [['id', 'ASC']],
@@ -50,6 +48,7 @@ router.get("/", async (req, res) => {
   });
   res.json(categories);
 });
+
 // NOTE: public categories endpoint removed — isPublic is being deprecated.
 //categorias por id
 router.get("/:id", async (req, res) => {
@@ -72,9 +71,6 @@ router.put("/:id", async (req, res) => {
     const { id } = req.params;
     const category = await FoodCategory.findByPk(id);
     if (!category) return res.status(404).json({ message: "Category not found" });
-    if (category.createdBy !== resolveUserId(req)) {
-      return res.status(403).json({ message: "You do not have permission to update this category" });
-    }
     const { name } = req.body;
     if (!name) return res.status(400).json({ message: "name is required" });
     await category.update({ name });
@@ -95,10 +91,6 @@ router.delete("/:id", async (req, res) => {
     const { id } = req.params;
     const category = await FoodCategory.findByPk(id);
     if (!category) return res.status(404).json({ message: "Category not found" });
-    if (category.createdBy !== resolveUserId(req)) {
-      return res.status(403).json({ message: "You do not have permission to delete this category" });
-    }
-    // With paranoid enabled in the model, destroy() will soft-delete (set deletedAt)
     await category.destroy();
     res.json({ message: "Category deleted successfully" });
   } catch (err) {

@@ -129,15 +129,12 @@ export default function CategoriesGrid() {
 	}
 
 	return (
-		<Box sx={{ p: 2, pb: 10 }}>
-			<Typography variant="h6" gutterBottom sx={{ mb: 2 }}>
-				Categorías
-			</Typography>
+		<Box sx={{  }}>
 
 			{/* Mobile layout */}
 			{isMobile ? (
 				<Box>
-					<Stack direction="row" spacing={1} sx={{ mb: 2 }}>
+					<Stack direction="row" spacing={1} >
 						<TextField
 							value={mobileNewName}
 							onChange={(e) => setMobileNewName(e.target.value)}
