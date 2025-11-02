@@ -99,17 +99,19 @@ const IngredientRow = ({ ingredient, updateIngredient, removeIngredient, inputSt
           }}
         />
 
-        {/* UNIT DROPDOWN (igual que en FoodConsumption) */}
+        {/* UNIT DROPDOWN (corregido sin romper carga) */}
         <FormControl fullWidth required disabled={!ingredient.foodId}>
           <InputLabel>Unit</InputLabel>
           <Select
             label="Unit"
             value={ingredient.unitId || ""}
-            onChange={(e) => updateIngredient(ingredient.tempId, "unitId", e.target.value)}
+            onChange={(e) =>
+              updateIngredient(ingredient.tempId, "unitId", e.target.value)
+            }
           >
             {foodUnits.map((fu) => (
-              <MenuItem key={fu.id} value={fu.unitId.toString()}>
-                {fu.unit.name} ({fu.gramsPerUnit}g per unit)
+              <MenuItem key={fu.id} value={fu.id}>
+                {fu.unit?.name} ({fu.gramsPerUnit}g per unit)
               </MenuItem>
             ))}
           </Select>

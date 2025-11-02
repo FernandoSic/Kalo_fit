@@ -129,7 +129,7 @@ const RecipeCreator = () => {
       await backendClient.post("/api/recipes", payload);
 
       alert("Recipe Registered Successfully!");
-      navigate("/recipes-list");
+      navigate("/foods-list");
     } catch (err) {
       const errMsg = err.response?.data?.error || "Server connection error or validation failed.";
       setError(errMsg);
