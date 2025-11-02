@@ -18,14 +18,17 @@ module.exports = (sequelize, DataTypes) => {
   FoodCategory.init(
     {
       name: DataTypes.STRING,
-      isPublic: {type: DataTypes.BOOLEAN, defaultValue: false}, //agregar campo isPublic para poner categorias publicas o privadas
+      // NOTE: `isPublic` is deprecated and will be removed; keep column for compatibility
+      isPublic: { type: DataTypes.BOOLEAN, defaultValue: false },
       createdBy: DataTypes.BIGINT,
+      deletedAt: DataTypes.DATE,
     },
     {
       sequelize,
       modelName: "FoodCategory",
+      paranoid: true, // enable soft deletes (set deletedAt instead of hard delete)
     }
   );
   return FoodCategory;
 };
-  
+

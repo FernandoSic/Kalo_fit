@@ -26,6 +26,7 @@ import FoodLog from "./pages/FoodLog.jsx";
 import LogWater from "./pages/LogWater.jsx";
 import Reports from "./pages/Reports.jsx";
 import FoodUnits from "./pages/FoodUnits.jsx";
+import Categories from "./pages/Categories.jsx";
 import FoodConsumption from "./pages/FoodConsumption.jsx";
 import DayDetails from "./pages/DayDetails.jsx";
 import Profile from "./pages/Profile.jsx";
@@ -66,6 +67,7 @@ const router = createBrowserRouter([
   // { path: '/report', element: <Report /> },
   { path: "/reports", element: <Reports /> },
   { path: "/food-units", element: <FoodUnits /> },
+  { path: "/categories", element: <Categories /> },
   { path: "/food-consumption/new", element: <FoodConsumption /> },
   { path: "/food-consumption/:id", element: <FoodConsumption /> },
   { path: "/day-details/:date", element: <DayDetails /> },

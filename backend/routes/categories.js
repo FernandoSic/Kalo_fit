@@ -8,7 +8,7 @@ const resolveUserId = (req) => req.user?.id || 1;
 
 router.post("/", async (req, res) => {
   try {
-    const { name, isPublic, createdBy } = req.body || {};
+    const { name, createdBy } = req.body || {};
     if (!name) return res.status(400).json({ message: "name is required" });
 
     const userId = createdBy ?? resolveUserId(req);
@@ -19,10 +19,10 @@ router.post("/", async (req, res) => {
     const exists = await FoodCategory.findOne({ where: { name: String(name).trim(), createdBy: userId } });
     if (exists) return res.status(409).json({ message: "There is an existing category with that name for this user" });
 
+    // create without isPublic — that feature is being removed
     const category = await FoodCategory.create({
       name: String(name).trim(),
       createdBy: userId,
-      isPublic: isPublic === true || isPublic === 'true'
     });
 
     return res.status(201).json(category);
@@ -40,29 +40,17 @@ router.post("/", async (req, res) => {
 router.get("/", async (req, res) => {
   const userId = resolveUserId(req);
   const categories = await FoodCategory.findAll({
-    where: {createdBy: userId},
-    attributes: ['id', 'name', 'isPublic', 'createdBy', 'createdAt', 'updatedAt'],
+    // where: {createdBy: userId},
+    attributes: ['id', 'name', 'createdBy', 'createdAt', 'updatedAt'],
     include: [{model: User, as: 'creator', attributes: ['name']}],
     order: [['id', 'ASC']],
   });
-
+  console.log({
+    categories
+  });
   res.json(categories);
 });
-//categorias publicas
-router.get("/public", async (req, res) => {
-  try {
-  const publicCategories = await FoodCategory.findAll({
-    where: {isPublic: true},
-    attributes: ['id', 'name', 'isPublic', 'createdBy', 'createdAt', 'updatedAt'],
-    include: [{model: User, as: 'creator', attributes: ['name']}],
-    order: [['id', 'ASC']],
-  });
-  
-  res.json(publicCategories);
-  } catch (err) {
-    return res.status(400).json({ message: err.message });
-  }
-});
+// NOTE: public categories endpoint removed — isPublic is being deprecated.
 //categorias por id
 router.get("/:id", async (req, res) => {
   const { id } = req.params;
@@ -70,7 +58,9 @@ router.get("/:id", async (req, res) => {
     include: [{model: User, as: 'creator', attributes: ['name']}],
   });
   if (!category) return res.status(404).json({ message: "Category not found" });
-  if (category.createdBy !== userId && !category.isPublic) {
+  // Access: only creator can access unless further authorization is added.
+  const userId = resolveUserId(req);
+  if (category.createdBy !== userId) {
     return res.status(403).json({ message: "Access denied to this category" });
   }
   res.json(category);
@@ -85,9 +75,9 @@ router.put("/:id", async (req, res) => {
     if (category.createdBy !== resolveUserId(req)) {
       return res.status(403).json({ message: "You do not have permission to update this category" });
     }
-    const { name, isPublic } = req.body;
+    const { name } = req.body;
     if (!name) return res.status(400).json({ message: "name is required" });
-    await category.update({ name, isPublic: isPublic === true || isPublic === 'true' });
+    await category.update({ name });
     res.json(category);
   } catch (err) {
     const pg = err?.parent || {};
@@ -108,10 +98,11 @@ router.delete("/:id", async (req, res) => {
     if (category.createdBy !== resolveUserId(req)) {
       return res.status(403).json({ message: "You do not have permission to delete this category" });
     }
-    await category.destroy(); //asegurar eliminacion en cascada en modelo
+    // With paranoid enabled in the model, destroy() will soft-delete (set deletedAt)
+    await category.destroy();
     res.json({ message: "Category deleted successfully" });
   } catch (err) {
-    return res.status(500).json({ message: "Error deleting category " });    
+    return res.status(500).json({ message: "Error deleting category " });
   }
 });
 
