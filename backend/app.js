@@ -34,6 +34,8 @@ const tagsRouter = require("./routes/tags");
 const profileRouter = require("./routes/profile");
 const exportRouter = require("./routes/export");
 
+const recipesRouter = require("./routes/recipes");
+const foodLogFromRecipeRouter = require("./routes/foodlogFromRecipe");
 const app = express();
 
 app.set("trust proxy", true);
@@ -110,4 +112,6 @@ app.use("/api/me/tags", requireAuth, tagsRouter);
 app.use("/api/me/profile", requireAuth, profileRouter);
 app.use('/api/reminders', reminderRoutes);
 app.use('/api/export', requireAuth, exportRouter);
+app.use("/api/recipes", requireAuth, recipesRouter);
+app.use("/api/foodlog-from-recipe", requireAuth, foodLogFromRecipeRouter);
 module.exports = app;

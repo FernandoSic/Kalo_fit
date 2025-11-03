@@ -24,6 +24,7 @@ import AddIcon from '@mui/icons-material/Add';
 import Tooltip from '@mui/material/Tooltip';
 import Button from '@mui/material/Button';
 import { useNavigate } from "react-router";
+import ConsumptionTypeModal from '../components/ConsumptionTypeModal';
 
 // 🟢 Importar la ventana modal de notificaciones
 import NotificationsPage from "./NotificationsPage";
@@ -32,6 +33,7 @@ export default function ReportsPage() {
   const navigate = useNavigate();
   const [period] = useState("day");
   const [range, setRange] = useState("30d");
+  const [isConsumptionModalOpen, setIsConsumptionModalOpen] = useState(false);
   const [from, setFrom] = useState(dayjs().subtract(30, "day").startOf("day").toISOString());
   const [to, setTo] = useState(dayjs().endOf("day").add(1, "millisecond").toISOString());
 
@@ -130,8 +132,22 @@ export default function ReportsPage() {
     navigate(`/day-details/${date}`);
   };
 
-  const handleAddFoodClick = () => {
+  const handleConsumptionModalOpen = () => {
+    setIsConsumptionModalOpen(true);
+  };
+
+  const handleConsumptionModalClose = () => {
+    setIsConsumptionModalOpen(false);
+  };
+
+  const handleFoodConsumption = () => {
+    setIsConsumptionModalOpen(false);
     navigate('/food-consumption/new');
+  };
+
+  const handleRecipeConsumption = () => {
+    setIsConsumptionModalOpen(false);
+    navigate('/recipe-consumption/new');
   };
 
   return (
@@ -223,11 +239,17 @@ export default function ReportsPage() {
               <Typography variant="subtitle2" sx={{ color: 'text.secondary' }}>
                 Calories by Day
               </Typography>
-              <Tooltip title="Add Consumed Food">
-                <IconButton size="small" color="primary" onClick={handleAddFoodClick}>
+              <Tooltip title="Add Consumption">
+                <IconButton size="small" color="primary" onClick={handleConsumptionModalOpen}>
                   <AddIcon fontSize="small" />
                 </IconButton>
               </Tooltip>
+              <ConsumptionTypeModal
+                open={isConsumptionModalOpen}
+                onClose={handleConsumptionModalClose}
+                onFoodSelect={handleFoodConsumption}
+                onRecipeSelect={handleRecipeConsumption}
+              />
             </Box>
 
             {loading ? (
