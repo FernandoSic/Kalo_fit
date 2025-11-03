@@ -134,4 +134,179 @@ router.post("/", async (req, res) => {
   }
 });
 
+// --- GET /api/recipes/:id: get a single recipe ---
+router.get("/:id", async (req, res) => {
+  const { id } = req.params;
+  const userId = req.user.id;
+
+  try {
+    const recipe = await Recipe.findOne({
+      where: {
+        id: id,
+        userId: userId,
+      },
+      include: [
+        {
+          model: RecipeIngredient,
+          as: "ingredients",
+          attributes: ["quantity", "grams", "foodId", "unitId"],
+          include: [
+            {
+              model: Food,
+              as: "food",
+              attributes: ["id", "name", "caloriesPerGram"],
+            },
+            {
+              model: sequelize.models.Unit,
+              as: "unit",
+              attributes: ["id", "name"],
+            },
+          ],
+        },
+      ],
+    });
+
+    if (!recipe) {
+      return res.status(404).json({ error: "Recipe not found" });
+    }
+
+    res.json(recipe);
+  } catch (error) {
+    console.error("Error fetching recipe:", error);
+    res.status(500).json({ error: "Error fetching recipe" });
+  }
+});
+
+// --- PUT /api/recipes/:id: update a recipe ---
+router.put("/:id", async (req, res) => {
+  const { id } = req.params;
+  const userId = req.user.id;
+  const { name, instructions, servings, ingredients } = req.body;
+
+  if (!name || !ingredients || ingredients.length === 0) {
+    return res.status(400).json({ error: "Recipe name and ingredients are required." });
+  }
+
+  const t = await sequelize.transaction();
+
+  try {
+    // Verify recipe exists and belongs to user
+    const recipe = await Recipe.findOne({
+      where: { id, userId },
+      transaction: t
+    });
+
+    if (!recipe) {
+      await t.rollback();
+      return res.status(404).json({ error: "Recipe not found or you don't have permission to edit it" });
+    }
+
+    let totalCalories = 0;
+    let totalGrams = 0;
+
+    // Get all foods for calorie calculation
+    const foodIds = ingredients.map((ing) => ing.foodId);
+    const foods = await Food.findAll(
+      {
+        where: { id: foodIds },
+        attributes: ["id", "caloriesPerGram"],
+      },
+      { transaction: t }
+    );
+
+    const foodMap = foods.reduce((map, food) => {
+      map[food.id] = parseFloat(food.caloriesPerGram);
+      return map;
+    }, {});
+
+    const ingredientRecordsToCreate = ingredients.map(ing => {
+      const caloriesPerGram = foodMap[ing.foodId];
+      const ingredientGrams = parseFloat(ing.grams || ing.quantity);
+      
+      if (caloriesPerGram !== undefined && ingredientGrams) {
+        totalGrams += ingredientGrams;
+        totalCalories += caloriesPerGram * ingredientGrams;
+      }
+
+      return {
+        recipeId: id,
+        foodId: ing.foodId,
+        quantity: parseFloat(ing.quantity),
+        unitId: ing.unitId,
+        grams: ingredientGrams.toFixed(2),
+        createdBy: userId,
+      };
+    });
+
+    // Update recipe
+    await recipe.update({
+      name,
+      instructions: instructions || null,
+      servings: parseInt(servings) || 1,
+      totalGrams: totalGrams.toFixed(2),
+      totalCalories: totalCalories.toFixed(2),
+    }, { transaction: t });
+
+    // Delete old ingredients and create new ones
+    await RecipeIngredient.destroy({
+      where: { recipeId: id },
+      transaction: t
+    });
+
+    await RecipeIngredient.bulkCreate(ingredientRecordsToCreate, { transaction: t });
+
+    await t.commit();
+
+    res.json({
+      recipe: {
+        ...recipe.toJSON(),
+        ingredients: ingredientRecordsToCreate
+      },
+      caloriesPerServing: totalCalories / (parseInt(servings) || 1),
+      message: "Recipe updated successfully!"
+    });
+  } catch (error) {
+    await t.rollback();
+    console.error("Error updating recipe:", error);
+    res.status(500).json({ error: error.message || "Error updating recipe." });
+  }
+});
+
+// --- DELETE /api/recipes/:id: delete a recipe ---
+router.delete("/:id", async (req, res) => {
+  const { id } = req.params;
+  const userId = req.user.id;
+
+  const t = await sequelize.transaction();
+
+  try {
+    // Verify recipe exists and belongs to user
+    const recipe = await Recipe.findOne({
+      where: { id, userId },
+      transaction: t
+    });
+
+    if (!recipe) {
+      await t.rollback();
+      return res.status(404).json({ error: "Recipe not found or you don't have permission to delete it" });
+    }
+
+    // Delete recipe ingredients
+    await RecipeIngredient.destroy({
+      where: { recipeId: id },
+      transaction: t
+    });
+
+    // Delete recipe
+    await recipe.destroy({ transaction: t });
+
+    await t.commit();
+    res.status(204).send();
+  } catch (error) {
+    await t.rollback();
+    console.error("Error deleting recipe:", error);
+    res.status(500).json({ error: "Error deleting recipe" });
+  }
+});
+
 module.exports = router;

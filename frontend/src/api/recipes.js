@@ -16,3 +16,13 @@ export async function getRecipeById(id) {
   console.log("[getRecipeById] GET /api/recipes/" + id);
   return await backendClient.get(`/api/recipes/${id}`);
 }
+
+export async function deleteRecipe(id) {
+  console.log("[deleteRecipe] DELETE /api/recipes/" + id);
+  return await backendClient.delete(`/api/recipes/${id}`);
+}
+
+export async function updateRecipe(id, data) {
+  console.log("[updateRecipe] PUT /api/recipes/" + id, data);
+  return await backendClient.put(`/api/recipes/${id}`, data);
+}
