@@ -15,23 +15,32 @@ router.get("/", async (req, res) => {
         {
           model: RecipeIngredient,
           as: "ingredients",
-          attributes: ["quantity", "unitId", "grams"],
+          attributes: ["quantity", "grams", "foodId", "unitId"],
+          required: false,
           include: [
             {
               model: Food,
               as: "food",
               attributes: ["id", "name", "caloriesPerGram"],
+              required: false,
+              on: {
+                id: sequelize.where(sequelize.col('ingredients.foodId'), '=', sequelize.col('ingredients->food.id'))
+              }
             },
             {
               model: sequelize.models.Unit,
-              as: "unitDetails",
-              attributes: ["name", "symbol"],
+              as: "unit",
+              attributes: ["id", "name"],
+              required: false,
+              on: {
+                id: sequelize.where(sequelize.col('ingredients.unitId'), '=', sequelize.col('ingredients->unit.id'))
+              }
             },
           ],
         },
       ],
 
-      attributes: ["id", "name", "servings", "totalCalories", "instructions", "createdAt"],
+      attributes: ["id", "name", "servings", "totalCalories", "createdAt"],
     });
 
     res.json(recipes);
