@@ -34,6 +34,7 @@ import Users from "./pages/Users.jsx";
 import NotificationsPage from "./pages/NotificationsPage.jsx";
 import NotificationsConfig from "./pages/NotificationsConfig.jsx";
 import ReminderForm from "./pages/ReminderForm.jsx";
+import ExportHistory from "./pages/ExportHistory.jsx";
 import {
   Layout,
 } from './components/Layout.jsx'
@@ -80,6 +81,7 @@ const router = createBrowserRouter([
   { path: "/notifications/new",element: <ReminderForm /> },
   { path: "/notifications/:id", element: <ReminderForm /> },
   { path: "/notifications/config", element: <NotificationsConfig /> },
+  { path: "/export-history", element: <ExportHistory /> },
     ],
   },
   {
@@ -101,6 +103,7 @@ const router = createBrowserRouter([
         path: "/welcome",
         element: <Welcome />,
       },
+
       {
         path: "/register",
         element: <Register />,

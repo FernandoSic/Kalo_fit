@@ -29,6 +29,7 @@ const alimentosRouter = require("./routes/alimentos");
 const foodunitsRouter = require("./routes/foodunits");
 const tagsRouter = require("./routes/tags");
 const profileRouter = require("./routes/profile");
+const exportRouter = require("./routes/export");
 
 const app = express();
 
@@ -105,4 +106,5 @@ app.use("/api/foodunits", requireAuth, foodunitsRouter);
 app.use("/api/me/tags", requireAuth, tagsRouter);
 app.use("/api/me/profile", requireAuth, profileRouter);
 app.use('/api/reminders', reminderRoutes);
+app.use('/api/export', requireAuth, exportRouter);
 module.exports = app;
