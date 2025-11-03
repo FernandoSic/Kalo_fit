@@ -189,7 +189,7 @@ export default function ExportHistoryOptions() {
             }}
         >
             {/* 🔹 Encabezado con botón de volver */}
-                <BannerTop title="Export History" backTo="/welcome" />
+                <BannerTop title="Export History" backTo="/profile" />
             {/* 🔹 Contenido principal */}
             
             {/* Date */}
