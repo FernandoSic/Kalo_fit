@@ -1,35 +1,74 @@
 const { FoodLog, Food, Unit, Tag, User } = require("../models");
 const { Op } = require("sequelize");
-const dayjs = require("dayjs");
+const { DateTime } = require("luxon");
 const logger = require("../config/logger");
+
+function parseFlexibleDate(value) {
+  if (!value) return DateTime.now();
+
+  let date;
+
+  // Si es un objeto Date de JavaScript
+  if (value instanceof Date) {
+    date = DateTime.fromJSDate(value);
+  }
+  // Si es un string, intentar diferentes formatos
+  else if (typeof value === 'string') {
+    // Intentar formato ISO primero
+    date = DateTime.fromISO(value);
+
+    // Si no funciona, intentar formato YYYY-MM-DD HH:mm:ss (con espacio)
+    if (!date.isValid) {
+      date = DateTime.fromFormat(value, 'yyyy-MM-dd HH:mm:ss');
+    }
+
+    // Si no funciona, intentar formato YYYY-MM-DD
+    if (!date.isValid) {
+      date = DateTime.fromFormat(value, 'yyyy-MM-dd');
+    }
+
+    // Si aún no funciona, intentar formato DD/MM/YYYY
+    if (!date.isValid) {
+      date = DateTime.fromFormat(value, 'dd/MM/yyyy');
+    }
+
+    // Si aún no funciona, intentar formato MM/DD/YYYY
+    if (!date.isValid) {
+      date = DateTime.fromFormat(value, 'MM/dd/yyyy');
+    }
+  }
+
+  // Si no se pudo parsear, devolver fecha actual
+  return date && date.isValid ? date : DateTime.now();
+}
 
 module.exports = {
     async exportUserHistory(req, res) {
         try {
         const userId = req.user.id; // Usuario autenticado
         const { format, dateRange } = req.query;
-        
+
         // Calcular rango de fechas
         let startDate, endDate;
         switch(dateRange) {
             case 'last-7-days':
-            startDate = dayjs().subtract(7, 'day').startOf('day');
-            endDate = dayjs().endOf('day');
+            startDate = DateTime.now().minus({ days: 7 }).startOf('day');
+            endDate = DateTime.now().endOf('day');
             break;
             case 'last-30-days':
-            startDate = dayjs().subtract(30, 'day').startOf('day');
-            endDate = dayjs().endOf('day');
+            startDate = DateTime.now().minus({ days: 30 }).startOf('day');
+            endDate = DateTime.now().endOf('day');
             break;
             case 'custom':
             if (req.query.fromDate && req.query.toDate) {
-                startDate = dayjs(req.query.fromDate).startOf('day');
-                endDate = dayjs(req.query.toDate).endOf('day');
+                startDate = parseFlexibleDate(req.query.fromDate).startOf('day');
+                endDate = parseFlexibleDate(req.query.toDate).endOf('day');
             }
             break;
             case 'all-history':
             default:
-            startDate = dayjs('2000-01-01').startOf('day');
-            endDate = dayjs().endOf('day');
+            startDate = DateTime.fromISO('2000-01-01').startOf('day');
+            endDate = DateTime.now().endOf('day');
         }
 
         // Obtener registros
@@ -37,7 +76,7 @@ module.exports = {
             where: {
             userId,
             consumedAt: {
-                [Op.between]: [startDate.toDate(), endDate.toDate()]
+                [Op.between]: [startDate.toJSDate(), endDate.toJSDate()]
             },
             deletedAt: null
             },
@@ -64,8 +103,8 @@ module.exports = {
 
         // Formatear datos para exportación
         const exportData = foodLogs.map(log => ({
-            date: dayjs(log.consumedAt).format('YYYY-MM-DD'),
-            time: dayjs(log.consumedAt).format('HH:mm'),
+            date: DateTime.fromJSDate(log.consumedAt).toFormat('yyyy-MM-dd'),
+            time: DateTime.fromJSDate(log.consumedAt).toFormat('HH:mm'),
             food: log.food?.name || 'Custom entry',
             quantity: log.quantity || 0,
             unit: log.unit?.name || 'grams',
@@ -80,10 +119,10 @@ module.exports = {
             data: exportData,
             metadata: {
             userId,
-            exportDate: new Date().toISOString(),
+            exportDate: DateTime.now().toISO(),
             dateRange: {
-                from: startDate.format('YYYY-MM-DD'),
-                to: endDate.format('YYYY-MM-DD')
+                from: startDate.toFormat('yyyy-MM-dd'),
+                to: endDate.toFormat('yyyy-MM-dd')
             },
             totalEntries: exportData.length
             }

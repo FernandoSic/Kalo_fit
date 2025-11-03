@@ -37,6 +37,7 @@ import {
   LockReset as LockResetIcon,
 } from '@mui/icons-material';
 import { backendClient } from '../api/backendClient';
+import dayjs from 'dayjs';
 
 const UsersGrid = () => {
   const theme = useTheme();
@@ -197,7 +198,7 @@ const UsersGrid = () => {
       field: 'createdAt',
       headerName: 'Creado',
       width: 150,
-      valueFormatter: (params) => params.value ? new Date(params.value).toLocaleDateString() : 'vacío',
+      valueFormatter: (params) => params.value ? dayjs(params.value).format('DD/MM/YYYY') : 'vacío',
     },
     {
       field: 'actions',

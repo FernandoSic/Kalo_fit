@@ -16,12 +16,13 @@ import {
 import SettingsIcon from "@mui/icons-material/Settings";
 import CloseIcon from "@mui/icons-material/Close";
 import * as api from "../api";
+import { Outlet, Navigate, useLocation, useNavigate, Link } from 'react-router';
 
 export default function NotificationsPage({ open, onClose }) {
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-
+  const navigate = useNavigate();
   // Función auxiliar para calcular tiempo transcurrido
   const getTimeAgo = (timeString) => {
     if (!timeString) return "";
@@ -91,9 +92,9 @@ export default function NotificationsPage({ open, onClose }) {
             Notifications
           </Typography>
           <Box>
-            
+
             <Tooltip title="Configure notifications">
-              <IconButton onClick={() => window.location.href = "/notifications/config"}>
+              <IconButton onClick={() => navigate("/notifications/config")}>
                 <SettingsIcon color="action" />
               </IconButton>
             </Tooltip>

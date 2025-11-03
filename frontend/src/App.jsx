@@ -109,7 +109,7 @@ function App() {
 
   // Estado para comidas del día
   const [todayMeals, setTodayMeals] = useState([]);
-  const calories = totalConsumedCalories;
+  const calories = totalConsumedCalories.toFixed(2);
   const caloriesGoal = dailyGoalCalories;
   const caloriesPct = Math.round((calories / caloriesGoal) * 100);
 

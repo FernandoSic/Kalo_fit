@@ -9,6 +9,9 @@ const crypto = require("crypto");
 require("dotenv").config();
 const reminderRoutes = require('./routes/reminders');
 
+// Configuración global de Luxon - Zona horaria America/Guatemala
+require('./config/luxon');
+
 const { APP_ORIGIN = "http://localhost:3000" } = process.env;
 
 const { requireAuth } = require("./middlewares/requireAuth");
@@ -59,7 +62,7 @@ app.use(
   morgan(
     (tokens, req, res) => {
       const logObj = {
-        timestamp: new Date().toISOString(),
+        timestamp: new Date().toString(),
         level: "info",
         pid: process.pid,
         ip: req.clientIp,
