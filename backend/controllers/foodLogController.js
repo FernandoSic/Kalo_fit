@@ -58,43 +58,34 @@ function validateDate(value, fieldName) {
 function parseFlexibleDate(value) {
   if (!value) return DateTime.now();
 
-  let date;
-
   // Si es un objeto Date de JavaScript
   if (value instanceof Date) {
-    date = DateTime.fromJSDate(value);
+    return DateTime.fromJSDate(value);
   }
-  // Si es un string, intentar diferentes formatos
-  else if (typeof value === 'string') {
-    // Intentar formato ISO primero
-    date = DateTime.fromISO(value);
-    console.log({
-      date,
-      value
-    })
-    // Si no funciona, intentar formato YYYY-MM-DD HH:mm:ss (con espacio)
+  
+  // Si es un string, intentar primero ISO (el formato más común y rápido)
+  if (typeof value === 'string') {
+    let date = DateTime.fromISO(value);
+    
+    // Si no es ISO, intentar otros formatos comunes
     if (!date.isValid) {
-      date = DateTime.fromFormat(value, 'yyyy-MM-dd HH:mm:ss');
+      const formats = [
+        'yyyy-MM-dd HH:mm:ss',
+        'yyyy-MM-dd',
+        'dd/MM/yyyy'
+      ];
+      
+      for (const format of formats) {
+        date = DateTime.fromFormat(value, format);
+        if (date.isValid) break;
+      }
     }
-
-    // Si no funciona, intentar formato YYYY-MM-DD
-    if (!date.isValid) {
-      date = DateTime.fromFormat(value, 'yyyy-MM-dd');
-    }
-
-    // Si aún no funciona, intentar formato DD/MM/YYYY
-    if (!date.isValid) {
-      date = DateTime.fromFormat(value, 'dd/MM/yyyy');
-    }
-
-    // Si aún no funciona, intentar formato MM/DD/YYYY
-    if (!date.isValid) {
-      date = DateTime.fromFormat(value, 'MM/dd/yyyy');
-    }
+    
+    if (date.isValid) return date;
   }
 
   // Si no se pudo parsear, devolver fecha actual
-  return date && date.isValid ? date : DateTime.now();
+  return DateTime.now();
 }
 
 // Helper function to assign tags to a food log
@@ -167,14 +158,29 @@ module.exports = {
       }
 
       if (!calories && foodId) {
-        const food = await Food.findByPk(foodId, { attributes: ["id", "name", "caloriesPerGram"] });
-        if (!food) {
-          return res.status(400).json({ message: "Food not found" });
+        try {
+          const food = await Food.findByPk(foodId, { 
+            attributes: ["id", "name", "caloriesPerGram"],
+            raw: true // Get plain object for better performance
+          });
+          
+          if (!food) {
+            return res.status(400).json({ message: "Food not found" });
+          }
+          if (food.caloriesPerGram == null) {
+            return res.status(400).json({ message: "Food has no caloriesPerGram defined" });
+          }
+          
+          calories = Number(grams) * Number(food.caloriesPerGram);
+          
+          if (isNaN(calories)) {
+            logger.error(`Error calculating calories: grams=${grams}, caloriesPerGram=${food.caloriesPerGram}, foodId=${foodId}`);
+            return res.status(400).json({ message: "Error calculating calories - invalid numbers" });
+          }
+        } catch (error) {
+          logger.error(`Error fetching food data for calorie calculation: ${error.message}`);
+          return res.status(500).json({ message: "Error calculating calories" });
         }
-        if (food.caloriesPerGram == null) {
-          return res.status(400).json({ message: "Food has no caloriesPerGram defined" });
-        }
-        calories = Number(grams) * Number(food.caloriesPerGram);
       }
 
       if (!calories) {
