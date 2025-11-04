@@ -174,8 +174,8 @@ const UsersGrid = () => {
 
   const columns = [
     { field: 'id', headerName: 'ID', width: 70 },
-    { field: 'name', headerName: 'Nombre', width: 150, editable: false, valueFormatter: (params) => params.value || 'vacío' },
-    { field: 'email', headerName: 'Email', width: 200, editable: false, valueFormatter: (params) => params.value || 'vacío' },
+    { field: 'name', headerName: 'Nombre', width: 150, editable: false },
+    { field: 'email', headerName: 'Email', width: 200, editable: false },
     {
       field: 'role',
       headerName: 'Rol',
