@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
-const { Recipe, RecipeIngredient, Food, sequelize } = require("../models");
+const { Recipe, RecipeIngredient, Food, FoodUnit, sequelize, Sequelize } = require("../models");
+const { Op } = Sequelize;
 
 // --- GET /api/recipes: list recipes for the authenticated user ---
 router.get("/", async (req, res) => {
@@ -54,7 +55,15 @@ router.get("/", async (req, res) => {
 router.post("/", async (req, res) => {
   const { name, instructions, servings, ingredients } = req.body;
   const userId = req.user.id;
-  console.log("User id:", userId);
+  console.log("Creando receta con datos:", {
+    name,
+    servings,
+    ingredients: ingredients.map(ing => ({
+      foodId: ing.foodId,
+      unitId: ing.unitId,
+      quantity: ing.quantity
+    }))
+  });
 
   if (!name || !ingredients || ingredients.length === 0) {
     return res.status(400).json({ error: "Recipe name and ingredients are required." });
@@ -80,11 +89,34 @@ router.post("/", async (req, res) => {
       return map;
     }, {});
 
+    // Get gramsPerUnit for each ingredient's food-unit combination
+    const foodUnits = await FoodUnit.findAll({
+      where: {
+        [Op.or]: ingredients.map(ing => ({
+          foodId: ing.foodId,
+          unitId: ing.unitId
+        }))
+      },
+      attributes: ['foodId', 'unitId', 'gramsPerUnit']
+    }, { transaction: t });
+
+    const foodUnitMap = foodUnits.reduce((map, fu) => {
+      map[`${fu.foodId}-${fu.unitId}`] = parseFloat(fu.gramsPerUnit);
+      return map;
+    }, {});
+
     const ingredientRecordsToCreate = [];
 
-    ingredients.forEach((ing) => {
+    for (const ing of ingredients) {
       const caloriesPerGram = foodMap[ing.foodId];
-      const ingredientGrams = parseFloat(ing.grams || ing.quantity);
+      const gramsPerUnit = foodUnitMap[`${ing.foodId}-${ing.unitId}`];
+      
+      if (!gramsPerUnit) {
+        throw new Error(`No conversion found for food ${ing.foodId} with unit ${ing.unitId}`);
+      }
+
+      const quantity = parseFloat(ing.quantity);
+      const ingredientGrams = quantity * gramsPerUnit;
 
       if (caloriesPerGram !== undefined && ingredientGrams) {
         totalGrams += ingredientGrams;
@@ -99,7 +131,7 @@ router.post("/", async (req, res) => {
           createdBy: userId,
         });
       }
-    });
+    }
 
     const newRecipe = await Recipe.create(
       {
@@ -219,24 +251,49 @@ router.put("/:id", async (req, res) => {
       return map;
     }, {});
 
-    const ingredientRecordsToCreate = ingredients.map(ing => {
+    // Get gramsPerUnit for each ingredient's food-unit combination
+    const foodUnits = await FoodUnit.findAll({
+      where: {
+        [Op.or]: ingredients.map(ing => ({
+          foodId: ing.foodId,
+          unitId: ing.unitId
+        }))
+      },
+      attributes: ['foodId', 'unitId', 'gramsPerUnit']
+    }, { transaction: t });
+
+    const foodUnitMap = foodUnits.reduce((map, fu) => {
+      map[`${fu.foodId}-${fu.unitId}`] = parseFloat(fu.gramsPerUnit);
+      return map;
+    }, {});
+
+    const ingredientRecordsToCreate = [];
+
+    for (const ing of ingredients) {
       const caloriesPerGram = foodMap[ing.foodId];
-      const ingredientGrams = parseFloat(ing.grams || ing.quantity);
+      const gramsPerUnit = foodUnitMap[`${ing.foodId}-${ing.unitId}`];
+      
+      if (!gramsPerUnit) {
+        throw new Error(`No conversion found for food ${ing.foodId} with unit ${ing.unitId}`);
+      }
+
+      const quantity = parseFloat(ing.quantity);
+      const ingredientGrams = quantity * gramsPerUnit;
       
       if (caloriesPerGram !== undefined && ingredientGrams) {
         totalGrams += ingredientGrams;
         totalCalories += caloriesPerGram * ingredientGrams;
       }
 
-      return {
+      ingredientRecordsToCreate.push({
         recipeId: id,
         foodId: ing.foodId,
-        quantity: parseFloat(ing.quantity),
+        quantity: quantity,
         unitId: ing.unitId,
         grams: ingredientGrams.toFixed(2),
         createdBy: userId,
-      };
-    });
+      });
+    }
 
     // Update recipe
     await recipe.update({

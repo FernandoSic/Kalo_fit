@@ -110,7 +110,7 @@ const IngredientRow = ({ ingredient, updateIngredient, removeIngredient, inputSt
             }
           >
             {foodUnits.map((fu) => (
-              <MenuItem key={fu.id} value={fu.id}>
+              <MenuItem key={fu.id} value={fu.unitId}>
                 {fu.unit?.name} ({fu.gramsPerUnit}g per unit)
               </MenuItem>
             ))}
