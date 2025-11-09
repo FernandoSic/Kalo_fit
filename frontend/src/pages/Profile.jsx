@@ -20,9 +20,22 @@ import { PhotoCamera } from '@mui/icons-material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { useNavigate } from 'react-router';
 import { getProfile, updateProfile } from '../api';
+import * as authApi from '../api/auth';
 
 const Profile = () => {
   const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    try {
+      await authApi.logout();
+      localStorage.removeItem('accessToken');
+      navigate('/login');
+    } catch (err) {
+      localStorage.removeItem('accessToken');
+      console.warn('Error during logout, forcing local logout:', err);
+      navigate('/login');
+    }
+  };
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -337,6 +350,16 @@ const Profile = () => {
                     sx={{ mt: 2 }}
                   >
                     Export History
+                  </Button>
+
+                  <Button
+                    variant="contained"
+                    color="error"
+                    size="large"
+                    onClick={handleLogout}
+                    sx={{ mt: 1 }}
+                  >
+                    Cerrar sesión
                   </Button>
                 </Stack>
               </Box>
