@@ -61,12 +61,12 @@ export default function RecipeConsumption() {
           getRecipes(),
           getTags()
         ]);
-        console.log('Recetas cargadas:', recipesData);
+        console.log('Uploaded recipes:', recipesData);
         setRecipes(Array.isArray(recipesData) ? recipesData : []);
         setAvailableTags(tagsData.map(tag => tag.name));
       } catch (err) {
         console.error('Error loading data:', err);
-        setError('Error cargando datos necesarios');
+        setError('Error loading necessary data');
       } finally {
         setLoading(false);
       }
@@ -92,12 +92,12 @@ export default function RecipeConsumption() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!selectedRecipe) {
-      setError('Por favor selecciona una receta');
+      setError('Please select a recipe');
       return;
     }
 
     if (!quantity || Number(quantity) < 1) {
-      setError('Por favor ingresa una cantidad válida (mínimo 1)');
+      setError('Please enter a valid quantity (minimum 1)');
       return;
     }
 
@@ -118,7 +118,7 @@ export default function RecipeConsumption() {
       }, 1500);
     } catch (err) {
       console.error('Error creating food logs:', err);
-      setError('Error al registrar el consumo de la receta');
+      setError('Error recording prescription consumption');
     } finally {
       setLoading(false);
     }
@@ -142,10 +142,10 @@ export default function RecipeConsumption() {
       >
         <Paper sx={{ p: 4, textAlign: 'center', maxWidth: 400 }}>
           <Typography variant="h5" color="primary" sx={{ mb: 2 }}>
-            ¡Consumo registrado exitosamente!
+            Consumption successfully recorded!
           </Typography>
           <Typography variant="body1" color="text.secondary">
-            Redirigiendo...
+            Redirecting...
           </Typography>
         </Paper>
       </Box>
@@ -153,8 +153,8 @@ export default function RecipeConsumption() {
   }
 
   return (
-    <Box 
-      sx={{ 
+    <Box
+      sx={{
         height: '100vh',
         bgcolor: 'background.default',
         display: 'flex',
@@ -180,13 +180,13 @@ export default function RecipeConsumption() {
             <ArrowBackIcon />
           </IconButton>
           <Typography variant="h6">
-            Registrar consumo de receta
+            Record prescription consumption
           </Typography>
         </Box>
 
         {/* Formulario */}
-        <Paper 
-            sx={{ 
+        <Paper
+            sx={{
               p: 3,
               flex: 1,
               display: 'flex',
@@ -201,7 +201,7 @@ export default function RecipeConsumption() {
               </Alert>
             )}
 
-            <form 
+            <form
               onSubmit={handleSubmit}
               style={{
                 display: 'flex',
@@ -210,8 +210,8 @@ export default function RecipeConsumption() {
                 overflow: 'hidden'
               }}
             >
-              <Stack 
-                spacing={3} 
+              <Stack
+                spacing={3}
                 sx={{
                   flex: 1,
                   overflow: 'auto',
@@ -236,7 +236,7 @@ export default function RecipeConsumption() {
               {selectedRecipe && (
                 <Paper variant="outlined" sx={{ p: 2 }}>
                   <Typography variant="subtitle2" sx={{ mb: 1 }}>
-                    Ingredientes:
+                    Ingredients:
                   </Typography>
                   <List dense>
                     {selectedRecipe.ingredients?.map((ingredient, index) => (
@@ -251,7 +251,7 @@ export default function RecipeConsumption() {
                   <Divider sx={{ my: 1 }} />
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 1 }}>
                     <Typography variant="subtitle2">
-                      Calorías por porción:
+                      Calories per serving:
                     </Typography>
                     <Typography variant="subtitle1" color="primary" sx={{ fontWeight: 'bold' }}>
                       {Math.round(selectedRecipe.totalCalories)} cal
@@ -279,10 +279,10 @@ export default function RecipeConsumption() {
               />
 
               {/* Calorías calculadas */}
-              <Paper 
-                elevation={0} 
-                sx={{ 
-                  p: 2, 
+              <Paper
+                elevation={0}
+                sx={{
+                  p: 2,
                   bgcolor: 'primary.light',
                   color: 'primary.contrastText',
                   textAlign: 'center',
@@ -290,13 +290,13 @@ export default function RecipeConsumption() {
                 }}
               >
                 <Typography variant="body2" sx={{ mb: 1 }}>
-                  Total de calorías
+                  Total calories:
                 </Typography>
                 <Typography variant="h4" component="div" sx={{ fontWeight: 'bold' }}>
                   {calculatedCalories > 0 ? Math.round(calculatedCalories) : 0}
                 </Typography>
                 <Typography variant="body2">
-                  calorías
+                  calories
                 </Typography>
               </Paper>
 
@@ -320,9 +320,9 @@ export default function RecipeConsumption() {
                 renderInput={(params) => (
                   <TextField
                     {...params}
-                    label="Etiquetas (opcional)"
-                    placeholder="Selecciona o escribe nuevas etiquetas"
-                    helperText="Etiquetas para categorizar tu consumo (ej: desayuno, saludable, favorito)"
+                    label="Tags (optional)"
+                    placeholder="Select or write new tags"
+                    helperText="Tags to categorize your consumption (e.g., breakfast, healthy, favorite)"
                   />
                 )}
                 fullWidth
@@ -344,7 +344,7 @@ export default function RecipeConsumption() {
                 variant="contained"
                 size="large"
                 disabled={loading || !selectedRecipe}
-                sx={{ 
+                sx={{
                   mt: 'auto',
                   mb: 2 // Margen inferior adicional
                 }}
@@ -352,10 +352,10 @@ export default function RecipeConsumption() {
                 {loading ? (
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                     <CircularProgress size={20} />
-                    Registrando...
+                    Registering...
                   </Box>
                 ) : (
-                  'Registrar consumo'
+                  'Record consumption'
                 )}
               </Button>
             </form>
