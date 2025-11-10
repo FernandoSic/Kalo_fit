@@ -226,7 +226,7 @@ export default function RecipeConsumption() {
                 renderInput={(params) => (
                   <TextField
                     {...params}
-                    label="Receta"
+                    label="Recipe"
                     required
                   />
                 )}
