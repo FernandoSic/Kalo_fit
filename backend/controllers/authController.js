@@ -51,7 +51,12 @@ const authController = {
         hashPassword,
         isConfirmed: false
       });
-      await newUser.createProfile({});
+      // Si se subió imagen, guardar la URL en el perfil
+      let photoUrl = null;
+      if (req.file) {
+        photoUrl = `/uploads/${req.file.filename}`;
+      }
+      await newUser.createProfile({ photo: photoUrl });
       const { token, jti, expiresAt } = signEmailVerification({ sub: newUser.id, email: emailTrimmed });
       await EmailVerification.create({
         userId: newUser.id,
@@ -70,12 +75,12 @@ const authController = {
           max-width: 480px;
           margin: 40px auto;
           padding: 32px;
-          background-color: #1b4d1b; 
+          background-color: #1b4d1b;
           border-radius: 16px;
           font-family: 'Arial', sans-serif;
           color: #f0f0f0;
           text-align: center;
-          border: 2px solid #67E67C; 
+          border: 2px solid #67E67C;
           box-shadow: 0 8px 20px rgba(0,0,0,0.25);
         ">
           <img src="http://localhost:3001/logo.svg" alt="Kal'O Fit" style="width: 90px; margin-bottom: 24px;" />
@@ -86,7 +91,7 @@ const authController = {
           </p>
           <a href="${verifyUrl}" style="
             display: inline-block;
-            background-color: #67E67C; 
+            background-color: #67E67C;
             color: #1b1b1b;
             text-decoration: none;
             padding: 14px 32px;
@@ -216,7 +221,7 @@ const authController = {
           </p>
           <a href="${verifyUrl}" style="
             display: inline-block;
-            background-color: #67E67C; 
+            background-color: #67E67C;
             color: #1b1b1b;
             text-decoration: none;
             padding: 14px 32px;

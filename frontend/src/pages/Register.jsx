@@ -16,6 +16,7 @@ import { BannerTop } from "../components/BannerTop";
 import { register } from "../api/auth";
 export function Register() {
   const [preview, setPreview] = React.useState("");
+  const [photoFile, setPhotoFile] = React.useState(null);
   const [showPassword, setShowPassword] = React.useState(false);
   const [showConfirm, setShowConfirm] = React.useState(false);
   const fileInputRef = React.useRef(null);
@@ -32,17 +33,21 @@ export function Register() {
     const file = e.target.files?.[0];
     if (!file) return;
     setPreview(URL.createObjectURL(file));
+    setPhotoFile(file);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await register({
-        name: form.name,
-        email: form.email,
-        password: form.password,
-        confirmPassword: form.confirmPassword
-      });
+      const formData = new FormData();
+      formData.append('name', form.name);
+      formData.append('email', form.email);
+      formData.append('password', form.password);
+      formData.append('confirmPassword', form.confirmPassword);
+      if (photoFile) {
+        formData.append('photo', photoFile);
+      }
+      await register(formData);
       navigate('/verify-email', { state: { email: form.email } });
     } catch (err) {
       if (err?.data?.message || err.message) {

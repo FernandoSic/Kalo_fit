@@ -94,8 +94,14 @@ export async function getProfile() {
 }
 
 export async function updateProfile(data) {
+  // Si es FormData, usar método especial para enviar archivos
+  const isFormData = typeof FormData !== 'undefined' && data instanceof FormData;
   console.log("[updateProfile] PUT /me/profile with data:", data);
-  return await backendClient.put('/api/me/profile', data);
+  if (isFormData) {
+    return await backendClient.put('/api/me/profile', data);
+  } else {
+    return await backendClient.put('/api/me/profile', data);
+  }
 }
 
 export async function getReminders() {

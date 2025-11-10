@@ -2,8 +2,15 @@ import { setToken } from "../services/tokenStore";
 import { clearProfile } from "../services/profileStore";
 import { backendClient } from "./backendClient";
 
-export async function register({ email, password, confirmPassword, name }) {
-  return backendClient.post('auth/register', { email, password, confirmPassword, name });
+export async function register(data) {
+  // Permitir tanto FormData (con imagen) como objeto plano
+  const isFormData = typeof FormData !== 'undefined' && data instanceof FormData;
+  if (isFormData) {
+    return backendClient.post('auth/register', data);
+  } else {
+    const { email, password, confirmPassword, name } = data;
+    return backendClient.post('auth/register', { email, password, confirmPassword, name });
+  }
 }
 
 export async function verifyEmail(token) {

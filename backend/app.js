@@ -1,3 +1,4 @@
+// Servir archivos estáticos (fotos de perfil, etc)
 var express = require("express");
 var path = require("path");
 var bodyParser = require("body-parser");
@@ -40,6 +41,7 @@ const app = express();
 
 app.set("trust proxy", true);
 app.use(express.json());
+app.use('/uploads', express.static(path.join(__dirname, 'public/uploads')));
 
 
 app.use(

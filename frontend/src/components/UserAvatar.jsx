@@ -13,7 +13,7 @@ export default function UserAvatar({
   const navigate = useNavigate();
   const { profile } = useProfile();
 
-  const avatarSrc = profile?.photo ? `${import.meta.env.VITE_BACKEND_URL}/uploads/${profile.photo}` : "";
+  const avatarSrc = profile?.photo ? `${import.meta.env.VITE_API_BASE_URL}/${profile.photo}` : "";
   const userName = profile?.user?.name || profile?.name || "Usuario";
   const avatarLetter = userName.charAt(0).toUpperCase();
 

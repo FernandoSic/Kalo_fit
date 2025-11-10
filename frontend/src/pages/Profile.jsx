@@ -51,7 +51,8 @@ const Profile = () => {
     height: '',
     gender: '',
     activityLevel: '',
-    photo: '',
+    photo: '', // URL o preview
+    photoFile: null, // archivo real
   });
 
   useEffect(() => {
@@ -91,12 +92,13 @@ const Profile = () => {
   const handlePhotoChange = (event) => {
     const file = event.target.files[0];
     if (file) {
-      // Convertir imagen a base64 para preview
+      // Preview para el usuario
       const reader = new FileReader();
       reader.onload = (e) => {
         setFormData(prev => ({
           ...prev,
-          photo: e.target.result
+          photo: e.target.result, // preview base64
+          photoFile: file // archivo real
         }));
       };
       reader.readAsDataURL(file);
@@ -105,29 +107,25 @@ const Profile = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     setLoading(true);
     setError(null);
-
     try {
-      const data = {
-        name: formData.name,
-        dailyKcalGoal: formData.dailyKcalGoal ? parseInt(formData.dailyKcalGoal) : null,
-        dailyWaterGoal: formData.dailyWaterGoal ? parseInt(formData.dailyWaterGoal) : null,
-        birthDate: formData.birthDate || null,
-        weight: formData.weight ? parseFloat(formData.weight) : null,
-        height: formData.height ? parseFloat(formData.height) : null,
-        gender: formData.gender || null,
-        activityLevel: formData.activityLevel || null,
-        photo: formData.photo || null,
-      };
+      const form = new FormData();
+      form.append('name', formData.name);
+      if (formData.dailyKcalGoal) form.append('dailyKcalGoal', formData.dailyKcalGoal);
+      if (formData.dailyWaterGoal) form.append('dailyWaterGoal', formData.dailyWaterGoal);
+      if (formData.birthDate) form.append('birthDate', formData.birthDate);
+      if (formData.weight) form.append('weight', formData.weight);
+      if (formData.height) form.append('height', formData.height);
+      if (formData.gender) form.append('gender', formData.gender);
+      if (formData.activityLevel) form.append('activityLevel', formData.activityLevel);
+      if (formData.photoFile) form.append('photo', formData.photoFile);
 
-      await updateProfile(data);
+      await updateProfile(form);
       setSuccess(true);
       setTimeout(() => {
         navigate('/reports');
       }, 1500);
-
     } catch (err) {
       console.error('Error updating profile:', err);
       setError('Error al actualizar el perfil');
@@ -204,7 +202,11 @@ const Profile = () => {
                   {/* Foto de Perfil */}
                   <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
                     <Avatar
-                      src={formData.photo}
+                      src={formData.photo ?
+                        (formData.photo.startsWith('http')
+                          ? formData.photo
+                          : `${import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') || ''}${formData.photo}`)
+                        : undefined}
                       sx={{ width: 100, height: 100 }}
                     >
                       {formData.name.charAt(0).toUpperCase()}

@@ -41,9 +41,15 @@ module.exports = {
         weight,
         height,
         gender,
-        activityLevel,
-        photo
+        activityLevel
       } = req.body;
+
+      // Si se subió una imagen, construir la URL pública
+      let photoUrl = undefined;
+      if (req.file) {
+        // Asume que el servidor sirve /public como estático
+        photoUrl = `/uploads/${req.file.filename}`;
+      }
 
       // Update User name if provided
       if (name) {
@@ -56,31 +62,25 @@ module.exports = {
       // Update or create Profile
       let profile = await Profile.findOne({ where: { userId } });
 
+      const updateData = {
+        dailyKcalGoal: dailyKcalGoal || (profile && profile.dailyKcalGoal),
+        dailyWaterGoal: dailyWaterGoal || (profile && profile.dailyWaterGoal) || 3000,
+        birthDate: birthDate || (profile && profile.birthDate),
+        weight: weight || (profile && profile.weight),
+        height: height || (profile && profile.height),
+        gender: gender || (profile && profile.gender),
+        activityLevel: activityLevel || (profile && profile.activityLevel),
+      };
+      if (photoUrl) updateData.photo = photoUrl;
+
       if (profile) {
         // Update existing profile
-        await profile.update({
-          dailyKcalGoal: dailyKcalGoal || profile.dailyKcalGoal,
-          dailyWaterGoal: dailyWaterGoal || profile.dailyWaterGoal || 3000,
-          birthDate: birthDate || profile.birthDate,
-          weight: weight || profile.weight,
-          height: height || profile.height,
-          gender: gender || profile.gender,
-          activityLevel: activityLevel || profile.activityLevel,
-          photo: photo || profile.photo,
-        });
+        await profile.update(updateData);
       } else {
         // Create new profile
-        profile = await Profile.create({
-          userId,
-          dailyKcalGoal: dailyKcalGoal || null,
-          dailyWaterGoal: dailyWaterGoal || 3000,
-          birthDate: birthDate || null,
-          weight: weight || null,
-          height: height || null,
-          gender: gender || null,
-          activityLevel: activityLevel || null,
-          photo: photo || null,
-        });
+        updateData.userId = userId;
+        if (!updateData.dailyWaterGoal) updateData.dailyWaterGoal = 3000;
+        profile = await Profile.create(updateData);
       }
 
       // Fetch updated profile with user data
