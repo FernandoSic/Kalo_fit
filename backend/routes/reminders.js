@@ -8,6 +8,7 @@ router.use(requireAuth);
 
 router.get('/', remindersController.getReminders);
 router.post('/', remindersController.createReminder);
+router.get('/:id', remindersController.getReminderById);
 router.put('/:id', remindersController.updateReminder);
 router.delete('/:id', remindersController.deleteReminder);
 

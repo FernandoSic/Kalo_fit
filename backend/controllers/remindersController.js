@@ -34,6 +34,21 @@ module.exports = {
     }
   },
 
+  async getReminderById(req, res) {
+    try {
+      const { id } = req.params;
+      const reminder = await Reminder.findOne({
+        where: { id, userId: req.user.id },
+      });
+      if (!reminder) {
+        return res.status(404).json({ message: 'Reminder not found' });
+      }
+      res.json(reminder);
+    } catch (error) {
+      res.status(500).json({ message: 'Error fetching reminder', error: error.message });
+    }
+  },
+
   // PUT /api/reminders/:id - Actualiza un recordatorio (ej: para apagarlo)
   async updateReminder(req, res) {
     try {
@@ -41,11 +56,11 @@ module.exports = {
       const { name, time, isEnabled } = req.body;
       const [updated] = await Reminder.update(
         { name, time, isEnabled },
-        { 
+        {
           where: { id, userId: req.user.id }
         }
       );
-      
+
       if (updated) {
         const updatedReminder = await Reminder.findByPk(id);
         res.json(updatedReminder);
