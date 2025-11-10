@@ -262,7 +262,7 @@ export default function RecipeConsumption() {
 
               {/* Cantidad */}
               <TextField
-                label="Cantidad de porciones"
+                label="Quantity"
                 type="number"
                 value={quantity}
                 onChange={(e) => {
@@ -274,7 +274,7 @@ export default function RecipeConsumption() {
                 }}
                 required
                 inputProps={{ min: 1, step: 1 }}
-                helperText="Número de porciones consumidas"
+                helperText="NNumber of servings consumed"
                 error={quantity === '' || Number(quantity) < 1}
               />
 
