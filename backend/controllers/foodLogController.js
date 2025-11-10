@@ -62,11 +62,11 @@ function parseFlexibleDate(value) {
   if (value instanceof Date) {
     return DateTime.fromJSDate(value);
   }
-  
+
   // Si es un string, intentar primero ISO (el formato más común y rápido)
   if (typeof value === 'string') {
     let date = DateTime.fromISO(value);
-    
+
     // Si no es ISO, intentar otros formatos comunes
     if (!date.isValid) {
       const formats = [
@@ -74,13 +74,13 @@ function parseFlexibleDate(value) {
         'yyyy-MM-dd',
         'dd/MM/yyyy'
       ];
-      
+
       for (const format of formats) {
         date = DateTime.fromFormat(value, format);
         if (date.isValid) break;
       }
     }
-    
+
     if (date.isValid) return date;
   }
 
@@ -159,20 +159,20 @@ module.exports = {
 
       if (!calories && foodId) {
         try {
-          const food = await Food.findByPk(foodId, { 
+          const food = await Food.findByPk(foodId, {
             attributes: ["id", "name", "caloriesPerGram"],
             raw: true // Get plain object for better performance
           });
-          
+
           if (!food) {
             return res.status(400).json({ message: "Food not found" });
           }
           if (food.caloriesPerGram == null) {
             return res.status(400).json({ message: "Food has no caloriesPerGram defined" });
           }
-          
+
           calories = Number(grams) * Number(food.caloriesPerGram);
-          
+
           if (isNaN(calories)) {
             logger.error(`Error calculating calories: grams=${grams}, caloriesPerGram=${food.caloriesPerGram}, foodId=${foodId}`);
             return res.status(400).json({ message: "Error calculating calories - invalid numbers" });
@@ -356,7 +356,6 @@ module.exports = {
         recipeId: recipeId || null,
         grams,
         totalCalories: calories,
-        consumedAt: consumedAt ? parseFlexibleDate(consumedAt).setZone('America/Guatemala').toJSDate() : undefined,
         notes,
       }, {
         where: { id: idNum, userId, deletedAt: null },
