@@ -359,7 +359,7 @@ const Profile = () => {
                     onClick={handleLogout}
                     sx={{ mt: 1 }}
                   >
-                    Cerrar sesión
+                    Logout
                   </Button>
                 </Stack>
               </Box>
