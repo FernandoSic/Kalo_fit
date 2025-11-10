@@ -141,7 +141,7 @@ const FoodConsumption = () => {
       console.log('Cargando unidades para alimento:', foodId);
       const unitsData = await getFoodUnitsByFoodId(foodId);
       console.log('Unidades recibidas:', unitsData);
-      
+
       if (!Array.isArray(unitsData) || unitsData.length === 0) {
         console.warn('No se encontraron unidades para el alimento');
         setError('No hay unidades definidas para este alimento');
@@ -150,9 +150,9 @@ const FoodConsumption = () => {
       }
 
       // Verificar la estructura de los datos
-      const validUnits = unitsData.every(unit => 
-        unit && typeof unit === 'object' && 
-        'unitId' in unit && 
+      const validUnits = unitsData.every(unit =>
+        unit && typeof unit === 'object' &&
+        'unitId' in unit &&
         'gramsPerUnit' in unit
       );
 
@@ -182,7 +182,7 @@ const FoodConsumption = () => {
   // Calcular calorías automáticamente
   const calculateCalories = () => {
     const { foodId, unitId, quantity } = formData;
-    
+
     console.log('Calculando calorías con:', { foodId, unitId, quantity });
 
     // Validar que tenemos todos los valores necesarios
@@ -285,7 +285,7 @@ const FoodConsumption = () => {
     }
 
     // Validar que los cálculos se hayan realizado
-    if (!formData.grams || !formData.calories || 
+    if (!formData.grams || !formData.calories ||
         formData.grams === '0' || formData.calories === '0') {
       setError('Error en el cálculo de calorías. Por favor verifica los valores');
       return;
@@ -454,10 +454,10 @@ const FoodConsumption = () => {
                   />
 
                   {/* Resumen de cálculos */}
-                  <Paper 
-                    elevation={0} 
-                    sx={{ 
-                      p: 2, 
+                  <Paper
+                    elevation={0}
+                    sx={{
+                      p: 2,
                       bgcolor: 'primary.light',
                       color: 'primary.contrastText',
                       borderRadius: 2
@@ -514,9 +514,9 @@ const FoodConsumption = () => {
                     renderInput={(params) => (
                       <TextField
                         {...params}
-                        label="Etiquetas (opcional)"
-                        placeholder="Selecciona o escribe nuevas etiquetas"
-                        helperText="Etiquetas para categorizar tu consumo (ej: desayuno, saludable, favorito)"
+                        label="Tags (optional)"
+                        placeholder="Select or enter new labels"
+                        helperText="Tags to categorize your consumption (e.g., breakfast, healthy, favorite)"
                       />
                     )}
                     fullWidth
