@@ -2,6 +2,38 @@
 
 Bienvenido al proyecto Kal'O Fit. Este repositorio contiene el backend y frontend para una aplicación de gestión de nutrición y actividad física.
 
+## Diseño del sistema
+### 1. Requerimientos
+Se requiere una aplicación que permita a los usuarios registrar sus comidas diarias indicando qué alimentos consumen y en qué cantidades. El sistema debe calcular las calorías consumidas y mostrar reportes visuales del historial.
+
+El sistema incluye las siguientes funcionalidades principales:
+
+**- Gestión de usuarios**
+
+**- Registro de consumo**
+
+**- Personalización de alimentos y recetas**
+
+**- Dashboard**
+
+**- Registro de consumo de agua**
+
+**- Notificaciones personalizadas**
+
+
+### 2. Tecnologías
+<img src="https://www.comparasoftware.gt/image-assets/412/NDEyfHdwLWNvbnRlbnQvdXBsb2Fkcy8yMDE4LzA4L2xvZ29Qb3N0Z3JlU1FMLnBuZw.webp" alt="Postgres SQL" width="150">
+
+<img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTXgAuAwfMMDkwZScsLkBAeZ4GjyfB7GtIzcA&s" alt="Express.js" width="150">
+
+<img src="https://www.startechup.com/wp-content/uploads/January-11-2021-Nodejs-What-it-is-used-for-and-when-where-to-use-it-for-your-enterprise-app-development.jpg" alt="Node.js" width="150">
+
+<img src="https://bilginc.com/editorFiles/3147aa77.png" alt="React" width="150">
+
+### 3. ERD
+<img src="ERD_kalo.png" alt="Node.js">
+
+
 ## 🚀 Inicio Rápido
 
 ### 1. Clona el repositorio y entra al directorio
